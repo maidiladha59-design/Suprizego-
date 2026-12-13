@@ -82,9 +82,12 @@ export function HeroDemo({ contactEmail }: { contactEmail: string }) {
     }
   }
 
-  function openEnvelope() {
+  function tapEnvelope() {
     void playMusic();
     addActivity("open", "Sekar membuka halamanmu");
+  }
+
+  function finishEnvelope() {
     goTo("photo");
   }
 
@@ -97,7 +100,7 @@ export function HeroDemo({ contactEmail }: { contactEmail: string }) {
   function renderScreen() {
     switch (stage) {
       case "envelope":
-        return <DemoCoverScreen onOpen={openEnvelope} />;
+        return <DemoCoverScreen onTap={tapEnvelope} onOpened={finishEnvelope} />
       case "photo":
         return <DemoPhotoScreen onContinue={() => goTo("letter")} />;
       case "letter":

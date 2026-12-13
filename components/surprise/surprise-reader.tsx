@@ -11,7 +11,7 @@ import {
 } from "react";
 import { SiteHeader } from "@/components/site/site-header";
 import { PhotoReader } from "@/components/editor/photo-reader";
-import { EnvelopeArt } from "@/components/ui/envelope-art";
+import { OpeningEnvelope } from "@/components/ui/opening-envelope";
 import {
   ArrowRightIcon,
   DownloadIcon,
@@ -155,10 +155,13 @@ export function SurpriseReader({
     void playBuiltInMusic();
   }
 
-  function openEnvelope() {
-    goTo("photo");
+  function tapEnvelope() {
     if (page.musicUrl) void playMusic();
     else if (hasBuiltInMusic) void playBuiltInMusic();
+  }
+
+  function finishEnvelope() {
+    goTo("photo");
   }
 
   function continueFromPhotos() {
@@ -262,20 +265,13 @@ export function SurpriseReader({
                   </p>
                 </>
               ) : null}
-              <button
-                type="button"
-                onClick={openEnvelope}
-                aria-label="Ketuk amplop untuk membuka"
-                className={`group w-full max-w-[288px] rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${specialTheme ? "mt-5" : "mt-7"}`}
-              >
-                <span className="block animate-float-soft transition-transform duration-200 group-hover:-rotate-2 group-hover:scale-[1.03]">
-                  <EnvelopeArt />
-                </span>
-              </button>
-              <p className={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}>
-                Ketuk amplopnya
-                <ArrowRightIcon className="size-3.5 rotate-90" />
-              </p>
+              <OpeningEnvelope
+                className={specialTheme ? "mt-5" : "mt-7"}
+                captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
+                idleCaption="Ketuk amplopnya"
+                onTap={tapEnvelope}
+                onOpened={finishEnvelope}
+              />
             </div>
           ) : null}
 
