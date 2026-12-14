@@ -7,7 +7,7 @@ import type { MomentId } from "@/lib/moments";
 import { splitIntoBubbles } from "@/lib/reader";
 
 const nextClass =
-  "inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
+  "sg-shine inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
 
 function NextButton({
   label,
@@ -134,8 +134,10 @@ function ChatList({
   items,
   sender,
   reveal,
+  letter = false,
 }: {
   items: string[];
+  letter?: boolean;
   sender: string;
   reveal: ReturnType<typeof useReveal>;
 }) {
@@ -155,12 +157,18 @@ function ChatList({
       <div
         ref={reveal.scrollRef}
         aria-live="polite"
-        className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto py-3"
+        className={`no-scrollbar min-h-0 flex-1 overflow-y-auto ${
+          letter ? "sg-paper space-y-3 rounded-2xl border-4 border-ink p-4" : "space-y-2 py-3"
+        }`}
       >
         {items.slice(0, reveal.shown).map((text, i) => (
           <p
             key={`${i}-${text}`}
-            className="reader-surface animate-pop-in mr-8 w-fit break-words rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-[13px] font-bold leading-5"
+            className={
+              letter
+                ? "sg-line whitespace-pre-line break-words text-left text-[13px] font-bold leading-6"
+                : "sg-bubble mr-8 w-fit break-words rounded-2xl rounded-bl-sm border-[3px] border-ink px-3.5 py-2.5 text-[13px] font-bold leading-5"
+            }
           >
             {text}
           </p>
@@ -181,7 +189,9 @@ function ChatStep({
   text,
   sender,
   onContinue,
+  letter,
 }: {
+  letter?: boolean;
   text: string | null;
   sender: string;
   onContinue: () => void;
@@ -191,7 +201,7 @@ function ChatStep({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <ChatList items={items} sender={sender} reveal={reveal} />
+      <ChatList items={items} sender={sender} reveal={reveal} letter={letter} />
       <NextButton
         label={reveal.done ? "Lanjut" : "Terusin"}
         disabled={reveal.typing}
@@ -241,7 +251,7 @@ export function ReasonsStep({
               type="button"
               aria-expanded={open}
               onClick={() => setOpened((current) => (open ? current : [...current, i]))}
-              className={`flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
+              className={`sg-card flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
                 open ? "reader-surface reader-flip border-ink" : "border-ink bg-candy text-ink"
               }`}
             >
@@ -316,5 +326,5 @@ export function LetterStep({
   const text = letter?.trim()
     ? letter.trim()
     : `${recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan.\n\n— ${sender}`;
-  return <ChatStep text={text} sender={sender} onContinue={onContinue} />;
+  return <ChatStep text={text} sender={sender} onContinue={onContinue} letter />;
 }

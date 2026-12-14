@@ -18,7 +18,6 @@ import {
   PlayIcon,
   SpecialDayIcon,
 } from "@/components/ui/icons";
-import { getNegativeLabel, getNegativeResponse } from "@/lib/demo-flow";
 import { buildFlowSteps } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
 import { saveMemoryCard, type MemoryCardInput } from "@/lib/memory-card";
@@ -240,6 +239,18 @@ export function SurpriseReader({
         ) : null}
 
         <Ambient />
+        <div aria-hidden="true" className="sg-fx">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                left: `${(i * 53 + 5) % 96}%`,
+                animationDelay: `${-(i * 0.7)}s`,
+                animationDuration: `${7 + (i % 5)}s`,
+              }}
+            />
+          ))}
+        </div>
 
         <div
           className={`relative flex h-[58px] shrink-0 items-center justify-between gap-3 px-5 ${
@@ -264,7 +275,7 @@ export function SurpriseReader({
 
         <div
           key={`${runId}-${activeStep}`}
-          className="animate-pop-in relative flex min-h-0 flex-1 flex-col px-5 pb-6"
+          className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
           {activeStep === "envelope" ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -469,9 +480,8 @@ function QuestionStep({
   dateLabel: string | null;
   onAnswer: (negativeAttempts: number) => void;
 }) {
-  const [attempts, setAttempts] = useState(0);
+  const [declined, setDeclined] = useState(false);
   const negativeMode = moment === "pengakuan" && !specialDay;
-  const response = negativeMode ? getNegativeResponse(attempts) : null;
 
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
@@ -497,34 +507,24 @@ function QuestionStep({
         <div className="mt-5 w-full space-y-3">
           <button
             type="button"
-            onClick={() => onAnswer(attempts)}
+            onClick={() => onAnswer(declined ? 1 : 0)}
             className={`${actionClass} max-w-none`}
           >
             {specialDay ? "Aku ingat" : AFFIRMATIVE[moment]}
           </button>
           <button
             type="button"
-            onClick={
-              negativeMode
-                ? () => setAttempts((current) => current + 1)
-                : () => onAnswer(attempts)
-            }
+            onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0)}
+            aria-pressed={negativeMode ? declined : undefined}
             className="flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            {specialDay
-              ? "Simpan dulu"
-              : negativeMode
-                ? getNegativeLabel(attempts)
-                : SECONDARY[moment]}
+            {specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment]}
           </button>
           {negativeMode ? (
             <div className="min-h-[60px]" role="status" aria-live="polite">
-              {response ? (
-                <p
-                  key={attempts}
-                  className="demo-pop rounded-xl border-[3px] border-dashed border-ink bg-paper px-3 py-2 text-[12px] font-bold leading-[1.45]"
-                >
-                  {response}
+              {declined ? (
+                <p className="demo-pop rounded-xl border-[3px] border-dashed border-ink bg-paper px-3 py-2 text-[12px] font-bold leading-[1.45] text-ink">
+                  Nggak apa-apa. Makasih sudah jujur, pilihanmu dihargai. 🤍
                 </p>
               ) : null}
             </div>
