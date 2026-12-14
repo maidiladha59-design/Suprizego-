@@ -23,7 +23,7 @@ export function getMidtransConfig(): MidtransConfig | null {
   if (!serverKey || !clientKey) return null;
 
   const isProduction = process.env.MIDTRANS_IS_PRODUCTION?.trim().toLowerCase() === "true";
-  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.vercel.app";
+  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.us.ci";
   let siteUrl: string;
   try {
     const parsed = new URL(rawSiteUrl);

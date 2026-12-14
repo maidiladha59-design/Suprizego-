@@ -1,5 +1,6 @@
 "use client";
 
+import { CardCannons, useCannons } from "./card-cannon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ArrowRightIcon, MusicIcon } from "@/components/ui/icons";
@@ -7,7 +8,7 @@ import type { MomentId } from "@/lib/moments";
 import { splitIntoBubbles } from "@/lib/reader";
 
 const nextClass =
-  "sg-cta sg-shine";
+  "sg-shine inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
 
 function NextButton({
   label,
@@ -255,6 +256,7 @@ export function ReasonsStep({
   onContinue: () => void;
 }) {
   const [opened, setOpened] = useState<number[]>([]);
+  const { shots, fire } = useCannons();
   const openedCount = reasons.filter((_, i) => opened.includes(i)).length;
   const done = openedCount === reasons.length;
 
@@ -272,22 +274,34 @@ export function ReasonsStep({
               key={i}
               type="button"
               aria-expanded={open}
-              onClick={() => setOpened((current) => (open ? current : [...current, i]))}
-              className={`sg-card flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
+              onClick={() => {
+                if (open) return;
+                setOpened((current) => [...current, i]);
+                if (openedCount + 1 === reasons.length) {
+                  fire("left", 34);
+                  fire("right", 34);
+                } else {
+                  fire(i % 2 === 0 ? "left" : "right", 20);
+                }
+              }}
+              style={open ? undefined : { animationDelay: `${i * 0.45}s` }}
+              className={`sg-card ${open ? "" : "sg-wiggle"} flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
                 open ? "reader-surface reader-flip border-ink" : "border-ink bg-candy text-ink"
               }`}
             >
               {open ? (
                 <span className="break-words">{reason}</span>
               ) : (
-                <span className="font-display uppercase">
-                  Balik kartu {i + 1}
+                <span className="flex flex-col items-center gap-0.5">
+                  <span aria-hidden="true" className="font-display text-2xl leading-none">?</span>
+                  <span className="font-display uppercase">Balik kartu {i + 1}</span>
                 </span>
               )}
             </button>
           );
         })}
       </div>
+      <CardCannons shots={shots} />
       <NextButton label="Lanjut" disabled={!done} onClick={onContinue} />
     </div>
   );

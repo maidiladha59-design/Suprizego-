@@ -454,7 +454,7 @@ function drawCard(
   context.fillText("SUPRIZEGO", 60, HEIGHT - 38);
   context.textAlign = "right";
   context.font = `700 28px ${fonts.mono}`;
-  let host = "suprizego.vercel.app";
+  let host = "suprizego.us.ci";
   try {
     host = new URL(input.pageUrl).host || host;
   } catch {

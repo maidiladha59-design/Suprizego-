@@ -66,7 +66,7 @@ Untuk produksi, jalankan build sebelum `npm run start`. Jangan memakai `next dev
 Ikuti [dokumentasi Midtrans](docs/MIDTRANS.md) untuk:
 
 - konfigurasi sandbox dan production keys;
-- notification URL `https://suprizego.vercel.app/api/midtrans/notification`;
+- notification URL `https://suprizego.us.ci/api/midtrans/notification`;
 - alur checkout dan webhook;
 - pengujian sandbox;
 - diagnosis error;
@@ -92,7 +92,7 @@ Harga Dasar Rp5.000, Plus Rp10.000, dan Abadi Rp15.000 bersumber dari `lib/prici
 2. Isi Environment Variables untuk Production dan Preview sesuai `.env.example`.
 3. Gunakan Supabase project yang sama dengan migrasi yang sudah diterapkan.
 4. Untuk sandbox, gunakan kunci sandbox dan `MIDTRANS_IS_PRODUCTION=false`.
-5. Set notification URL Midtrans ke `https://suprizego.vercel.app/api/midtrans/notification`.
+5. Set notification URL Midtrans ke `https://suprizego.us.ci/api/midtrans/notification`.
 6. Deploy, lalu uji checkout dan webhook dengan transaksi sandbox nyata.
 7. Setelah sandbox lulus, ganti kunci produksi dan set `MIDTRANS_IS_PRODUCTION=true`.
 

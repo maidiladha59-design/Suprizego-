@@ -63,7 +63,7 @@ export async function getPaymentResult(orderId: string): Promise<PaymentResult> 
     status: "active",
     orderId,
     slug: page.slug,
-    pageUrl: `${process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.vercel.app"}/p/${page.slug}`,
+    pageUrl: `${process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.us.ci"}/p/${page.slug}`,
     planName: pricing.name,
     grossAmount: pricing.price,
     paidAt: order.paid_at,

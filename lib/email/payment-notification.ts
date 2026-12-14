@@ -25,7 +25,7 @@ export async function sendPaymentConfirmation(supabase: Supabase, orderId: strin
     if (!email || data.paymentEmailSentAt || !isPlanId(row.paket)) return;
 
     const plan = getPlan(row.paket);
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.vercel.app";
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.us.ci";
     const message = paymentEmail({
       senderName: typeof data.senderName === "string" ? data.senderName : "kamu",
       recipientName: typeof data.recipientName === "string" ? data.recipientName : "dia",

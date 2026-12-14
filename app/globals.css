@@ -939,24 +939,34 @@
   75% { transform: rotate(8deg); }
 }
 
-/* Tombol utama di dalam halaman kejutan */
-.sg-cta { display: inline-flex; min-height: 56px; width: 100%; max-width: 250px; flex-shrink: 0; align-self: center; align-items: center; justify-content: center; gap: 8px; border: 4px solid #111; border-radius: 9999px; background: #b6f22e; color: #111; padding: 8px 20px; font-family: var(--font-display); font-size: 14px; line-height: 1.3; text-transform: uppercase; box-shadow: 0 6px 0 #111; transition: translate .12s, box-shadow .12s; }
-.sg-cta:active { translate: 0 6px; box-shadow: 0 0 0 #111; }
-.sg-cta:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
-.sg-cta:disabled { opacity: .5; }
-.sg-cta--alt { background: #fff4e0; }
-.sg-cta--no { background: #e11d48; color: #fff; }
-
-/* Balik kartu */
-.sg-flip { position: relative; aspect-ratio: 1; perspective: 500px; }
-.sg-flip__inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
-.sg-flip.is-open .sg-flip__inner { transform: rotateY(180deg); }
-.sg-flip__inner > span { position: absolute; inset: 0; display: grid; place-items: center; border: 3px solid #111; border-radius: 12px; backface-visibility: hidden; box-shadow: 0 4px 0 #111; }
-.sg-flip__back { background: repeating-linear-gradient(45deg, #ff8fb8 0 8px, #ffb3cd 8px 16px); }
-.sg-flip__front { transform: rotateY(180deg); background: #ffca3a; }
-.sg-flip.is-hit .sg-flip__front { background: #b6f22e; }
-.sg-burst { position: absolute; inset: 0; pointer-events: none; }
-.sg-burst i { position: absolute; left: calc(50% - 3px); top: calc(50% - 6px); width: 6px; height: 12px; border-radius: 3px; background: #ff6a3d; opacity: 0; animation: sg-shoot .7s ease-out .25s; }
-.sg-burst i:nth-child(even) { background: #3a1230; }
-@keyframes sg-shoot { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 0; transform: translateY(-52px); } }
-@media (prefers-reduced-motion: reduce) { .sg-flip__inner { transition: none; } .sg-burst { display: none; } }
+/* Meriam konfeti pada kartu alasan */
+.sg-shot {
+  animation: sg-shot 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+.sg-cannon-recoil {
+  animation: sg-recoil 0.35s ease-out both;
+  transform-origin: 50% 90%;
+}
+.sg-wiggle:not(.reader-flip) {
+  animation: sg-wiggle 2.8s ease-in-out infinite;
+}
+@keyframes sg-shot {
+  0% { transform: translate(0, 0) rotate(0) scale(0.6); opacity: 1; }
+  55% { transform: translate(calc(var(--dx) * 0.85), var(--dy)) rotate(calc(var(--rot) * 0.6)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--rot)) scale(0.9); opacity: 0; }
+}
+@keyframes sg-recoil {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(6px) scale(1.1, 0.88); }
+  100% { transform: none; }
+}
+@keyframes sg-wiggle {
+  0%, 88%, 100% { transform: rotate(0); }
+  92% { transform: rotate(-1.6deg); }
+  96% { transform: rotate(1.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-shot { display: none; }
+  .sg-cannon-recoil, .sg-wiggle:not(.reader-flip) { animation: none; }
+}

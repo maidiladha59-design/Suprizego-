@@ -20,7 +20,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=email-bantuan@domain-anda
 
 - `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya dibaca modul server dan tidak boleh diberi prefix `NEXT_PUBLIC_`.
 - Client key Midtrans memang publik karena dibutuhkan Snap di browser.
-- Gunakan `NEXT_PUBLIC_SITE_URL` yang dapat diakses Midtrans. Untuk deployment, gunakan `https://suprizego.vercel.app`.
+- Gunakan `NEXT_PUBLIC_SITE_URL` yang dapat diakses Midtrans. Untuk deployment, gunakan `https://suprizego.us.ci`.
 - `.env*` diabaikan Git kecuali `.env.example`. Jangan menuliskan kunci nyata di dokumentasi, source code, screenshot, atau commit.
 
 ## 2. Menyiapkan Supabase
@@ -44,7 +44,7 @@ RPC penting:
 Di dashboard Midtrans, buka pengaturan merchant dan isi Payment Notification URL dengan endpoint publik aplikasi:
 
 ```text
-https://suprizego.vercel.app/api/midtrans/notification
+https://suprizego.us.ci/api/midtrans/notification
 ```
 
 Endpoint harus dapat diakses Midtrans tanpa login. Untuk pengujian lokal, gunakan URL publik yang meneruskan request ke aplikasi lokal; `127.0.0.1` tidak dapat diakses Midtrans.
@@ -52,7 +52,7 @@ Endpoint harus dapat diakses Midtrans tanpa login. Untuk pengujian lokal, gunaka
 Finish redirect yang diminta Snap adalah:
 
 ```text
-https://suprizego.vercel.app/selesai?order=ORDER_ID
+https://suprizego.us.ci/selesai?order=ORDER_ID
 ```
 
 Redirect ini hanya menampilkan status dari database. Redirect tidak pernah mengaktifkan halaman.
@@ -123,7 +123,7 @@ Harness lokal `.tmp/verify-phase6.mjs` dapat menguji logika aplikasi tanpa kunci
 - [ ] Pastikan notification URL produksi sudah diisi dan dapat diakses Midtrans.
 - [ ] Ganti `MIDTRANS_SERVER_KEY` dan `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` dengan kunci produksi.
 - [ ] Set `MIDTRANS_IS_PRODUCTION=true`.
-- [ ] Set `NEXT_PUBLIC_SITE_URL=https://suprizego.vercel.app`.
+- [ ] Set `NEXT_PUBLIC_SITE_URL=https://suprizego.us.ci`.
 - [ ] Pastikan bucket `surprise-media` privat dan RLS aktif tanpa policy publik.
 - [ ] Pastikan backup database Supabase aktif.
 - [ ] Pantau log webhook dan order yang gagal di Midtrans serta Vercel.

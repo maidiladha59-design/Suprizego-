@@ -245,11 +245,11 @@ function buildOffline(mood: PlayingMood) {
   const duration = mood === "manis" ? 16 * (60 / 96) : 12 * (60 / 84);
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * SAMPLE_RATE), SAMPLE_RATE);
   const master = ctx.createGain();
-  master.gain.value = 0.9;
+  master.gain.value = 2.2;
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -18;
+  compressor.threshold.value = -14;
   compressor.knee.value = 12;
-  compressor.ratio.value = 2.5;
+  compressor.ratio.value = 4;
   compressor.attack.value = 0.004;
   compressor.release.value = 0.24;
   master.connect(compressor);
@@ -352,7 +352,7 @@ export async function toggleMusicPreview(mood: MusicMood): Promise<MusicMood | n
   source.loop = true;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 0.25);
+  gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.25);
   source.connect(gain);
   gain.connect(ctx.destination);
   source.start();
