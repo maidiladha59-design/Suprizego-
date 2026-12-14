@@ -24,6 +24,7 @@ import {
   type QuizGame,
   type TruthGame,
 } from "@/lib/games";
+import { SgIcon } from "@/components/ui/sg-icons";
 import { ExtraGameEditor } from "./extra-games-editor";
 import { PLANS, type Plan } from "@/lib/plans";
 
@@ -146,7 +147,7 @@ export function MainBerduaSection({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="font-display text-base uppercase leading-5">
-                      {index + 1}. {meta.emoji} {meta.label}
+                      {index + 1}. <SgIcon name={meta.icon} className="mr-1 size-5 align-[-4px]" />{meta.label}
                     </h3>
                     <p className="mt-0.5 text-[11px] font-bold leading-4 text-ink-soft">
                       {meta.description}
@@ -555,7 +556,7 @@ export function MainBerduaSection({
                   }`}
                 >
                   <span className="block font-display text-xs uppercase leading-4">
-                    + {GAME_META[type].emoji} {GAME_META[type].label}
+                    <SgIcon name={GAME_META[type].icon} className="mr-1.5 size-5 align-[-4px]" />{GAME_META[type].label}
                   </span>
                   <span className="mt-0.5 block text-[10px] font-bold leading-4">
                     {GAME_META[type].addDescription}

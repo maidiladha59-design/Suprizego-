@@ -12,6 +12,7 @@ import {
   type WheelGame,
   type WordGame,
 } from "@/lib/games";
+import { SgIcon, type SgIconName } from "@/components/ui/sg-icons";
 import { Confetti, GameShell, NextButton, senderLabel, type GameViewProps } from "./game-ui";
 
 type Props = GameViewProps & { game: ExtraGame; photoUrls: string[] };
@@ -38,14 +39,14 @@ function nextLabel(isLast: boolean) {
 
 /** Kartu hasil akhir yang dipakai bersama semua game. */
 function Result({
-  emoji,
+  icon,
   title,
   big,
   text,
   isLast,
   onAdvance,
 }: {
-  emoji: string;
+  icon: SgIconName;
   title: string;
   big?: string;
   text: string;
@@ -55,8 +56,8 @@ function Result({
   return (
     <div className={`${panel} text-center`} role="status">
       <Confetti />
-      <div aria-hidden="true" className="sg-party-icons relative text-4xl">
-        <span>{emoji}</span>
+      <div aria-hidden="true" className="sg-party-icons relative">
+        <SgIcon name={icon} className="size-14" />
       </div>
       <p className="relative mt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft">
         {title}
@@ -127,7 +128,7 @@ function Shell({
 function CardView({ game, ...shared }: Shared & { game: CardGame }) {
   const cards = game.messages.map((m) => m.trim()).filter(Boolean);
   const [picked, setPicked] = useState<number | null>(null);
-  const icons = ["💌", "🎁", "⭐", "🍀"];
+  const icons: SgIconName[] = ["mail", "gift", "star", "clover"];
   return (
     <Shell
       shared={shared}
@@ -153,12 +154,12 @@ function CardView({ game, ...shared }: Shared & { game: CardGame }) {
             >
               {open ? (
                 <>
-                  <span className="sg-party-icons text-3xl">{icons[index]}</span>
+                  <SgIcon name={icons[index % icons.length]!} className="sg-party-icons size-10" />
                   <span className="mt-2 text-base font-extrabold leading-6">{message}</span>
                 </>
               ) : (
                 <>
-                  <span className="text-4xl">{icons[index % icons.length]}</span>
+                  <SgIcon name={icons[index % icons.length]!} className="size-11" />
                   <span className="mt-1 font-display text-[11px] uppercase">Kartu {index + 1}</span>
                 </>
               )}
@@ -199,7 +200,7 @@ function ScratchView({ game, ...shared }: Shared & { game: ScratchGame }) {
     ctx.fillStyle = "#6b6b6b";
     ctx.font = "bold 15px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("✨ GOSOK DI SINI ✨", el.width / 2, el.height / 2 + 5);
+    ctx.fillText("GOSOK DI SINI", el.width / 2, el.height / 2 + 5);
   }, []);
 
   function scratch(x: number, y: number) {
@@ -294,7 +295,7 @@ function WheelView({ game, ...shared }: Shared & { game: WheelGame }) {
     return (
       <Shell shared={shared} title="Roda Janji" subtitle="Rodanya sudah berhenti!" skip={false}>
         <Result
-          emoji="🎡"
+          icon="wheel"
           title="Janji untukmu"
           text={segments[winner] ?? ""}
           isLast={shared.isLast}
@@ -332,7 +333,7 @@ function WheelView({ game, ...shared }: Shared & { game: WheelGame }) {
           ))}
         </div>
         <div className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-ink bg-paper text-xl">
-          💖
+          <SgIcon name="heart" className="size-7" />
         </div>
       </div>
       <NextButton onClick={spin}>{spinning ? "Berputar..." : "Putar sekarang"}</NextButton>
@@ -341,7 +342,7 @@ function WheelView({ game, ...shared }: Shared & { game: WheelGame }) {
 }
 
 /* ───────────── Cocokkan Kartu ───────────── */
-const PAIRS = ["💖", "🎁", "🌹", "🍫", "🎈", "⭐"];
+const PAIRS: SgIconName[] = ["heart", "gift", "rose", "chocolate", "balloon", "star"];
 
 function MemoryView(shared: Shared) {
   const deck = useMemo(() => shuffle([...PAIRS, ...PAIRS]), []);
@@ -370,7 +371,7 @@ function MemoryView(shared: Shared) {
     <Shell shared={shared} title="Cocokkan Kartu" subtitle={`Cari 6 pasangan yang sama · ${moves} langkah`} skip={!done}>
       {done ? (
         <Result
-          emoji="🃏"
+          icon="cards"
           title="Semua pasangan ketemu"
           big={`${moves}`}
           text={moves <= 8 ? "Ingatanmu tajam banget!" : moves <= 14 ? "Lumayan jago!" : "Yang penting selesai. Hebat!"}
@@ -386,12 +387,12 @@ function MemoryView(shared: Shared) {
                 key={index}
                 type="button"
                 onClick={() => flip(index)}
-                aria-label={show ? emoji : "Kartu tertutup"}
+                aria-label={show ? "Kartu terbuka" : "Kartu tertutup"}
                 className={`aspect-square rounded-xl border-[3px] border-ink text-2xl shadow-[3px_3px_0_0_#111] transition-all duration-300 ${
                   matched.includes(index) ? "scale-95 bg-lime" : show ? "bg-sun" : "bg-candy hover:-translate-y-0.5"
                 }`}
               >
-                {show ? emoji : "❓"}
+                {show ? <SgIcon name={emoji} className="size-8" /> : <span className="font-display text-xl">?</span>}
               </button>
             );
           })}
@@ -402,7 +403,7 @@ function MemoryView(shared: Shared) {
 }
 
 /* ───────────── Tangkap Hati ───────────── */
-type Drop = { id: number; x: number; emoji: string; dur: number; bad: boolean };
+type Drop = { id: number; x: number; emoji: SgIconName; dur: number; bad: boolean };
 
 function CatchView(shared: Shared) {
   const [phase, setPhase] = useState<"ready" | "play" | "done">("ready");
@@ -419,7 +420,7 @@ function CatchView(shared: Shared) {
       const drop: Drop = {
         id: counter.current,
         x: 4 + Math.random() * 82,
-        emoji: bad ? "💔" : ["💖", "💗", "💝", "🌹"][Math.floor(Math.random() * 4)]!,
+        emoji: bad ? "heart-broken" : (["heart", "heart-orange", "rose", "gift"] as SgIconName[])[Math.floor(Math.random() * 4)]!,
         dur: 2.2 + Math.random() * 1.6,
         bad,
       };
@@ -449,7 +450,7 @@ function CatchView(shared: Shared) {
     return (
       <Shell shared={shared} title="Tangkap Hati" subtitle="Waktu habis!" skip={false}>
         <Result
-          emoji="💖"
+          icon="heart"
           title="Hati yang kamu tangkap"
           big={`${score}`}
           text={score >= 20 ? "Penangkap hati sejati!" : score >= 10 ? "Lumayan, hatinya banyak!" : "Coba lagi nanti, ya. Tetap lucu."}
@@ -461,7 +462,7 @@ function CatchView(shared: Shared) {
   }
 
   return (
-    <Shell shared={shared} title="Tangkap Hati" subtitle={phase === "play" ? `Sisa ${left} detik · skor ${score}` : "Tap hati yang jatuh, hindari 💔"} skip={phase === "ready"}>
+    <Shell shared={shared} title="Tangkap Hati" subtitle={phase === "play" ? `Sisa ${left} detik · skor ${score}` : "Tap hati yang jatuh, hindari hati patah"} skip={phase === "ready"}>
       <div className="relative h-72 touch-manipulation overflow-hidden rounded-2xl border-[3px] border-ink bg-[linear-gradient(#fff4e0,#ffd6e6)] shadow-[4px_4px_0_0_#111]">
         {phase === "ready" ? (
           <div className="absolute inset-0 grid place-items-center p-4">
@@ -478,7 +479,7 @@ function CatchView(shared: Shared) {
               className="absolute top-0 text-4xl leading-none"
               style={{ left: `${drop.x}%`, animation: `sg-gfall ${drop.dur}s linear forwards` }}
             >
-              {drop.emoji}
+              <SgIcon name={drop.emoji} className="size-10" />
             </button>
           ))
         )}
@@ -511,7 +512,7 @@ function TapView(shared: Shared) {
     return (
       <Shell shared={shared} title="Ketuk Cinta" subtitle="Waktu habis!" skip={false}>
         <Result
-          emoji="⚡"
+          icon="bolt"
           title="Total ketukan"
           big={`${taps}`}
           text={taps >= 60 ? "Jari kilat!" : taps >= 40 ? "Cepat banget!" : taps >= 20 ? "Lumayan gesit!" : "Santai dulu, jarinya butuh pemanasan."}
@@ -532,7 +533,7 @@ function TapView(shared: Shared) {
         }}
         className="mx-auto grid size-44 touch-manipulation select-none place-items-center rounded-full border-4 border-ink bg-candy text-6xl shadow-[6px_6px_0_0_#111] transition-transform active:translate-y-1.5 active:scale-95 active:shadow-none"
       >
-        {phase === "ready" ? "👆" : "💗"}
+        <SgIcon name={phase === "ready" ? "tap" : "heart"} className="size-24" />
       </button>
       <p className="mt-4 text-center text-xs font-bold">{phase === "ready" ? "Ketuk sekali untuk mulai" : "Terus ketuk!"}</p>
     </Shell>
@@ -554,9 +555,10 @@ function WordView({ game, ...shared }: Shared & { game: WordGame }) {
   return (
     <Shell shared={shared} title="Teka-Teki Kata" subtitle={game.hint.trim() ? `Petunjuk: ${game.hint}` : "Tebak kata rahasia"} skip={!over}>
       <div className={panel}>
-        <p className="text-center text-xl tracking-[0.2em]" aria-label={`Sisa nyawa ${MAX_WRONG - wrong}`}>
-          {"❤️".repeat(MAX_WRONG - wrong)}
-          {"🖤".repeat(wrong)}
+        <p className="text-center" aria-label={`Sisa nyawa ${MAX_WRONG - wrong}`}>
+          {Array.from({ length: MAX_WRONG }, (_, i) => (
+            <SgIcon key={i} name={i < MAX_WRONG - wrong ? "heart" : "heart-dark"} className="mx-0.5 size-6" />
+          ))}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
           {word.split("").map((letter, i) => (
@@ -570,7 +572,7 @@ function WordView({ game, ...shared }: Shared & { game: WordGame }) {
         </div>
         {over ? (
           <div className="mt-4 text-center">
-            <p className={`${chip} ${won ? "bg-lime" : "bg-sun"}`}>{won ? "Benar! Kamu hebat 🎉" : "Hampir! Itu kata rahasianya"}</p>
+            <p className={`${chip} ${won ? "bg-lime" : "bg-sun"}`}>{won ? "Benar! Kamu hebat" : "Hampir! Itu kata rahasianya"}</p>
             <NextButton onClick={shared.onAdvance} dark>
               {nextLabel(shared.isLast)}
             </NextButton>
@@ -625,13 +627,16 @@ function NumberView({ game, ...shared }: Shared & { game: NumberGame }) {
           {tries.map((t, i) => (
             <li key={i} className="flex items-center justify-between rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-sm font-bold">
               <span className="font-display text-lg">{t.n}</span>
-              <span>{t.hint === "pas" ? "✅ Tepat!" : t.hint === "naik" ? "🔼 Lebih tinggi" : "🔽 Lebih rendah"}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <SgIcon name={t.hint === "pas" ? "check" : t.hint === "naik" ? "up" : "down"} className="size-5" />
+                {t.hint === "pas" ? "Tepat!" : t.hint === "naik" ? "Lebih tinggi" : "Lebih rendah"}
+              </span>
             </li>
           ))}
         </ul>
         {over ? (
           <div className="mt-4 text-center">
-            <p className={`${chip} ${won ? "bg-lime" : "bg-sun"}`}>{won ? `Benar! ${game.answer} 🎉` : `Jawabannya ${game.answer}`}</p>
+            <p className={`${chip} ${won ? "bg-lime" : "bg-sun"}`}>{won ? `Benar! ${game.answer}` : `Jawabannya ${game.answer}`}</p>
             <NextButton onClick={shared.onAdvance} dark>
               {nextLabel(shared.isLast)}
             </NextButton>
@@ -688,7 +693,7 @@ function AgreeView({ game, ...shared }: Shared & { game: AgreeGame }) {
     return (
       <Shell shared={shared} title="Kita Sepaham?" subtitle="Semua pertanyaan sudah dijawab." skip={false}>
         <Result
-          emoji="🤝"
+          icon="match"
           title={`Kecocokan dengan ${sender}`}
           big={`${same}/${items.length}`}
           text={same === items.length ? "Kalian kembar selera!" : same >= items.length / 2 ? "Cukup sehati. Cocok!" : "Beda selera itu seru, saling melengkapi."}
@@ -726,7 +731,7 @@ function AgreeView({ game, ...shared }: Shared & { game: AgreeGame }) {
         </div>
         {choice !== null ? (
           <>
-            <p className="mt-3 text-center text-sm font-extrabold">{choice === item.pick ? "Sama! Sehati 💞" : "Beda, tapi nggak apa-apa 😄"}</p>
+            <p className="mt-3 text-center text-sm font-extrabold">{choice === item.pick ? "Sama! Sehati" : "Beda, tapi nggak apa-apa"}</p>
             <NextButton onClick={next} dark>
               {index >= items.length - 1 ? "Lihat hasil" : "Berikutnya"}
             </NextButton>
@@ -808,7 +813,7 @@ function PuzzleView({ photoUrl, ...shared }: Shared & { photoUrl: string }) {
       </div>
       {solved ? (
         <div className="mt-3">
-          <p className={`${chip} mx-auto block w-fit bg-lime`}>Selesai dalam {moves} langkah 🎉</p>
+          <p className={`${chip} mx-auto block w-fit bg-lime`}>Selesai dalam {moves} langkah</p>
           <NextButton onClick={shared.onAdvance} dark>
             {nextLabel(shared.isLast)}
           </NextButton>

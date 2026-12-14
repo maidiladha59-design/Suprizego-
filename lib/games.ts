@@ -1,3 +1,4 @@
+import type { SgIconName } from "@/components/ui/sg-icons";
 import { PLANS } from "./plans";
 
 export const GAME_TYPES = [
@@ -116,89 +117,89 @@ export function getMinPhotos(type: GameType) {
   return type === "susun" ? MIN_PHOTOS_FOR_GAME : type === "puzzle" ? 1 : 0;
 }
 
-type GameMeta = { emoji: string; label: string; description: string; addDescription: string };
+type GameMeta = { icon: SgIconName; label: string; description: string; addDescription: string };
 
 export const GAME_META: Record<GameType, GameMeta> = {
   kuis: {
-    emoji: "🧠",
+    icon: "bulb",
     label: "Kuis Kenal Aku",
     description: "Kamu yang nulis pertanyaan soal dirimu. Dia yang nebak, skornya muncul untuknya.",
     addDescription: "Pertanyaan receh soal kamu, dia yang jawab.",
   },
   jujur: {
-    emoji: "🕵️",
+    icon: "search",
     label: "Dua Jujur Satu Bohong",
     description: "Tiga cerita tentang kalian. Satu cuma karangan, dia harus bisa ngebedain.",
     addDescription: "Dua fakta, satu karangan. Dia harus jeli.",
   },
   susun: {
-    emoji: "🖼️",
+    icon: "frame",
     label: "Susun Foto",
     description: "Dia bakal main urut-urutan foto dari bagian Kenangan.",
     addDescription: "Tambah foto dulu di bagian Foto.",
   },
   rencana: {
-    emoji: "🎟️",
+    icon: "ticket",
     label: "Rencana Bareng",
     description: "Siapin beberapa pilihan rencana. Dia pilih satu, pilihan itu jadi tiket janji.",
     addDescription: "Dia pilih satu rencana, jadinya tiket janji.",
   },
   kartu: {
-    emoji: "💌",
+    icon: "mail",
     label: "Kartu Rahasia",
     description: "Siapin 2–4 kartu tertutup berisi pesan. Dia cuma boleh buka satu.",
     addDescription: "Dia pilih satu kartu, pesannya terbuka.",
   },
   gosok: {
-    emoji: "🪙",
+    icon: "coin",
     label: "Kartu Gosok",
     description: "Pesan rahasia ditutup lapisan perak. Dia harus menggosoknya sampai terbuka.",
     addDescription: "Pesan rahasia yang harus digosok dulu.",
   },
   roda: {
-    emoji: "🎡",
+    icon: "wheel",
     label: "Roda Janji",
     description: "Isi 3–6 hadiah atau janji kecil. Dia putar roda, hasilnya jadi janjimu.",
     addDescription: "Putar roda, dapat janji dari kamu.",
   },
   pasangan: {
-    emoji: "🃏",
+    icon: "cards",
     label: "Cocokkan Kartu",
     description: "Permainan memori: buka dua kartu, cari pasangan yang sama. Tanpa isian.",
     addDescription: "Game memori seru, tanpa isian.",
   },
   tangkap: {
-    emoji: "💖",
+    icon: "heart",
     label: "Tangkap Hati",
     description: "Hati berjatuhan, dia harus menangkap sebanyak mungkin dalam 20 detik. Tanpa isian.",
     addDescription: "Tap hati yang jatuh, hindari yang patah.",
   },
   ketuk: {
-    emoji: "⚡",
+    icon: "bolt",
     label: "Ketuk Cinta",
     description: "Seberapa cepat dia mengetuk dalam 10 detik? Tanpa isian.",
     addDescription: "Adu cepat ketuk 10 detik.",
   },
   kata: {
-    emoji: "🔤",
+    icon: "abc",
     label: "Teka-Teki Kata",
     description: "Kamu tulis satu kata rahasia dan petunjuknya. Dia tebak huruf demi huruf.",
     addDescription: "Tebak kata rahasia dengan petunjuk.",
   },
   angka: {
-    emoji: "🔢",
+    icon: "hash",
     label: "Tebak Angka",
     description: "Kamu tentukan satu angka (1–999). Dia menebak dengan petunjuk lebih tinggi atau rendah.",
     addDescription: "Tebak angka spesial dengan petunjuk.",
   },
   sepaham: {
-    emoji: "🤝",
+    icon: "match",
     label: "Kita Sepaham?",
     description: "Pilihan A atau B soal selera. Cocok nggak jawabanmu dan jawabannya?",
     addDescription: "A atau B, cocok nggak jawaban kalian?",
   },
   puzzle: {
-    emoji: "🧩",
+    icon: "puzzle",
     label: "Puzzle Foto",
     description: "Foto pertamamu dipecah jadi 9 kotak geser. Dia harus menyusunnya kembali.",
     addDescription: "Tambah foto dulu di bagian Foto.",

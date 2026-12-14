@@ -7,6 +7,7 @@ import {
   CheckIcon,
   CloseIcon,
 } from "@/components/ui/icons";
+import { SgIcon } from "@/components/ui/sg-icons";
 import {
   ExtraGameView,
 } from "./extra-games";
@@ -209,12 +210,12 @@ function QuizGameView({
           <Confetti />
           <div className="relative mb-4" role="status">
             <div aria-hidden="true" className="sg-party-icons text-3xl">
-              <span>🎉</span>
-              <span>🥳</span>
-              <span>🎊</span>
+              <SgIcon name="party" className="size-9" />
+              <SgIcon name="smile" className="size-9" />
+              <SgIcon name="star" className="size-9" />
             </div>
             <p className="sg-party mt-2 inline-block rounded-xl border-[3px] border-ink bg-sun px-4 py-2 font-display text-sm uppercase text-ink shadow-[3px_3px_0_0_#111]">
-              Suprize! Selamat 🥳
+              Suprize! Selamat
             </p>
           </div>
           <p className="relative text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft">

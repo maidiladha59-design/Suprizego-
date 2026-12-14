@@ -13,7 +13,7 @@ export function SenderSignature({ onChange }: { onChange: (dataUrl: string | nul
       <div className="mx-auto mt-3 max-w-[320px]">
         <SignaturePad
           onChange={onChange}
-          label="Tanda tangan di kotak ini ✍️"
+          label="Tanda tangan di kotak ini"
           className="mt-1 aspect-[8/3] w-full"
         />
       </div>

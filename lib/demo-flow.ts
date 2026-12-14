@@ -47,12 +47,12 @@ export function getAvoidPosition(width: number) {
 }
 
 export const NEGATIVE_RESPONSES = [
-  "Yakin nih? Coba pikir lagi pelan-pelan 🥺",
+  "Yakin nih? Coba pikir lagi pelan-pelan",
   "Hmm, kayaknya salah pencet deh. Coba cek tombol hijau.",
   "Dia sudah nungguin jawabanmu dari tadi lho…",
   "Aku nggak ke mana-mana kok. Santai aja, ambil waktumu.",
   "Satu kesempatan lagi? Tombol hijaunya lagi senyum tuh.",
-  "Oke, aku catat. Tapi hatiku bilang kamu sebenarnya mau 😌",
+  "Oke, aku catat. Tapi hatiku bilang kamu sebenarnya mau",
   "Tombol ini capek ditekan terus. Kasihan dia…",
 ] as const;
 

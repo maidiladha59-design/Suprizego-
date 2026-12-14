@@ -42,6 +42,7 @@ import type { SurprisePage } from "@/lib/types";
 import { SignaturePad } from "./signature-pad";
 import { FlowMusicButton, FlowProgress } from "./flow-progress";
 import { MainBerduaPlayer } from "./main-berdua-player";
+import { SgIcon } from "@/components/ui/sg-icons";
 import { ReaderContact } from "./reader-contact";
 import {
   Ambient,
@@ -266,7 +267,7 @@ export function SurpriseReader({
               aria-label={night ? "Ganti ke mode siang" : "Ganti ke mode malam"}
               className="grid size-[31px] shrink-0 place-items-center rounded-xl border-[3px] border-ink bg-paper text-[14px] leading-none text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
-              <span aria-hidden="true">{night ? "☀️" : "🌙"}</span>
+              <SgIcon name={night ? "sun" : "moon"} className="size-5" />
             </button>
             {hasMusic && activeStep !== "envelope" ? (
               <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
@@ -499,7 +500,7 @@ function QuestionStep({
               Aku tahu kamu masih belum menerimanya, tapi aku yakin suatu saat kamu sadar…
             </p>
             <p className="mt-4 border-t-2 border-dashed border-current pt-3 text-[12px] font-bold leading-5">
-              Apa pun pilihanmu, itu hakmu dan aku hargai. 🤍
+              Apa pun pilihanmu, itu hakmu dan aku hargai. <SgIcon name="heart-white" className="size-4 align-[-3px]" />
             </p>
           </div>
           <button type="button" onClick={() => setDeclined(false)} className={`${actionClass} mt-6`}>

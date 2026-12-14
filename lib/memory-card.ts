@@ -195,8 +195,27 @@ function drawCard(
     context.lineTo(WIDTH / 2, 400);
     context.lineTo(WIDTH / 2 + 200, 260);
     context.stroke();
-    context.font = "90px Arial, sans-serif";
-    context.fillText("💌", WIDTH / 2, 420);
+    // Amplop kecil bawaan (pengganti emoji)
+    const mx = WIDTH / 2;
+    context.save();
+    context.fillStyle = "#FFF4E0";
+    context.strokeStyle = INK;
+    context.lineWidth = 6;
+    context.lineJoin = "round";
+    context.beginPath();
+    context.rect(mx - 48, 360, 96, 64);
+    context.fill();
+    context.stroke();
+    context.beginPath();
+    context.moveTo(mx - 48, 362);
+    context.lineTo(mx, 398);
+    context.lineTo(mx + 48, 362);
+    context.stroke();
+    context.fillStyle = "#FF8FB8";
+    context.beginPath();
+    context.arc(mx, 405, 8, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
   }
 
   context.fillStyle = INK;

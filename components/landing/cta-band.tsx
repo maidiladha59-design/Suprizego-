@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { SgIcon } from "@/components/ui/sg-icons";
 import { Logo } from "@/components/Logo";
 
 function CtaMascot() {
   return (
     <div className="relative shrink-0 p-2">
       <Logo size={150} />
-      <span aria-hidden="true" className="animate-float-soft absolute -left-1 -top-1 text-3xl">🧡</span>
-      <span aria-hidden="true" className="animate-float-soft absolute -right-1 top-8 text-2xl">💌</span>
+      <span aria-hidden="true" className="animate-float-soft absolute -left-1 -top-1 ">
+        <SgIcon name="heart-orange" className="size-9" />
+      </span>
+      <span aria-hidden="true" className="animate-float-soft absolute -right-1 top-8 ">
+        <SgIcon name="mail" className="size-8" />
+      </span>
     </div>
   );
 }

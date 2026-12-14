@@ -22,7 +22,7 @@ type Stroke = {
  */
 export function SignaturePad({
   onChange,
-  label = "Tanda tangan di sini ✍️",
+  label = "Tanda tangan di sini",
   clearLabel = "Hapus tanda tangan",
   className = "mt-1 aspect-[8/3] w-full",
 }: {
