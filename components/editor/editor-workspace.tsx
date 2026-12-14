@@ -9,6 +9,8 @@ import { PhotoSection, type EditorPhoto } from "@/components/editor/photo-sectio
 import { PlanSection } from "@/components/editor/plan-section";
 import { SpecialDaySection } from "@/components/editor/special-day-section";
 import type { PreviewPhoto } from "@/components/editor/photo-reader";
+import { REASON_TITLES } from "@/lib/reader";
+import { ReasonsSection } from "@/components/editor/reasons-section";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
 import { Logo } from "@/components/Logo";
@@ -16,7 +18,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { audioStore } from "@/lib/audio-store";
 import type { CheckoutPayload, CheckoutResponse } from "@/lib/checkout";
 import { compressPhoto } from "@/lib/compress-photo";
-import { EDITOR_CONFIG } from "@/lib/editor";
+import { EDITOR_CONFIG, MAX_REASONS, REASON_EXAMPLES } from "@/lib/editor";
 import { normalizeGames, type Game } from "@/lib/games";
 import type { Moment } from "@/lib/moments";
 import { openSnap } from "@/lib/midtrans/snap-client";
@@ -39,6 +41,7 @@ type Draft = {
   dt: string;
   q: string;
   story: string[];
+  reasons: string[];
   song: MusicMood;
   sp: string;
   letter: string;
@@ -75,6 +78,7 @@ function PreviewPhone({
   recipient,
   sender,
   stories,
+  reasons,
   photos,
   letter,
   question,
@@ -91,6 +95,7 @@ function PreviewPhone({
   recipient: string;
   sender: string;
   stories: string[];
+  reasons: string[];
   photos: PreviewPhoto[];
   letter: string;
   question: string;
@@ -109,6 +114,7 @@ function PreviewPhone({
     recipientName: recipient.trim() || "Nama penerima",
     senderName: sender.trim() || null,
     story: story || null,
+    reasons: reasons.map((item) => item.trim()).filter(Boolean),
     letter: letter.trim() || null,
     photoUrls: photos.slice(0, plan.photoLimit).map((photo) => photo.url),
     photoCaptions: photos.slice(0, plan.photoLimit).map((photo) => photo.caption),
@@ -151,6 +157,7 @@ export function EditorWorkspace({
     dt: "",
     q: "",
     story: emptyStory(),
+    reasons: ["", "", ""],
     song: "manis",
     sp: "",
     letter: "",
@@ -191,6 +198,11 @@ export function EditorWorkspace({
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
             story: normalizeStory(stored.story),
+            reasons: Array.isArray(stored.reasons)
+              ? stored.reasons
+                  .filter((item): item is string => typeof item === "string")
+                  .slice(0, MAX_REASONS)
+              : baseDraft.reasons,
             song: normalizeMusicMood(stored.song),
             sp: typeof stored.sp === "string" ? stored.sp.slice(0, 200) : "",
             letter:
@@ -513,6 +525,7 @@ export function EditorWorkspace({
         dateLabel: draft.dt || null,
         question: draft.q.trim() || null,
         story: draft.story,
+        reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
         designId: design.id,
         specialDay: draft.specialDay,
         planId: plan.id,
@@ -806,6 +819,13 @@ export function EditorWorkspace({
             </div>
           </section>
 
+          <ReasonsSection
+            title={REASON_TITLES[moment.id]}
+            values={draft.reasons}
+            examples={REASON_EXAMPLES[moment.id]}
+            onChange={(reasons) => update("reasons", reasons)}
+          />
+
           <PhotoSection
             photos={photos}
             maxPhotos={plan.photoLimit}
@@ -869,6 +889,7 @@ export function EditorWorkspace({
               recipient={draft.rn}
               sender={draft.sn}
               stories={draft.story}
+              reasons={draft.reasons}
               photos={previewPhotos}
               letter={draft.letter}
               question={draft.q}
@@ -897,6 +918,7 @@ export function EditorWorkspace({
               recipient={draft.rn}
               sender={draft.sn}
               stories={draft.story}
+              reasons={draft.reasons}
               photos={previewPhotos}
               letter={draft.letter}
               question={draft.q}

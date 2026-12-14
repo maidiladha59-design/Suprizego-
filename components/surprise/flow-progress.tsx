@@ -1,18 +1,17 @@
 import { MusicIcon } from "@/components/ui/icons";
-import { FLOW_TOTAL_STEPS } from "@/lib/flow";
 
-export function FlowProgress({ progress }: { progress: number }) {
+export function FlowProgress({ progress, total }: { progress: number; total: number }) {
   return (
     <div
-      className="flex items-center gap-1.5"
-      aria-label={`Langkah ${progress} dari ${FLOW_TOTAL_STEPS}`}
+      className="flex items-center gap-1"
+      aria-label={`Langkah ${progress} dari ${total}`}
       data-flow-progress={progress}
     >
-      {Array.from({ length: FLOW_TOTAL_STEPS }, (_, index) => (
+      {Array.from({ length: total }, (_, index) => (
         <span
           key={index}
           aria-hidden="true"
-          className={`size-3 rounded-full border-2 border-current transition-colors ${
+          className={`size-2 rounded-full border-2 border-current transition-colors ${
             index < progress ? "bg-current" : "bg-transparent"
           }`}
         />

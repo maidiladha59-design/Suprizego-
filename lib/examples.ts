@@ -1,3 +1,4 @@
+import { REASON_EXAMPLES } from "./editor";
 import { isMomentId, type MomentId } from "./moments";
 import { isSpecialDayId, type SpecialDayId } from "./special-days";
 import type { SurprisePage } from "./types";
@@ -240,12 +241,29 @@ export function getSpecialDayExample(id: SpecialDayId): SurprisePage {
   };
 }
 
+const EXAMPLE_PHOTOS = {
+  photoUrls: ["/demo/pantai.svg", "/demo/halte.svg", "/demo/bukit.svg"],
+  photoCaptions: ["Sore di pantai", "Hujan di halte", "Naik ke bukit"],
+};
+
+const SPECIAL_DAY_REASONS = [
+  "Terima kasih sudah ada.",
+  "Semoga harimu dipenuhi hal baik.",
+  "Semoga sehat selalu.",
+  "Jangan lupa istirahat, ya.",
+];
+
+function withExtras(page: SurprisePage): SurprisePage {
+  const reasons = page.specialDay ? SPECIAL_DAY_REASONS : REASON_EXAMPLES[page.moment];
+  return { ...page, ...EXAMPLE_PHOTOS, reasons: [...reasons] };
+}
+
 export function getExample(slug: string): SurprisePage | null {
   if (isSpecialDayId(slug)) {
-    return getSpecialDayExample(slug);
+    return withExtras(getSpecialDayExample(slug));
   }
   if (!isMomentId(slug)) {
     return null;
   }
-  return EXAMPLES[slug];
+  return withExtras(EXAMPLES[slug]);
 }

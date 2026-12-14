@@ -113,6 +113,7 @@ export async function POST(request: Request) {
       letter: payload.letter,
       photoPaths,
       photoCaptions: payload.photoCaptions,
+      reasons: payload.reasons,
       games: payload.games,
       musicUrl: null,
       musicMood: payload.musicMood,

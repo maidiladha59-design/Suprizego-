@@ -97,13 +97,13 @@ export function PhotoReader({
             Foto lain
           </button>
         )}
-        <button type="button" onClick={onContinue} className={`${buttonClass} bg-ink text-paper`}>
+        <button type="button" data-photo-continue onClick={onContinue} className={`${buttonClass} bg-ink text-paper`}>
           {continueLabel} <ArrowRightIcon className="size-4" />
         </button>
       </div>
 
       {photos.length > 1 && (
-        <p className="mt-3 text-xs font-bold text-ink">ketuk foto untuk menggeser</p>
+        <p className="mt-3 text-xs font-bold">ketuk foto untuk menggeser</p>
       )}
     </div>
   );

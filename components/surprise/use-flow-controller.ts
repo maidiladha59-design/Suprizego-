@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import type { FlowStepId } from "@/lib/flow";
 
 export function useFlowController(steps: readonly FlowStepId[]) {
-  const [activeId, setActiveId] = useState<FlowStepId>(steps[0] ?? "envelope");
+  const [storedId, setActiveId] = useState<FlowStepId>(steps[0] ?? "envelope");
+  // Di pratinjau editor, layar aktif bisa hilang kalau isinya dihapus.
+  const activeId = steps.includes(storedId) ? storedId : (steps[0] ?? "envelope");
   const [runId, setRunId] = useState(0);
 
   const goTo = useCallback(

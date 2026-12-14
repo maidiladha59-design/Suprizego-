@@ -1,21 +1,26 @@
 export const FLOW_STEP_IDS = [
   "envelope",
+  "greeting",
   "photo",
+  "story",
+  "reasons",
+  "voice",
   "letter",
+  "games",
   "question",
   "closing",
 ] as const;
 
 export type FlowStepId = (typeof FLOW_STEP_IDS)[number];
 
-export const FLOW_TOTAL_STEPS = FLOW_STEP_IDS.length;
-
-export const FLOW_PROGRESS: Record<FlowStepId, number> = {
-  envelope: 1,
-  photo: 2,
-  letter: 3,
-  question: 4,
-  closing: 5,
-};
-
-export const HERO_FLOW_STEPS: readonly FlowStepId[] = FLOW_STEP_IDS;
+/** Layar yang isinya kosong dilewati, jadi jumlah titik ikut menyesuaikan. */
+export function buildFlowSteps(content: {
+  photo: boolean;
+  story: boolean;
+  reasons: boolean;
+  voice: boolean;
+  games: boolean;
+}): FlowStepId[] {
+  const optional: Partial<Record<FlowStepId, boolean>> = content;
+  return FLOW_STEP_IDS.filter((id) => optional[id] ?? true);
+}

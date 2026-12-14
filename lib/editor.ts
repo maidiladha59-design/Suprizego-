@@ -31,7 +31,7 @@ export const EDITOR_CONFIG: Record<MomentId, EditorConfig> = {
     designs: [
       {
         id: "permen",
-        name: "Permen Pipi",
+        name: "Chat Siang",
         tagline: "Manis, pink, deg-degan.",
         screen: "#FF8FB8",
         chip: "#FF6A3D",
@@ -41,7 +41,7 @@ export const EDITOR_CONFIG: Record<MomentId, EditorConfig> = {
       },
       {
         id: "malam",
-        name: "Chat Larut",
+        name: "Chat Malam",
         tagline: "Obrolan larut bikin melek.",
         screen: "#111111",
         chip: "#B6F22E",
@@ -179,4 +179,40 @@ export const EDITOR_CONFIG: Record<MomentId, EditorConfig> = {
       },
     ],
   },
+};
+
+export const MAX_REASONS = 5;
+export const MAX_REASON_LENGTH = 100;
+
+export const REASON_EXAMPLES: Record<MomentId, readonly string[]> = {
+  pengakuan: [
+    "Cara kamu ketawa, sampai matamu ikut hilang.",
+    "Kamu dengerin cerita receh sampai habis.",
+    "Kamu ingat hal kecil yang aku sendiri lupa.",
+    "Di dekatmu aku nggak perlu pura-pura.",
+  ],
+  "ulang-tahun": [
+    "Semoga badanmu sehat dan tidurmu cukup.",
+    "Semoga rezekimu lancar dari arah yang baik.",
+    "Semoga yang kamu usahakan pelan-pelan jadi.",
+    "Semoga kamu selalu punya teman cerita.",
+  ],
+  anniversary: [
+    "Kamu tetap tinggal di hari yang susah.",
+    "Obrolan kita nggak pernah benar-benar habis.",
+    "Kamu bikin aku mau jadi lebih baik.",
+    "Pulang terasa lebih enak karena ada kamu.",
+  ],
+  "minta-maaf": [
+    "Aku dengerin dulu sampai selesai.",
+    "Aku kabari, nggak ngilang lagi.",
+    "Aku tepati janji kecil sebelum janji besar.",
+    "Aku nggak cari-cari alasan.",
+  ],
+  wisuda: [
+    "Kamu lanjut lagi walau revisinya bertumpuk.",
+    "Kamu tetap bantu teman di tengah sibukmu.",
+    "Kamu nggak nyerah waktu hampir semua berat.",
+    "Kamu sampai di sini dengan caramu sendiri.",
+  ],
 };

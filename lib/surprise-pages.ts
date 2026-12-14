@@ -108,6 +108,9 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       letter: readNullableText(data.letter, 1500),
       photoUrls: photos.map((photo) => photo.url),
       photoCaptions: photos.map((photo) => photo.caption),
+      reasons: Array.isArray(data.reasons)
+        ? data.reasons.map((item) => readText(item, 100).trim()).filter(Boolean).slice(0, 5)
+        : [],
       games: normalizeGames(data.games, plan.gameLimit),
       musicUrl: null,
       musicMood: normalizeMusicMood(data.musicMood),

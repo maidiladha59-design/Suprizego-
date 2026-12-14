@@ -15,14 +15,11 @@ import { OpeningEnvelope } from "@/components/ui/opening-envelope";
 import {
   ArrowRightIcon,
   DownloadIcon,
-  HeartIcon,
-  MusicIcon,
   PlayIcon,
-  SparkleIcon,
   SpecialDayIcon,
 } from "@/components/ui/icons";
 import { getNegativeLabel, getNegativeResponse } from "@/lib/demo-flow";
-import { FLOW_PROGRESS, FLOW_STEP_IDS } from "@/lib/flow";
+import { buildFlowSteps } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
 import { saveMemoryCard, type MemoryCardInput } from "@/lib/memory-card";
 import { getMoment } from "@/lib/moments";
@@ -33,10 +30,12 @@ import {
 } from "@/lib/music";
 import { getPlan } from "@/lib/plans";
 import {
+  REASON_TITLES,
   getReaderDateLabel,
+  getReaderMode,
   getReaderQuestion,
   getReaderTheme,
-  splitIntoBubbles,
+  type ReaderMode,
 } from "@/lib/reader";
 import { getSpecialDay } from "@/lib/special-days";
 import { getSpecialDayTheme } from "@/lib/special-day-themes";
@@ -44,26 +43,45 @@ import type { SurprisePage } from "@/lib/types";
 import { FlowMusicButton, FlowProgress } from "./flow-progress";
 import { MainBerduaPlayer } from "./main-berdua-player";
 import { ReaderContact } from "./reader-contact";
+import {
+  Ambient,
+  AnimatedLogo,
+  GreetingStep,
+  LetterStep,
+  ReasonsStep,
+  StoryStep,
+  VoiceStep,
+} from "./reader-steps";
 import { useFlowController } from "./use-flow-controller";
 
 type SurpriseReaderProps = {
   page: SurprisePage;
   contactEmail?: string;
   embedded?: boolean;
+  /** Diisi kalau mode baca diatur dari luar (tombol di demo beranda). */
+  mode?: ReaderMode;
+  onModeChange?: (mode: ReaderMode) => void;
+  onOpen?: () => void;
+  onAnswer?: (negativeAttempts: number) => void;
+  onRestart?: () => void;
 };
 
 const actionClass =
-  "inline-flex h-[59px] w-full max-w-[230px] items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-ink px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] text-paper shadow-[6px_6px_0_0_var(--special-accent,#B6F22E)] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime active:translate-x-1 active:translate-y-1 active:shadow-none";
+  "inline-flex h-[59px] w-full max-w-[230px] items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] text-ink shadow-[6px_6px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime active:translate-x-1 active:translate-y-1 active:shadow-none";
 
 export function SurpriseReader({
   page,
   contactEmail,
   embedded = false,
+  mode: controlledMode,
+  onModeChange,
+  onOpen,
+  onAnswer,
+  onRestart,
 }: SurpriseReaderProps) {
-  const { activeId: activeStep, runId, goTo, next, restart } =
-    useFlowController(FLOW_STEP_IDS);
-  const [photoMode, setPhotoMode] = useState<"photos" | "games">("photos");
-  const [gamesCompleted, setGamesCompleted] = useState(false);
+  const [ownMode, setOwnMode] = useState<ReaderMode | null>(null);
+  const mode = controlledMode ?? ownMode ?? getReaderMode(page);
+  const night = mode === "night";
   const [musicOn, setMusicOn] = useState(false);
   const [musicNotice, setMusicNotice] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -87,7 +105,6 @@ export function SurpriseReader({
         "--special-pattern-line": specialTheme.patternLine,
       } as CSSProperties)
     : undefined;
-  const progress = FLOW_PROGRESS[activeStep];
   const recipient = page.recipientName.trim() || "Kamu";
   const sender = page.senderName?.trim() || "Pembuat halaman";
   const playableGames = useMemo(
@@ -100,6 +117,16 @@ export function SurpriseReader({
     [page.games, page.photoUrls.length, page.planId],
   );
   const hasGames = playableGames.length > 0;
+  const reasons = (page.reasons ?? []).map((item) => item.trim()).filter(Boolean);
+  const steps = buildFlowSteps({
+    photo: page.photoUrls.length > 0,
+    story: Boolean(page.story?.trim()),
+    reasons: reasons.length > 0,
+    voice: Boolean(page.voiceUrl),
+    games: hasGames,
+  });
+  const { activeId: activeStep, runId, next, restart } = useFlowController(steps);
+  const progress = steps.indexOf(activeStep) + 1;
   const builtInMusic = page.musicMood ?? "tanpa";
   const hasBuiltInMusic = !page.musicUrl && builtInMusic !== "tanpa";
   const hasMusic = Boolean(page.musicUrl) || hasBuiltInMusic;
@@ -158,37 +185,29 @@ export function SurpriseReader({
   function tapEnvelope() {
     if (page.musicUrl) void playMusic();
     else if (hasBuiltInMusic) void playBuiltInMusic();
+    onOpen?.();
   }
 
-  function finishEnvelope() {
-    goTo("photo");
-  }
-
-  function continueFromPhotos() {
-    if (hasGames && !gamesCompleted) setPhotoMode("games");
-    else next();
-  }
-
-  function completeGames() {
-    setGamesCompleted(true);
-    next();
+  function toggleMode() {
+    const nextMode = night ? "day" : "night";
+    setOwnMode(nextMode);
+    onModeChange?.(nextMode);
   }
 
   function restartReader() {
     restart();
-    setPhotoMode("photos");
-    setGamesCompleted(false);
     setMusicOn(false);
     setMusicNotice(false);
     audioRef.current?.pause();
     stopMusicPreview();
+    onRestart?.();
   }
 
-  const isDarkLetter = activeStep === "letter";
-  const screenBackground = isDarkLetter
+  const screenBackground = night
     ? "#111111"
-    : specialTheme?.screen ?? (activeStep === "photo" ? "#FF8FB8" : theme.screen);
-  const screenText = isDarkLetter ? "#FFF4E0" : specialTheme?.text ?? theme.text;
+    : (specialTheme?.screen ?? (activeStep === "photo" ? "#FF8FB8" : theme.screen));
+  const screenText = night ? "#FFF4E0" : (specialTheme?.text ?? theme.text);
+  const patterned = Boolean(specialTheme) && !night;
 
   const screen = (
     <div
@@ -199,8 +218,9 @@ export function SurpriseReader({
       <div
         data-reader-screen
         data-reader-step={activeStep}
-        className={`flex h-full flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${specialTheme ? "special-day-pattern" : ""}`}
-        data-pattern={specialTheme?.pattern}
+        data-mode={mode}
+        className={`relative flex h-full flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${patterned ? "special-day-pattern" : ""}`}
+        data-pattern={patterned ? specialTheme?.pattern : undefined}
         style={{
           "--reader-screen": screenBackground,
           ...specialDayStyle,
@@ -219,22 +239,32 @@ export function SurpriseReader({
           />
         ) : null}
 
+        <Ambient />
+
         <div
-          className={`flex h-[58px] shrink-0 items-center justify-between gap-3 px-5 ${
+          className={`relative flex h-[58px] shrink-0 items-center justify-between gap-3 px-5 ${
             activeStep === "envelope" ? "mt-3" : ""
           }`}
         >
-          <FlowProgress progress={progress} />
-          {hasMusic && activeStep !== "envelope" ? (
-            <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
-          ) : (
-            <span className="w-[74px]" aria-hidden="true" />
-          )}
+          <FlowProgress progress={progress} total={steps.length} />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleMode}
+              aria-label={night ? "Ganti ke mode siang" : "Ganti ke mode malam"}
+              className="grid size-[31px] shrink-0 place-items-center rounded-xl border-[3px] border-ink bg-paper text-[14px] leading-none text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current"
+            >
+              <span aria-hidden="true">{night ? "☀️" : "🌙"}</span>
+            </button>
+            {hasMusic && activeStep !== "envelope" ? (
+              <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
+            ) : null}
+          </div>
         </div>
 
         <div
           key={`${runId}-${activeStep}`}
-          className="animate-pop-in flex min-h-0 flex-1 flex-col px-5 pb-6"
+          className="animate-pop-in relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
           {activeStep === "envelope" ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -270,76 +300,74 @@ export function SurpriseReader({
                 captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
                 idleCaption="Ketuk amplopnya"
                 onTap={tapEnvelope}
-                onOpened={finishEnvelope}
+                onOpened={next}
               />
             </div>
           ) : null}
 
+          {activeStep === "greeting" ? (
+            <GreetingStep
+              moment={page.moment}
+              recipient={recipient}
+              sender={sender}
+              label={readerLabel}
+              dateLabel={getReaderDateLabel(page)}
+              onContinue={next}
+            />
+          ) : null}
+
           {activeStep === "photo" ? (
             <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
-              {hasGames ? (
-                <div className="mb-3 flex shrink-0 justify-center gap-2" aria-label="Isi kenangan">
-                  <button
-                    type="button"
-                    onClick={() => setPhotoMode("photos")}
-                    aria-pressed={photoMode === "photos"}
-                    className={`min-h-9 rounded-xl border-[3px] border-ink px-3 font-display text-[11px] uppercase shadow-[3px_3px_0_0_#111] ${
-                      photoMode === "photos" ? "bg-lime text-ink" : "bg-paper text-ink"
-                    }`}
-                  >
-                    Foto
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhotoMode("games")}
-                    aria-pressed={photoMode === "games"}
-                    className={`min-h-9 rounded-xl border-[3px] border-ink px-3 font-display text-[11px] uppercase shadow-[3px_3px_0_0_#111] ${
-                      photoMode === "games" ? "bg-lime text-ink" : "bg-paper text-ink"
-                    }`}
-                  >
-                    Main Berdua
-                  </button>
-                </div>
-              ) : null}
+              <PhotoReader
+                photos={page.photoUrls.map((url, index) => ({
+                  id: `${url}-${index}`,
+                  url,
+                  caption: page.photoCaptions?.[index] || `Kenangan ${index + 1}`,
+                }))}
+                onContinue={next}
+              />
+            </div>
+          ) : null}
 
-              {photoMode === "games" && hasGames ? (
+          {activeStep === "story" ? (
+            <StoryStep story={page.story} sender={sender} onContinue={next} />
+          ) : null}
+
+          {activeStep === "reasons" ? (
+            <ReasonsStep
+              title={REASON_TITLES[page.moment]}
+              reasons={reasons}
+              onContinue={next}
+            />
+          ) : null}
+
+          {activeStep === "voice" && page.voiceUrl ? (
+            <VoiceStep voiceUrl={page.voiceUrl} sender={sender} onContinue={next} />
+          ) : null}
+
+          {activeStep === "letter" ? (
+            <LetterStep
+              letter={page.letter}
+              recipient={recipient}
+              sender={sender}
+              onContinue={next}
+            />
+          ) : null}
+
+          {activeStep === "games" ? (
+            <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
+              <div className={night ? "rounded-2xl bg-paper p-3 text-ink" : ""}>
                 <MainBerduaPlayer
                   games={playableGames}
                   photoUrls={page.photoUrls}
                   recipientName={recipient}
                   senderName={page.senderName}
-                  onComplete={completeGames}
+                  onComplete={next}
                   embedded
                   gameLimit={page.planId ? getPlan(page.planId).gameLimit : undefined}
                 />
-              ) : page.photoUrls.length > 0 ? (
-                <PhotoReader
-                  photos={page.photoUrls.map((url, index) => ({
-                    id: `${url}-${index}`,
-                    url,
-                    caption: page.photoCaptions?.[index] || `Kenangan ${index + 1}`,
-                  }))}
-                  onContinue={continueFromPhotos}
-                  continueLabel={hasGames && !gamesCompleted ? "Main Berdua" : "Lanjut"}
-                />
-              ) : (
-                <MemoryPlaceholder
-                  onContinue={continueFromPhotos}
-                  continueLabel={hasGames && !gamesCompleted ? "Main Berdua" : "Lanjut ke surat"}
-                />
-              )}
+              </div>
             </div>
-          ) : null}
-
-          {activeStep === "letter" ? (
-            <ReaderLetterStep
-              story={page.story}
-              letter={page.letter}
-              recipient={recipient}
-              sender={sender}
-              voiceUrl={page.voiceUrl ?? null}
-              onContinue={next}
-            />
           ) : null}
 
           {activeStep === "question" ? (
@@ -348,7 +376,10 @@ export function SurpriseReader({
               specialDay={Boolean(specialDay)}
               question={getReaderQuestion(page)}
               dateLabel={getReaderDateLabel(page)}
-              onAnswer={next}
+              onAnswer={(attempts) => {
+                onAnswer?.(attempts);
+                next();
+              }}
             />
           ) : null}
 
@@ -409,148 +440,6 @@ export function SurpriseReader({
   );
 }
 
-function MemoryPlaceholder({
-  onContinue,
-  continueLabel,
-}: {
-  onContinue: () => void;
-  continueLabel: string;
-}) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center text-center">
-      <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px]">Ruang kenangan</span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 240 250"
-        className="mt-6 w-full max-w-[240px] drop-shadow-[7px_7px_0_#111]"
-      >
-        <rect x="18" y="12" width="204" height="222" rx="12" fill="var(--special-surface, #FFF4E0)" stroke="#111" strokeWidth="5" />
-        <rect x="35" y="32" width="170" height="150" rx="8" fill="var(--special-accent-soft, #FF8FB8)" stroke="#111" strokeWidth="4" />
-        <path d="m57 155 53-57 39 39 27-25 31 43Z" fill="var(--special-accent, #B6F22E)" stroke="#111" strokeWidth="4" strokeLinejoin="round" />
-        <circle cx="161" cy="70" r="17" fill="var(--special-surface, #FFF4E0)" stroke="#111" strokeWidth="4" />
-        <path d="m120 202-9-9a6 6 0 0 1 8-9l1 1 1-1a6 6 0 0 1 8 9Z" fill="var(--special-accent, #FF6A3D)" stroke="#111" strokeWidth="2.5" />
-      </svg>
-      <p className="mt-6 max-w-[240px] text-[13px] font-bold leading-5 text-ink">
-        Belum ada foto. Cerita di halaman ini tetap bisa dibaca.
-      </p>
-      <button type="button" onClick={onContinue} className={`${actionClass} mt-6`}>
-        {continueLabel} <ArrowRightIcon className="size-4" />
-      </button>
-    </div>
-  );
-}
-
-function ReaderLetterStep({
-  story,
-  letter,
-  recipient,
-  sender,
-  voiceUrl,
-  onContinue,
-}: {
-  story: string | null;
-  letter: string | null;
-  recipient: string;
-  sender: string;
-  voiceUrl: string | null;
-  onContinue: () => void;
-}) {
-  const storyBubbles = useMemo(() => splitIntoBubbles(story), [story]);
-  const fallbackLetter = `${recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan. — ${sender}`;
-  const letterBubbles = useMemo(
-    () => splitIntoBubbles(letter?.trim() ? letter : fallbackLetter),
-    [letter, fallbackLetter],
-  );
-  const [visible, setVisible] = useState(() => Math.min(2, storyBubbles.length));
-  const [showLetter, setShowLetter] = useState(storyBubbles.length === 0);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const readingStory = storyBubbles.length > 0 && !showLetter;
-  const lastStory = visible >= storyBubbles.length;
-
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const frame = window.requestAnimationFrame(() => {
-      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [visible, showLetter]);
-
-  function readNext() {
-    if (!readingStory) {
-      onContinue();
-      return;
-    }
-    if (lastStory) setShowLetter(true);
-    else setVisible((current) => Math.min(current + 1, storyBubbles.length));
-  }
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col text-cream">
-      <div className="shrink-0 text-center">
-        <span className="sticker -rotate-2 bg-candy px-3 py-1 text-[10px] text-ink">
-          {readingStory ? "Cerita" : "Surat untukmu"}
-        </span>
-        <h2 className="mt-3 font-display text-2xl uppercase leading-7">
-          {readingStory ? `Dari ${sender}` : `Untuk ${recipient}`}
-        </h2>
-      </div>
-      <div
-        ref={scrollRef}
-        className="no-scrollbar mt-4 min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain pb-3 pr-1"
-        aria-live="polite"
-      >
-        {readingStory
-          ? storyBubbles.slice(0, visible).map((bubble, index) => (
-              <div
-                key={`${index}-${bubble}`}
-                data-letter-bubble
-                className={`animate-pop-in break-words rounded-2xl border-4 border-ink px-3.5 py-3 text-[12px] font-bold leading-[1.55] text-ink shadow-[5px_5px_0_0_#FF8FB8] ${
-                  index % 2 === 0 ? "mr-5 bg-paper" : "ml-5 bg-lime"
-                }`}
-              >
-                {bubble}
-              </div>
-            ))
-          : null}
-        {showLetter ? (
-          <>
-            {voiceUrl ? (
-              <div className="rounded-2xl border-[3px] border-cream bg-paper p-3 text-ink shadow-[3px_3px_0_0_#FF8FB8]">
-                <p className="flex items-center gap-2 font-display text-[11px] uppercase">
-                  <MusicIcon className="size-4" /> Pesan suara
-                </p>
-                <audio src={voiceUrl} controls preload="none" className="mt-2 h-10 w-full" />
-              </div>
-            ) : null}
-            {letterBubbles.map((bubble, index) => (
-              <div
-                key={`${index}-${bubble}`}
-                data-letter-bubble
-                className={`animate-pop-in break-words rounded-2xl border-4 border-ink px-3.5 py-3 text-[12px] font-bold leading-[1.55] text-ink shadow-[5px_5px_0_0_#FF8FB8] ${
-                  index % 2 === 0 ? "mr-5 bg-paper" : "ml-5 bg-candy"
-                }`}
-              >
-                {bubble}
-              </div>
-            ))}
-          </>
-        ) : null}
-      </div>
-      <div className="shrink-0 pt-3 text-center">
-        <button
-          type="button"
-          onClick={readNext}
-          className={`${actionClass} bg-lime text-ink shadow-[6px_6px_0_0_#FF8FB8]`}
-        >
-          {readingStory ? (lastStory ? "Buka surat" : "Lanjut baca") : "Lanjut"}
-          <ArrowRightIcon className="size-4" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 const AFFIRMATIVE: Record<SurprisePage["moment"], string> = {
   pengakuan: "Mau, dong!",
   "ulang-tahun": "Aku doain juga",
@@ -578,7 +467,7 @@ function QuestionStep({
   specialDay: boolean;
   question: string;
   dateLabel: string | null;
-  onAnswer: () => void;
+  onAnswer: (negativeAttempts: number) => void;
 }) {
   const [attempts, setAttempts] = useState(0);
   const negativeMode = moment === "pengakuan" && !specialDay;
@@ -589,8 +478,14 @@ function QuestionStep({
       <span className="sticker -rotate-2 bg-sun px-3 py-1.5 text-[10px] text-ink">
         Satu pertanyaan
       </span>
-      {moment === "ulang-tahun" ? <BirthdayCandles /> : <HeartIcon className="mt-6 size-12 text-tangerine" />}
-      <div className="mt-4 w-full rounded-2xl border-4 border-ink bg-paper px-4 py-5 text-center text-ink shadow-[6px_6px_0_0_#111]">
+      {moment === "ulang-tahun" ? (
+        <BirthdayCandles />
+      ) : (
+        <div className="mt-5">
+          <AnimatedLogo size={80} />
+        </div>
+      )}
+      <div className="reader-surface mt-4 w-full rounded-2xl border-4 border-ink px-4 py-5 text-center shadow-[6px_6px_0_0_#111]">
         <h2 className="break-words font-display text-[1.7rem] uppercase leading-[1.05] tracking-[-0.02em]">
           {question}
         </h2>
@@ -602,15 +497,18 @@ function QuestionStep({
         <div className="mt-5 w-full space-y-3">
           <button
             type="button"
-            onClick={onAnswer}
-            className={`${actionClass} max-w-none bg-lime text-ink shadow-[6px_6px_0_0_#111]`}
+            onClick={() => onAnswer(attempts)}
+            className={`${actionClass} max-w-none`}
           >
-            <HeartIcon className="size-4" />
             {specialDay ? "Aku ingat" : AFFIRMATIVE[moment]}
           </button>
           <button
             type="button"
-            onClick={negativeMode ? () => setAttempts((current) => current + 1) : onAnswer}
+            onClick={
+              negativeMode
+                ? () => setAttempts((current) => current + 1)
+                : () => onAnswer(attempts)
+            }
             className="flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {specialDay
@@ -719,11 +617,7 @@ function ClosingStep({
 
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto py-2 text-center">
-      <div className="relative grid size-24 place-items-center rounded-full border-4 border-ink bg-candy shadow-[6px_6px_0_0_#111]">
-        <HeartIcon className="size-12" />
-        <SparkleIcon className="absolute -right-5 -top-2 size-7 text-sun" />
-        <SparkleIcon className="absolute -left-6 bottom-2 size-5 text-paper" />
-      </div>
+      <AnimatedLogo size={112} />
       <h2 className="mt-6 break-words font-display text-[1.8rem] uppercase leading-[0.98] tracking-[-0.03em]">
         Sampai jumpa, {recipient}!
       </h2>
@@ -734,7 +628,7 @@ function ClosingStep({
       <div className="mt-6 w-full max-w-[230px] space-y-3">
         <Link
           href={isExample ? "/buat" : "/"}
-          className={`${actionClass} max-w-none bg-lime text-ink shadow-[6px_6px_0_0_#111]`}
+          className={`${actionClass} max-w-none`}
         >
           {isExample ? "Bikin versimu" : "Bikin kejutanmu"}
           <ArrowRightIcon className="size-4" />
@@ -764,7 +658,7 @@ function ClosingStep({
         <button
           type="button"
           onClick={onRestart}
-          className="inline-flex min-h-9 items-center gap-1.5 border-b-2 border-ink/50 text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="inline-flex min-h-9 items-center gap-1.5 border-b-2 border-current text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           <PlayIcon className="size-3" /> Ulangi dari awal
         </button>

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { EDITOR_CONFIG } from "./editor";
+import { EDITOR_CONFIG, MAX_REASONS, MAX_REASON_LENGTH } from "./editor";
 import { isPlayableGame, normalizeGames } from "./games";
 import { isMomentId } from "./moments";
 import { getPlan, isPlanId } from "./plans";
@@ -116,6 +116,14 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
   );
   if (story.every((item) => !item)) throw new CheckoutError("Tulis minimal satu kartu cerita.");
 
+  const rawReasons = source.reasons ?? [];
+  if (!Array.isArray(rawReasons) || rawReasons.length > MAX_REASONS) {
+    throw new CheckoutError(`Kartu kejutan maksimal ${MAX_REASONS}.`);
+  }
+  const reasons = rawReasons
+    .map((item, index) => optionalText(item, MAX_REASON_LENGTH, `Kartu kejutan ${index + 1}`) ?? "")
+    .filter(Boolean);
+
   if (!Array.isArray(source.games) || source.games.length > plan.gameLimit) {
     throw new CheckoutError(`Paket ${plan.name} maksimal ${plan.gameLimit} permainan.`);
   }
@@ -152,6 +160,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     dateLabel: readDate(source.dateLabel),
     question: optionalText(source.question, 80, "Pertanyaan besar"),
     story,
+    reasons,
     designId,
     specialDay,
     planId,

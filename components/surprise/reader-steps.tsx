@@ -1,0 +1,320 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Logo } from "@/components/Logo";
+import { ArrowRightIcon, MusicIcon } from "@/components/ui/icons";
+import type { MomentId } from "@/lib/moments";
+import { splitIntoBubbles } from "@/lib/reader";
+
+const nextClass =
+  "inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
+
+function NextButton({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className={nextClass}>
+      {label} <ArrowRightIcon className="size-4" />
+    </button>
+  );
+}
+
+/** Logo SuprizeGo yang melayang dan berganti ekspresi. */
+export function AnimatedLogo({ size = 96 }: { size?: number }) {
+  return (
+    <div className="demo-float flex justify-center">
+      <Logo size={size} />
+    </div>
+  );
+}
+
+/** Gelembung latar yang naik pelan. Sama di siang dan malam. */
+export function Ambient() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: 10 }, (_, i) => (
+        <span
+          key={i}
+          className="reader-dot"
+          style={{ left: `${(i * 37 + 7) % 94}%`, animationDelay: `${(i % 6) * 0.9}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function GreetingStep({
+  moment,
+  recipient,
+  sender,
+  label,
+  dateLabel,
+  onContinue,
+}: {
+  moment: MomentId;
+  recipient: string;
+  sender: string;
+  label: string;
+  dateLabel: string | null;
+  onContinue: () => void;
+}) {
+  const line =
+    moment === "minta-maaf"
+      ? "Ada yang mau aku jelaskan pelan-pelan."
+      : moment === "ulang-tahun"
+        ? "Hari ini punyamu. Aku siapin sesuatu."
+        : moment === "wisuda"
+          ? "Kamu berhasil. Ayo dirayakan."
+          : "Aku nyimpen sesuatu buat kamu.";
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-4 text-center">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="my-auto space-y-3 py-2">
+          <AnimatedLogo />
+          <h2 className="break-words font-display text-3xl uppercase leading-8">
+            Hai, {recipient}!
+          </h2>
+          <p className="text-[11px] font-bold opacity-70">{dateLabel ?? label}</p>
+          {[`${recipient}, lagi senggang?`, line].map((text, i) => (
+            <div
+              key={text}
+              className="reader-surface animate-pop-in rounded-2xl px-4 py-3 text-left"
+              style={{ animationDelay: `${0.4 + i * 0.9}s` }}
+            >
+              <p className="font-display text-[10px] uppercase">{sender}</p>
+              <p className="mt-1 break-words text-[13px] font-bold leading-5">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <NextButton label="Balas: apa tuh?" onClick={onContinue} />
+    </div>
+  );
+}
+
+/** Memunculkan isi satu per satu. Mode malam menampilkan jeda "sedang mengetik". */
+function useReveal(total: number) {
+  const [count, setCount] = useState(1);
+  const [readyCount, setReadyCount] = useState(0);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const visible = Math.min(count, total);
+  const typing = readyCount < visible;
+
+  useEffect(() => {
+    if (!typing) return;
+    const timer = window.setTimeout(() => setReadyCount(visible), 900);
+    return () => window.clearTimeout(timer);
+  }, [typing, visible]);
+
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  }, [visible, typing]);
+
+  return {
+    scrollRef,
+    typing,
+    shown: typing ? visible - 1 : visible,
+    done: !typing && visible >= total,
+    more: () => {
+      setReadyCount((current) => Math.max(current, visible));
+      setCount(visible + 1);
+    },
+  };
+}
+
+function ChatList({
+  items,
+  sender,
+  reveal,
+}: {
+  items: string[];
+  sender: string;
+  reveal: ReturnType<typeof useReveal>;
+}) {
+  return (
+    <>
+      <div className="flex shrink-0 items-center gap-2 border-b border-current/20 pb-3">
+        <span className="grid size-9 place-items-center rounded-full bg-lime font-display text-ink">
+          {sender.charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-display text-[12px] uppercase">{sender}</p>
+          <p className="text-[10px] font-bold opacity-70">
+            {reveal.typing ? "sedang mengetik…" : "online"}
+          </p>
+        </div>
+      </div>
+      <div
+        ref={reveal.scrollRef}
+        aria-live="polite"
+        className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto py-3"
+      >
+        {items.slice(0, reveal.shown).map((text, i) => (
+          <p
+            key={`${i}-${text}`}
+            className="reader-surface animate-pop-in mr-8 w-fit break-words rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-[13px] font-bold leading-5"
+          >
+            {text}
+          </p>
+        ))}
+        {reveal.typing ? (
+          <p className="reader-surface reader-typing w-fit rounded-2xl px-4 py-2" aria-hidden="true">
+            <span>●</span>
+            <span>●</span>
+            <span>●</span>
+          </p>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+function ChatStep({
+  text,
+  sender,
+  onContinue,
+}: {
+  text: string | null;
+  sender: string;
+  onContinue: () => void;
+}) {
+  const items = useMemo(() => splitIntoBubbles(text), [text]);
+  const reveal = useReveal(items.length);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <ChatList items={items} sender={sender} reveal={reveal} />
+      <NextButton
+        label={reveal.done ? "Lanjut" : "Terusin"}
+        disabled={reveal.typing}
+        onClick={reveal.done ? onContinue : reveal.more}
+      />
+    </div>
+  );
+}
+
+export function StoryStep({
+  story,
+  sender,
+  onContinue,
+}: {
+  story: string | null;
+  sender: string;
+  onContinue: () => void;
+}) {
+  return <ChatStep text={story} sender={sender} onContinue={onContinue} />;
+}
+
+export function ReasonsStep({
+  title,
+  reasons,
+  onContinue,
+}: {
+  title: string;
+  reasons: string[];
+  onContinue: () => void;
+}) {
+  const [opened, setOpened] = useState<number[]>([]);
+  const openedCount = reasons.filter((_, i) => opened.includes(i)).length;
+  const done = openedCount === reasons.length;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 text-center">
+      <h2 className="shrink-0 font-display text-xl uppercase leading-6">{title}</h2>
+      <p className="text-[11px] font-bold" role="status">
+        {openedCount} dari {reasons.length} kartu dibuka
+      </p>
+      <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2">
+        {reasons.map((reason, i) => {
+          const open = opened.includes(i);
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpened((current) => (open ? current : [...current, i]))}
+              className={`flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
+                open ? "reader-surface reader-flip border-ink" : "border-ink bg-candy text-ink"
+              }`}
+            >
+              {open ? (
+                <span className="break-words">{reason}</span>
+              ) : (
+                <span className="font-display uppercase">
+                  Balik kartu {i + 1}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <NextButton label="Lanjut" disabled={!done} onClick={onContinue} />
+    </div>
+  );
+}
+
+export function VoiceStep({
+  voiceUrl,
+  sender,
+  onContinue,
+}: {
+  voiceUrl: string;
+  sender: string;
+  onContinue: () => void;
+}) {
+  const [playing, setPlaying] = useState(false);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-4 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <MusicIcon className="size-12" />
+        <h2 className="mt-4 break-words font-display text-2xl uppercase leading-7">
+          Dengerin suara {sender}
+        </h2>
+        <div aria-hidden="true" className="mt-6 flex h-16 items-center gap-1">
+          {Array.from({ length: 24 }, (_, i) => (
+            <span
+              key={i}
+              className={`w-1.5 rounded-full bg-current ${playing ? "reader-wave" : ""}`}
+              style={{ height: `${25 + ((i * 29) % 75)}%`, animationDelay: `${(i % 7) * 0.1}s` }}
+            />
+          ))}
+        </div>
+        <audio
+          src={voiceUrl}
+          controls
+          preload="none"
+          className="mt-6 h-11 w-full"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      </div>
+      <NextButton label="Lanjut ke surat" onClick={onContinue} />
+    </div>
+  );
+}
+
+export function LetterStep({
+  letter,
+  recipient,
+  sender,
+  onContinue,
+}: {
+  letter: string | null;
+  recipient: string;
+  sender: string;
+  onContinue: () => void;
+}) {
+  const text = letter?.trim()
+    ? letter.trim()
+    : `${recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan.\n\n— ${sender}`;
+  return <ChatStep text={text} sender={sender} onContinue={onContinue} />;
+}

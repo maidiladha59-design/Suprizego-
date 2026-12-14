@@ -750,3 +750,80 @@
     transition: none !important;
   }
 }
+/* ---- Mode baca: tata letak sama, malam hanya versi gelap ---- */
+.reader-surface {
+  background-color: #fff4e0;
+  color: #111111;
+}
+
+[data-mode="night"] .reader-surface {
+  background-color: #2a2a2a;
+  color: #fff4e0;
+}
+
+.reader-dot {
+  position: absolute;
+  bottom: -16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  opacity: 0.35;
+}
+
+[data-mode="night"] [data-photo-continue] {
+  background: #b6f22e;
+  color: #111111;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reader-dot {
+    animation: reader-rise 7s linear infinite both;
+  }
+
+  .reader-typing span {
+    display: inline-block;
+    margin-inline: 1px;
+    animation: reader-twinkle 0.9s ease-in-out infinite;
+  }
+
+  .reader-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .reader-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .reader-flip {
+    animation: reader-flip 0.45s ease-out both;
+  }
+
+  .reader-wave {
+    animation: reader-wave 0.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes reader-rise {
+  to {
+    transform: translateY(-680px);
+  }
+}
+
+@keyframes reader-twinkle {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+@keyframes reader-flip {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+@keyframes reader-wave {
+  to {
+    transform: scaleY(0.35);
+  }
+}

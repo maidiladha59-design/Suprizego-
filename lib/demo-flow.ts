@@ -3,7 +3,7 @@ export const DEMO_THEMES = ["pink", "night"] as const;
 export type DemoTheme = (typeof DEMO_THEMES)[number];
 
 export const DEMO_THEME_LABELS: Record<DemoTheme, string> = {
-  pink: "Permen pink",
+  pink: "Chat siang",
   night: "Chat malam",
 };
 

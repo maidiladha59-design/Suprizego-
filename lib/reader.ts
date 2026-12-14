@@ -57,3 +57,19 @@ export function getReaderTheme(page: SurprisePage): EditorDesign {
 export function getReaderDateLabel(page: SurprisePage) {
   return page.dateLabel?.trim() || null;
 }
+
+export type ReaderMode = "day" | "night";
+
+/** Desain bertulisan terang (Chat Malam, Malam Sunyi) dibuka dalam mode malam. */
+export function getReaderMode(page: SurprisePage): ReaderMode {
+  const design = EDITOR_CONFIG[page.moment].designs.find((item) => item.id === page.designId);
+  return design && design.text !== "#111111" ? "night" : "day";
+}
+
+export const REASON_TITLES: Record<MomentId, string> = {
+  pengakuan: "Yang aku suka dari kamu",
+  "ulang-tahun": "Doaku buat kamu",
+  anniversary: "Yang aku syukuri",
+  "minta-maaf": "Janjiku ke kamu",
+  wisuda: "Yang bikin aku bangga",
+};

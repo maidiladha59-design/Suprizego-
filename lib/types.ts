@@ -13,6 +13,7 @@ export type SurprisePage = {
   letter: string | null;
   photoUrls: string[];
   photoCaptions?: string[];
+  reasons?: string[];
   games?: Game[];
   musicUrl: string | null;
   musicMood?: MusicMood;
@@ -34,6 +35,7 @@ export type StoredSurpriseData = {
   letter: string | null;
   photoPaths: string[];
   photoCaptions: string[];
+  reasons?: string[];
   games: Game[];
   musicUrl: null;
   musicMood: MusicMood;
