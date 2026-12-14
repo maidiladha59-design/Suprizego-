@@ -80,7 +80,7 @@ function readDate(value: unknown) {
 function readSpotifyUrl(value: unknown, plan: Plan) {
   const text = optionalText(value, 200, "Tautan Spotify");
   if (!text) return null;
-  if (!plan.spotify) throw new CheckoutError("Tautan Spotify tersedia untuk paket Plus dan Abadi.");
+  if (!plan.spotify) throw new CheckoutError("Tautan Spotify tersedia untuk paket Plus dan Spesial.");
 
   let normalized: URL;
   try {
@@ -163,7 +163,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     ) {
       throw new CheckoutError("Durasi pesan suara tidak valid.");
     }
-    if (!plan.voiceNote) throw new CheckoutError("Pesan suara tersedia untuk paket Plus dan Abadi.");
+    if (!plan.voiceNote) throw new CheckoutError("Pesan suara tersedia untuk paket Plus dan Spesial.");
     voiceDuration = Math.min(source.voiceDuration, MAX_AUDIO_SECONDS);
   }
 
@@ -267,7 +267,7 @@ export async function validateCheckoutFiles(
     throw new CheckoutError(`Paket ${plan.name} maksimal ${plan.photoLimit} foto.`);
   }
   if (voice && !plan.voiceNote) {
-    throw new CheckoutError("Pesan suara tersedia untuk paket Plus dan Abadi.");
+    throw new CheckoutError("Pesan suara tersedia untuk paket Plus dan Spesial.");
   }
   if (voice && payload.voiceDuration === null) {
     throw new CheckoutError("Durasi pesan suara harus dikirim bersama file.");
