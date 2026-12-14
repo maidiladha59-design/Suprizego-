@@ -89,7 +89,7 @@ export function NextButton({
     <button
       type="button"
       onClick={onClick}
-      className={`mt-4 h-14 w-full rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase leading-4 tracking-[0.02em] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink active:translate-y-1 active:shadow-none ${
+      className={`sg-shine mt-4 h-14 w-full rounded-2xl border-[3px] border-ink px-4 font-display text-xs uppercase leading-4 tracking-[0.02em] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink active:translate-y-1 active:shadow-none ${
         dark
           ? "bg-ink text-cream shadow-[4px_4px_0_0_#B6F22E]"
           : "bg-lime text-ink shadow-[4px_4px_0_0_#111]"

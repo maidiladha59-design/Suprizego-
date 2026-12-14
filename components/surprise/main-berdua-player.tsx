@@ -1,5 +1,6 @@
 "use client";
 
+import { JigsawGame } from "./jigsaw-game";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   ArrowDownIcon,
@@ -460,27 +461,6 @@ function PlanGameView({
   );
 }
 
-function shufflePhotos(urls: string[]) {
-  const shuffled = [...urls];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const random = Math.floor(Math.random() * (index + 1));
-    const current = shuffled[index]!;
-    const other = shuffled[random]!;
-    shuffled[index] = other;
-    shuffled[random] = current;
-  }
-
-  if (
-    shuffled.length > 1 &&
-    shuffled.every((url, index) => url === urls[index])
-  ) {
-    const first = shuffled.shift()!;
-    shuffled.push(first);
-  }
-
-  return shuffled;
-}
-
 function PhotoGameView({
   photoUrls,
   gameNumber,
@@ -489,97 +469,14 @@ function PhotoGameView({
   onAdvance,
   onSkip,
 }: GameViewProps & { game: { id: string; type: "susun" }; photoUrls: string[] }) {
-  const urls = photoUrls.slice(0, MAX_GAME_PHOTOS);
-  const [order, setOrder] = useState(() => shufflePhotos(urls));
-  const [selected, setSelected] = useState<number | null>(null);
-  const [done, setDone] = useState(false);
-
-  function choose(index: number) {
-    if (done) return;
-    if (selected === null || selected === index) {
-      setSelected(selected === index ? null : index);
-      return;
-    }
-
-    const next = [...order];
-    const first = next[selected]!;
-    const second = next[index]!;
-    next[selected] = second;
-    next[index] = first;
-    setOrder(next);
-    setSelected(null);
-  }
-
   return (
-    <GameShell
+    <JigsawGame
+      urls={photoUrls.slice(0, MAX_GAME_PHOTOS)}
       gameNumber={gameNumber}
       totalGames={totalGames}
-      title="Susun Foto"
-      subtitle="Ketuk dua foto buat tukar. Pasang urutannya sesuai versimu."
+      isLast={isLast}
+      onAdvance={onAdvance}
       onSkip={onSkip}
-      showSkip={!done}
-    >
-      {done ? (
-        <div className="rounded-2xl border-[3px] border-ink bg-paper p-5 text-center shadow-[4px_4px_0_0_#111]">
-          <p className="font-display text-2xl uppercase leading-7">Urutan versimu siap.</p>
-          <p className="mt-2 text-sm font-bold leading-5 text-ink">
-            Nggak ada jawaban salah di sini. Yang penting versimu.
-          </p>
-          <NextButton onClick={onAdvance} dark>
-            {isLast ? "Lanjut" : "Game berikutnya"}
-          </NextButton>
-        </div>
-      ) : (
-        <div className="rounded-2xl border-[3px] border-ink bg-paper p-4 shadow-[4px_4px_0_0_#111]">
-          <div className="grid grid-cols-2 gap-2">
-            {order.map((url, index) => (
-              <button
-                key={url}
-                type="button"
-                onClick={() => choose(index)}
-                aria-label={`Tukar foto ${index + 1}`}
-                aria-pressed={selected === index}
-                className={`relative aspect-[4/3] overflow-hidden rounded-xl border-[3px] border-ink bg-white transition-transform focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                  selected === index
-                    ? "-translate-y-0.5 shadow-[0_0_0_4px_#B6F22E]"
-                    : "hover:-translate-y-0.5"
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan dari Supabase Storage */}
-                <img
-                  src={url}
-                  alt={`Foto ${index + 1}`}
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute left-1.5 top-1.5 grid size-6 place-items-center rounded-md border-2 border-ink bg-paper font-display text-[11px] leading-none">
-                  {index + 1}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setOrder(shufflePhotos(urls));
-                setSelected(null);
-              }}
-              className="h-12 flex-1 rounded-xl border-[3px] border-ink bg-white px-3 font-display text-[11px] uppercase text-ink shadow-[3px_3px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Acak lagi
-            </button>
-            <button
-              type="button"
-              onClick={() => setDone(true)}
-              className="h-12 flex-1 rounded-xl border-[3px] border-ink bg-lime px-3 font-display text-[11px] uppercase text-ink shadow-[3px_3px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Selesai <ArrowRightIcon className="size-4" />
-            </button>
-          </div>
-        </div>
-      )}
-    </GameShell>
+    />
   );
 }
-

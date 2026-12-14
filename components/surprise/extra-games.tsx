@@ -382,17 +382,24 @@ function MemoryView(shared: Shared) {
         <div className="grid grid-cols-4 gap-2">
           {deck.map((emoji, index) => {
             const show = open.includes(index) || matched.includes(index);
+            const hit = matched.includes(index);
             return (
               <button
                 key={index}
                 type="button"
                 onClick={() => flip(index)}
                 aria-label={show ? "Kartu terbuka" : "Kartu tertutup"}
-                className={`aspect-square rounded-xl border-[3px] border-ink text-2xl shadow-[3px_3px_0_0_#111] transition-all duration-300 ${
-                  matched.includes(index) ? "scale-95 bg-lime" : show ? "bg-sun" : "bg-candy hover:-translate-y-0.5"
-                }`}
+                className={`sg-flip ${show ? "is-open" : ""} ${hit ? "is-hit" : ""}`}
               >
-                {show ? <SgIcon name={emoji} className="size-8" /> : <span className="font-display text-xl">?</span>}
+                <span className="sg-flip__inner">
+                  <span className="sg-flip__back"><SgIcon name="mail" className="size-8" /></span>
+                  <span className="sg-flip__front">{show ? <SgIcon name={emoji} className="size-9" /> : null}</span>
+                </span>
+                {hit ? (
+                  <span aria-hidden="true" className="sg-burst">
+                    {Array.from({ length: 8 }, (_, n) => <i key={n} style={{ rotate: `${n * 45}deg` }} />)}
+                  </span>
+                ) : null}
               </button>
             );
           })}

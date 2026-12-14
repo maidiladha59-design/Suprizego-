@@ -7,7 +7,7 @@ import type { MomentId } from "@/lib/moments";
 import { splitIntoBubbles } from "@/lib/reader";
 
 const nextClass =
-  "sg-shine inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
+  "sg-cta sg-shine";
 
 function NextButton({
   label,

@@ -74,7 +74,7 @@ type SurpriseReaderProps = {
 };
 
 const actionClass =
-  "inline-flex h-[59px] w-full max-w-[230px] items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] text-ink shadow-[6px_6px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime active:translate-x-1 active:translate-y-1 active:shadow-none";
+  "sg-cta sg-shine";
 
 export function SurpriseReader({
   page,
@@ -91,7 +91,8 @@ export function SurpriseReader({
   const night = mode === "night";
   const [musicOn, setMusicOn] = useState(false);
   const [musicNotice, setMusicNotice] = useState(false);
-  const [answer, setAnswer] = useState<"yes" | "later" | null>(null);
+  const [answer, setAnswer] = useState<Choice | null>(null);
+  const [farewell, setFarewell] = useState(false);
   const [resultChips, setResultChips] = useState<string[]>([]);
   const reportResult = useCallback(
     (label: string) =>
@@ -213,6 +214,7 @@ export function SurpriseReader({
     setMusicOn(false);
     setMusicNotice(false);
     setAnswer(null);
+    setFarewell(false);
     setResultChips([]);
     audioRef.current?.pause();
     stopMusicPreview();
@@ -400,7 +402,20 @@ export function SurpriseReader({
             </div>
           ) : null}
 
-          {activeStep === "question" ? (
+          {activeStep === "question" && farewell && answer ? (
+            <LastWords
+              recipient={recipient}
+              sender={sender}
+              choice={answer}
+              signatureUrl={page.signatureUrl ?? null}
+              onContinue={() => {
+                setFarewell(false);
+                next();
+              }}
+            />
+          ) : null}
+
+          {activeStep === "question" && !farewell ? (
             <QuestionStep
               moment={page.moment}
               specialDay={Boolean(specialDay)}
@@ -409,7 +424,7 @@ export function SurpriseReader({
               onAnswer={(attempts, choice) => {
                 setAnswer(choice);
                 onAnswer?.(attempts);
-                next();
+                setFarewell(true);
               }}
             />
           ) : null}
@@ -503,10 +518,48 @@ const ANSWER_YES: Record<SurprisePage["moment"], string> = {
 function getAnswerLabel(
   moment: SurprisePage["moment"],
   specialDay: boolean,
-  choice: "yes" | "later",
+  choice: Choice,
 ) {
+  if (choice === "no") return "Nggak";
   if (choice === "yes") return specialDay ? "Aku ingat" : ANSWER_YES[moment];
   return specialDay ? "Simpan dulu" : SECONDARY[moment];
+}
+
+type Choice = "yes" | "later" | "no";
+
+function LastWords({
+  recipient,
+  sender,
+  choice,
+  signatureUrl,
+  onContinue,
+}: {
+  recipient: string;
+  sender: string;
+  choice: Choice;
+  signatureUrl: string | null;
+  onContinue: () => void;
+}) {
+  return (
+    <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2">
+      <div className="my-auto w-full -rotate-1 rounded-2xl border-4 border-ink bg-paper px-5 py-6 text-ink shadow-[7px_7px_0_0_#111]">
+        <h2 className="break-words font-display text-2xl uppercase leading-7">Untuk {recipient},</h2>
+        <p className="mt-4 text-sm font-bold leading-7">
+          {choice === "yes"
+            ? "Makasih sudah jawab. Kamu bikin hariku jauh lebih hangat, dan ini bakal aku jaga baik-baik."
+            : "Nggak apa-apa, jawabanmu aku hargai sepenuhnya. Makasih sudah baca sampai sini, itu sudah berarti banget."}
+        </p>
+        <p className="mt-4 break-words text-right font-display text-lg">— {sender}</p>
+        {signatureUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- URL bertanda tangan
+          <img src={signatureUrl} alt="" className="ml-auto h-14 w-auto max-w-[60%] object-contain" />
+        ) : null}
+      </div>
+      <button type="button" onClick={onContinue} className="sg-cta sg-shine mt-6">
+        Lanjut
+      </button>
+    </div>
+  );
 }
 
 function QuestionStep({
@@ -520,7 +573,7 @@ function QuestionStep({
   specialDay: boolean;
   question: string;
   dateLabel: string | null;
-  onAnswer: (negativeAttempts: number, choice: "yes" | "later") => void;
+  onAnswer: (negativeAttempts: number, choice: Choice) => void;
 }) {
   const [declined, setDeclined] = useState(false);
   const negativeMode = moment === "pengakuan" && !specialDay;
@@ -539,9 +592,14 @@ function QuestionStep({
               Apa pun pilihanmu, itu hakmu dan aku hargai. <SgIcon name="heart-white" className="size-4 align-[-3px]" />
             </p>
           </div>
-          <button type="button" onClick={() => setDeclined(false)} className={`${actionClass} mt-6`}>
-            Kembali
-          </button>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <button type="button" onClick={() => onAnswer(1, "no")} className={actionClass}>
+              Lanjut
+            </button>
+            <button type="button" onClick={() => setDeclined(false)} className="sg-cta sg-cta--alt">
+              Kembali
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -579,9 +637,7 @@ function QuestionStep({
           <button
             type="button"
             onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0, "later")}
-            className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-              negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"
-            }`}
+            className={`sg-cta ${negativeMode ? "sg-cta--no" : "sg-cta--alt"}`}
           >
             {specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment]}
           </button>

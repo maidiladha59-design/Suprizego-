@@ -24,22 +24,29 @@ export function AnnouncementBar() {
   const [id, days] = snapshot.split("|");
   const day = getSpecialDayOccurrences().find((o) => o.day.id === id)?.day;
 
-  const message = !day
-    ? "Tanggal penting sudah dekat? Siapkan kejutannya dari sekarang."
+  const title = !day
+    ? "Tanggal penting sudah dekat?"
     : days === "0"
-      ? `Hari ini ${day.nama}! Bikin halaman bertema ${day.nama} sekarang`
-      : `${day.nama} sebentar lagi (${days} hari)! Bikin halaman bertema ${day.nama} sekarang`;
+      ? `Hari ini ${day.nama}!`
+      : `${day.nama} ${days} hari lagi!`;
 
   return (
     <>
       <div className="border-b-4 border-ink bg-[#ff9e7a]">
         <Link
           href="/buat"
-          className="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-center gap-2 px-4 py-2.5 text-center text-sm font-bold leading-6 text-ink focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-ink"
+          className="mx-auto grid w-full max-w-md grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 text-left text-ink focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-ink"
         >
-          <SpecialDayIcon icon={day?.ikon ?? "bunga"} className="size-5 shrink-0" />
-          <span>{message}</span>
-          <ArrowRightIcon className="size-4 shrink-0" />
+          <span className="grid size-10 place-items-center rounded-xl border-[3px] border-ink bg-paper shadow-[3px_3px_0_0_#111]">
+            <SpecialDayIcon icon={day?.ikon ?? "bunga"} className="size-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-display text-sm uppercase leading-5">{title}</span>
+            <span className="block text-xs font-bold leading-5">
+              {day ? "Bikin halaman kejutannya sekarang" : "Siapkan kejutannya dari sekarang"}
+            </span>
+          </span>
+          <ArrowRightIcon className="size-5" />
         </Link>
       </div>
       <CsChat />
