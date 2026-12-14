@@ -8,6 +8,7 @@ export type CheckoutPayload = {
   moment: MomentId;
   recipientName: string;
   senderName: string;
+  senderEmail: string | null;
   dateLabel: string | null;
   question: string | null;
   story: string[];

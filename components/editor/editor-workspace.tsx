@@ -39,6 +39,7 @@ type Draft = {
   design: string;
   specialDay: SpecialDayId | null;
   sn: string;
+  em: string;
   rn: string;
   dt: string;
   q: string;
@@ -158,6 +159,7 @@ export function EditorWorkspace({
     design: config.designs[0].id,
     specialDay: null,
     sn: "",
+    em: "",
     rn: "",
     dt: "",
     q: "",
@@ -201,6 +203,7 @@ export function EditorWorkspace({
                 ? stored.specialDay
                 : null,
             sn: typeof stored.sn === "string" ? stored.sn : "",
+            em: typeof stored.em === "string" ? stored.em : "",
             rn: typeof stored.rn === "string" ? stored.rn : "",
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
@@ -530,6 +533,7 @@ export function EditorWorkspace({
         moment: moment.id,
         recipientName: draft.rn.trim(),
         senderName: draft.sn.trim(),
+        senderEmail: draft.em.trim() || null,
         dateLabel: draft.dt || null,
         question: draft.q.trim() || null,
         story: draft.story,
@@ -747,6 +751,22 @@ export function EditorWorkspace({
                   onChange={(event) => update("rn", event.target.value)}
                   className={inputClass}
                 />
+              </label>
+              <label className={`${labelClass} sm:col-span-2`}>
+                Email kamu (opsional)
+                <input
+                  type="email"
+                  inputMode="email"
+                  maxLength={120}
+                  value={draft.em}
+                  onChange={(event) => update("em", event.target.value)}
+                  autoComplete="email"
+                  placeholder="nama@email.com"
+                  className={inputClass}
+                />
+                <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
+                  Tautan halaman dikirim ke sini setelah pembayaran lunas. Tidak ditampilkan ke penerima.
+                </span>
               </label>
             </div>
 

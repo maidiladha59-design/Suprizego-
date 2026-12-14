@@ -13,7 +13,7 @@ const sections: LegalSection[] = [
     heading: "Data yang kami simpan",
     paragraphs: ["Saat kamu membuat halaman kejutan, kami menyimpan:"],
     items: [
-      "isi halaman: nama penerima dan pengirim, cerita, surat, tanda tangan gambar tanganmu (jika diisi), foto beserta keterangannya, voice note, serta pilihan musik, tema, dan permainan;",
+      "isi halaman: nama penerima dan pengirim, cerita, surat, tanda tangan gambar tanganmu (jika diisi), alamat email pembuat (jika diisi, hanya untuk mengirim tautan halaman setelah pembayaran lunas dan tidak ditampilkan ke penerima), foto beserta keterangannya, voice note, serta pilihan musik, tema, dan permainan;",
       "data pesanan: paket yang dipilih, nominal, dan status pembayaran.",
     ],
   },

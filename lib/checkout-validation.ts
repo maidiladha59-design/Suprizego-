@@ -56,6 +56,16 @@ function optionalText(value: unknown, max: number, label: string) {
   return text || null;
 }
 
+function readEmail(value: unknown) {
+  const text = optionalText(value, 120, "Email");
+  if (!text) return null;
+  const email = text.toLowerCase();
+  if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(email)) {
+    throw new CheckoutError("Format email belum benar.");
+  }
+  return email;
+}
+
 function readDate(value: unknown) {
   const text = optionalText(value, 10, "Tanggal");
   if (!text) return null;
@@ -161,6 +171,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     moment,
     recipientName: requiredText(source.recipientName, 40, "Nama penerima"),
     senderName: requiredText(source.senderName, 40, "Namamu"),
+    senderEmail: readEmail(source.senderEmail),
     dateLabel: readDate(source.dateLabel),
     question: optionalText(source.question, 80, "Pertanyaan besar"),
     story,

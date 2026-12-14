@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getMidtransConfig } from "@/lib/midtrans/config";
+import { sendPaymentConfirmation } from "@/lib/email/payment-notification";
 import { getPricing } from "@/lib/pricing";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
       console.error("Aktivasi Midtrans gagal.", error.message);
       return NextResponse.json({ error: "activation_failed" }, { status: 500 });
     }
+    await sendPaymentConfirmation(supabase, orderId, order.page_id);
   } else if (status === "deny" || status === "expire" || status === "cancel" || status === "failure") {
     const { error } = await supabase.rpc("fail_midtrans_order", {
       p_order_id: orderId,

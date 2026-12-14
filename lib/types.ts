@@ -49,4 +49,7 @@ export type StoredSurpriseData = {
   voicePath: string | null;
   voiceDuration: number | null;
   signaturePath?: string | null;
+  /** Hanya untuk notifikasi email ke pembuat. Tidak pernah dikirim ke halaman publik. */
+  senderEmail?: string | null;
+  paymentEmailSentAt?: string | null;
 };

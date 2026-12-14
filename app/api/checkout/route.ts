@@ -142,6 +142,7 @@ export async function POST(request: Request) {
       voicePath,
       voiceDuration: payload.voiceDuration,
       signaturePath,
+      senderEmail: payload.senderEmail,
     };
 
     const { error: pageError } = await supabase.from("pages").insert({
