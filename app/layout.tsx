@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo_Black, Space_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/i18n/language-provider";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const archivoBlack = Archivo_Black({
@@ -59,7 +60,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`${archivoBlack.variable} ${spaceMono.variable}`}>
       <body className="font-sans">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

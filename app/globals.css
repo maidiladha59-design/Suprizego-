@@ -924,3 +924,17 @@
   from { transform: translateY(-48px) rotate(-8deg); }
   to { transform: translateY(300px) rotate(8deg); }
 }
+
+/* Notifikasi pop-up (toast) */
+@media (prefers-reduced-motion: no-preference) {
+  .sg-toast { animation: sg-toast-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .sg-toast[data-leaving="true"] { animation: sg-toast-out 0.26s ease-in both; }
+  .sg-toast-icon { animation: sg-toast-wiggle 1.2s ease-in-out 0.4s 2; }
+}
+@keyframes sg-toast-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } }
+@keyframes sg-toast-out { to { opacity: 0; transform: translateY(16px) scale(0.95); } }
+@keyframes sg-toast-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}

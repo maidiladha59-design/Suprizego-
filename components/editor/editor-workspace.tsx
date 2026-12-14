@@ -16,6 +16,7 @@ import { SenderSignature } from "@/components/editor/sender-signature";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
 import { Logo } from "@/components/Logo";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/toast";
 import { audioStore } from "@/lib/audio-store";
 import type { CheckoutPayload, CheckoutResponse } from "@/lib/checkout";
 import { compressPhoto } from "@/lib/compress-photo";
@@ -174,6 +175,7 @@ export function EditorWorkspace({
   const [voice, setVoice] = useState<VoiceNote | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [previewResetKey, setPreviewResetKey] = useState(0);
+  const { push: pushToast } = useToast();
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -374,6 +376,7 @@ export function EditorWorkspace({
 
   function addNotices(...messages: string[]) {
     setNotices((current) => [...current, ...messages]);
+    pushToast({ icon: "bulb", title: "Pemberitahuan", text: messages[0], duration: 6500 });
   }
 
   function startCompressing(file: File) {

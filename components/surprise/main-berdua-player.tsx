@@ -8,6 +8,7 @@ import {
   CloseIcon,
 } from "@/components/ui/icons";
 import { SgIcon } from "@/components/ui/sg-icons";
+import { useToast } from "@/components/ui/toast";
 import {
   ExtraGameView,
 } from "./extra-games";
@@ -54,6 +55,7 @@ export function MainBerduaPlayer({
     () => getPlayableGames(games, photoUrls.length, gameLimit),
     [games, photoUrls.length, gameLimit],
   );
+  const { push: pushToast } = useToast();
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
 
@@ -61,6 +63,11 @@ export function MainBerduaPlayer({
   const activeIndex = Math.min(index, playable.length - 1);
 
   function advance() {
+    pushToast({
+      icon: "check",
+      title: `Permainan ${activeIndex + 1} dari ${playable.length} selesai`,
+      duration: 2800,
+    });
     if (activeIndex >= playable.length - 1) {
       setFinished(true);
       return;
