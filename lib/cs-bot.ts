@@ -44,7 +44,7 @@ const INTENTS: Intent[] = [
   {
     id: "harga",
     title: "Harga paketnya berapa?",
-    words: { harga: 3, paket: 2, berapa: 1, murah: 3, mahal: 3, beda: 2, bedanya: 2, dasar: 2, plus: 2, spesial: 2 },
+    words: { harga: 3, paket: 2, berapa: 1, murah: 3, mahal: 3, beda: 2, bedanya: 2, dasar: 2, plus: 2, abadi: 2 },
     reply: () => ({
       text:
         PLANS.map(
@@ -82,7 +82,7 @@ const INTENTS: Intent[] = [
   {
     id: "aktif",
     title: "Halamannya aktif berapa lama?",
-    words: { aktif: 3, lama: 2, masa: 2, hilang: 2, selamanya: 3, spesial: 1, hari: 1, berlaku: 3 },
+    words: { aktif: 3, lama: 2, masa: 2, hilang: 2, selamanya: 3, hari: 1, berlaku: 3 },
     reply: () => ({
       text: PLANS.map((p) => `${p.name}: ${p.activeLabel}.`).join("\n") + "\nDihitung sejak pembayaran berhasil.",
     }),
