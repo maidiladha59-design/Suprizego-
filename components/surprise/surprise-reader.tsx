@@ -39,6 +39,7 @@ import {
 import { getSpecialDay } from "@/lib/special-days";
 import { getSpecialDayTheme } from "@/lib/special-day-themes";
 import type { SurprisePage } from "@/lib/types";
+import { SignaturePad } from "./signature-pad";
 import { FlowMusicButton, FlowProgress } from "./flow-progress";
 import { MainBerduaPlayer } from "./main-berdua-player";
 import { ReaderContact } from "./reader-contact";
@@ -407,6 +408,8 @@ export function SurpriseReader({
               }}
               isExample={page.isExample}
               onRestart={restartReader}
+              photoUrls={page.photoUrls}
+              message={page.letter}
             />
           ) : null}
 
@@ -537,7 +540,9 @@ function QuestionStep({
           <button
             type="button"
             onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0)}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+              negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"
+            }`}
           >
             {specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment]}
           </button>
@@ -595,7 +600,11 @@ function ClosingStep({
   cardColors,
   isExample,
   onRestart,
+  photoUrls,
+  message,
 }: {
+  photoUrls: string[];
+  message: string | null;
   recipient: string;
   sender: string;
   momentLabel: string;
@@ -610,6 +619,8 @@ function ClosingStep({
     "idle" | "saving" | "saved" | "error"
   >("idle");
 
+  const [signature, setSignature] = useState<string | null>(null);
+
   async function saveCard() {
     if (cardState === "saving") return;
     setCardState("saving");
@@ -620,6 +631,9 @@ function ClosingStep({
         momentLabel,
         pageUrl: window.location.href,
         ...cardColors,
+        photoUrls,
+        signature,
+        message: message?.split(/\n+/).slice(1, 3).join(" "),
       });
       setCardState("saved");
     } catch {
@@ -628,8 +642,8 @@ function ClosingStep({
   }
 
   return (
-    <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto py-2 text-center">
-      <AnimatedLogo size={112} />
+    <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
+      <AnimatedLogo size={80} />
       <h2 className="mt-6 break-words font-display text-[1.8rem] uppercase leading-[0.98] tracking-[-0.03em]">
         Sampai jumpa, {recipient}!
       </h2>
@@ -637,7 +651,8 @@ function ClosingStep({
         Terima kasih sudah baca sampai sini. Ada banyak hal baik yang masih menunggu kalian.
       </p>
       <p className="mt-4 font-display text-sm uppercase">— {sender}</p>
-      <div className="mt-6 w-full max-w-[230px] space-y-3">
+      <div className="mt-4 w-full max-w-[230px] space-y-3">
+        <SignaturePad onChange={setSignature} />
         <Link
           href={isExample ? "/buat" : "/"}
           className={`${actionClass} max-w-none`}

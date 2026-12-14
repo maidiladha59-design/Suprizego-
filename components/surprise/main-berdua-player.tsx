@@ -292,6 +292,16 @@ function QuizGameView({
       {showScore ? (
         <div className="relative overflow-hidden rounded-2xl border-[3px] border-ink bg-paper p-5 text-center shadow-[4px_4px_0_0_#111]">
           <Confetti />
+          <div className="relative mb-4" role="status">
+            <div aria-hidden="true" className="sg-party-icons text-3xl">
+              <span>🎉</span>
+              <span>🥳</span>
+              <span>🎊</span>
+            </div>
+            <p className="sg-party mt-2 inline-block rounded-xl border-[3px] border-ink bg-sun px-4 py-2 font-display text-sm uppercase text-ink shadow-[3px_3px_0_0_#111]">
+              Suprize! Selamat 🥳
+            </p>
+          </div>
           <p className="relative text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft">
             Skor kamu
           </p>

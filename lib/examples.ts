@@ -1,6 +1,7 @@
 import { REASON_EXAMPLES } from "./editor";
 import { isMomentId, type MomentId } from "./moments";
 import { isSpecialDayId, type SpecialDayId } from "./special-days";
+import type { Game } from "./games";
 import type { SurprisePage } from "./types";
 
 const EXAMPLES: Record<MomentId, SurprisePage> = {
@@ -253,9 +254,44 @@ const SPECIAL_DAY_REASONS = [
   "Jangan lupa istirahat, ya.",
 ];
 
+function exampleGames(existing: Game[]): Game[] {
+  const q = (id: string, text: string, choices: string[]) => ({
+    id,
+    text,
+    choices: choices.map((choice, i) => ({ id: `${id}-${i}`, text: choice, correct: i === 0 })),
+  });
+  const all: Game[] = [
+    {
+      id: "demo-kuis",
+      type: "kuis",
+      questions: [
+        q("demo-q1", "Apa yang paling bikin aku senang?", ["Ngobrol sama kamu", "Antre panjang", "Alarm pagi"]),
+        q("demo-q2", "Camilan andalan kalau kumpul?", ["Gorengan hangat", "Kerupuk melempem", "Es batu"]),
+        q("demo-q3", "Kalau ada libur, aku pilih…", ["Jalan bareng", "Lembur", "Hilang kabar"]),
+      ],
+    },
+    {
+      id: "demo-jujur",
+      type: "jujur",
+      prompt: "Mana yang bohong?",
+      statements: ["Aku masih simpan foto kita.", "Aku selalu ingat ceritamu.", "Aku nggak pernah telat balas chat."],
+      lieIndex: 2,
+    },
+    { id: "demo-susun", type: "susun" },
+    {
+      id: "demo-rencana",
+      type: "rencana",
+      prompt: "Habis ini kita ngapain?",
+      choices: ["Makan bareng", "Jalan sore", "Nonton film pilihanmu"],
+    },
+  ];
+  const used = new Set(existing.map((game) => game.type));
+  return [...existing, ...all.filter((game) => !used.has(game.type))];
+}
+
 function withExtras(page: SurprisePage): SurprisePage {
   const reasons = page.specialDay ? SPECIAL_DAY_REASONS : REASON_EXAMPLES[page.moment];
-  return { ...page, ...EXAMPLE_PHOTOS, reasons: [...reasons] };
+  return { ...page, ...EXAMPLE_PHOTOS, reasons: [...reasons], games: exampleGames(page.games ?? []) };
 }
 
 export function getExample(slug: string): SurprisePage | null {

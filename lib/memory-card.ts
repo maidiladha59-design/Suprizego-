@@ -7,6 +7,9 @@ export type MemoryCardInput = {
   accent: string;
   accentSoft: string;
   surface: string;
+  message?: string;
+  photoUrls?: string[];
+  signature?: string | null;
 };
 
 const WIDTH = 1080;
@@ -94,141 +97,120 @@ function displayUrl(value: string) {
   }
 }
 
-function drawEnvelope(context: CanvasRenderingContext2D, input: MemoryCardInput) {
-  context.save();
-  context.translate(WIDTH / 2, 382);
-  context.lineJoin = "round";
-  context.lineWidth = 8;
-  context.strokeStyle = INK;
-  context.fillStyle = input.accent;
-  roundedRect(context, -168, -104, 336, 216, 26);
-  context.fill();
-  context.stroke();
-
-  context.fillStyle = input.accentSoft;
-  context.beginPath();
-  context.moveTo(-164, -96);
-  context.lineTo(0, 18);
-  context.lineTo(164, -96);
-  context.closePath();
-  context.fill();
-  context.stroke();
-
-  context.fillStyle = input.surface;
-  context.beginPath();
-  context.moveTo(-164, 104);
-  context.lineTo(-38, 8);
-  context.lineTo(0, 40);
-  context.lineTo(38, 8);
-  context.lineTo(164, 104);
-  context.closePath();
-  context.fill();
-  context.stroke();
-
-  context.fillStyle = INK;
-  context.beginPath();
-  context.arc(-45, -14, 5, 0, Math.PI * 2);
-  context.arc(45, -14, 5, 0, Math.PI * 2);
-  context.fill();
-  context.lineWidth = 6;
-  context.lineCap = "round";
-  context.beginPath();
-  context.arc(0, 8, 34, 0.15 * Math.PI, 0.85 * Math.PI);
-  context.stroke();
-  context.restore();
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement | null>((resolve) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
 }
 
-function drawCard(context: CanvasRenderingContext2D, input: MemoryCardInput) {
-  context.fillStyle = input.background;
-  context.fillRect(0, 0, WIDTH, HEIGHT);
-
-  context.save();
-  context.globalAlpha = 0.22;
-  context.fillStyle = input.accentSoft;
-  for (let x = 36; x < WIDTH; x += 92) {
-    for (let y = 36; y < HEIGHT; y += 92) {
-      context.beginPath();
-      context.arc(x, y, 9, 0, Math.PI * 2);
-      context.fill();
-    }
-  }
-  context.restore();
-
-  context.save();
-  context.shadowColor = INK;
-  context.shadowOffsetX = 16;
-  context.shadowOffsetY = 18;
-  context.fillStyle = input.surface;
-  roundedRect(context, 62, 58, WIDTH - 124, HEIGHT - 116, 46);
+function box(context: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill: string) {
+  context.fillStyle = INK;
+  roundedRect(context, x + 14, y + 16, w, h, 32);
   context.fill();
-  context.restore();
+  context.fillStyle = fill;
+  roundedRect(context, x, y, w, h, 32);
+  context.fill();
   context.lineWidth = 7;
   context.strokeStyle = INK;
-  roundedRect(context, 62, 58, WIDTH - 124, HEIGHT - 116, 46);
   context.stroke();
+}
 
+function drawCard(
+  context: CanvasRenderingContext2D,
+  input: MemoryCardInput,
+  photos: HTMLImageElement[],
+  signature: HTMLImageElement | null,
+) {
+  context.fillStyle = input.background;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+  const colors = ["#FF5C9D", "#B6F22E", "#FFC93C", "#5ECBFF", "#FF6A3D"];
+  for (let i = 0; i < 90; i += 1) {
+    context.save();
+    context.translate((i * 197) % WIDTH, (i * 331) % HEIGHT);
+    context.rotate(i);
+    context.fillStyle = colors[i % colors.length] ?? INK;
+    context.fillRect(-10, -16, 20, 32);
+    context.restore();
+  }
+
+  box(context, 60, 56, WIDTH - 120, HEIGHT - 120, "#FFF4E0");
   context.textAlign = "center";
   context.fillStyle = INK;
-  context.font = "800 25px Arial, sans-serif";
-  context.fillText("SUPRIZEGO", WIDTH / 2, 128);
-  context.font = "700 20px Arial, sans-serif";
-  context.fillText(input.momentLabel.toUpperCase(), WIDTH / 2, 166);
+  context.font = "900 34px Arial, sans-serif";
+  context.fillText("SUPRIZEGO", WIDTH / 2, 130);
+  context.font = "700 24px Arial, sans-serif";
+  context.fillText(input.momentLabel.toUpperCase(), WIDTH / 2, 170);
 
-  drawEnvelope(context, input);
+  if (photos.length > 0) {
+    const size = 270;
+    const gap = 290;
+    const start = WIDTH / 2 - ((photos.length - 1) * gap) / 2;
+    photos.forEach((photo, i) => {
+      context.save();
+      context.translate(start + i * gap, 370);
+      context.rotate((i % 2 === 0 ? -1 : 1) * 0.07);
+      box(context, -size / 2, -150, size, 320, "#FFFFFF");
+      const side = Math.min(photo.width, photo.height);
+      context.drawImage(
+        photo,
+        (photo.width - side) / 2,
+        (photo.height - side) / 2,
+        side,
+        side,
+        -size / 2 + 18,
+        -132,
+        size - 36,
+        size - 36,
+      );
+      context.fillStyle = colors[i] ?? INK;
+      context.fillRect(-55, -172, 110, 36);
+      context.restore();
+    });
+  } else {
+    box(context, WIDTH / 2 - 200, 240, 400, 260, input.accent);
+    context.beginPath();
+    context.moveTo(WIDTH / 2 - 200, 260);
+    context.lineTo(WIDTH / 2, 400);
+    context.lineTo(WIDTH / 2 + 200, 260);
+    context.stroke();
+    context.font = "90px Arial, sans-serif";
+    context.fillText("💌", WIDTH / 2, 420);
+  }
 
   context.fillStyle = INK;
-  context.font = "900 70px Arial, sans-serif";
-  const titleBottom = drawWrappedText(
-    context,
-    `Untuk ${input.recipientName}`,
-    WIDTH / 2,
-    614,
-    WIDTH - 240,
-    78,
-    2,
-  );
-
+  context.font = "900 72px Arial, sans-serif";
+  drawWrappedText(context, `Untuk ${input.recipientName}`, WIDTH / 2, 640, WIDTH - 240, 78, 1);
   context.fillStyle = input.accent;
-  roundedRect(context, WIDTH / 2 - 112, titleBottom + 22, 224, 12, 6);
+  roundedRect(context, WIDTH / 2 - 130, 668, 260, 14, 7);
   context.fill();
-
   context.fillStyle = INK;
   context.font = "700 32px Arial, sans-serif";
   drawWrappedText(
     context,
-    "Terima kasih sudah menjadi bagian dari cerita ini. Semoga hal-hal baik terus menemukan kalian.",
+    input.message?.trim() || "Terima kasih sudah menjadi bagian dari cerita ini.",
     WIDTH / 2,
-    titleBottom + 110,
-    WIDTH - 280,
-    48,
-    4,
+    740,
+    WIDTH - 260,
+    46,
+    5,
   );
+  context.font = "900 36px Arial, sans-serif";
+  context.fillText(`— ${input.senderName}`, WIDTH / 2, 990);
 
-  context.font = "900 34px Arial, sans-serif";
-  context.fillText(`— ${input.senderName}`, WIDTH / 2, HEIGHT - 280);
-
-  context.strokeStyle = INK;
-  context.lineWidth = 3;
-  context.setLineDash([12, 10]);
-  context.beginPath();
-  context.moveTo(128, HEIGHT - 222);
-  context.lineTo(WIDTH - 128, HEIGHT - 222);
-  context.stroke();
-  context.setLineDash([]);
-
+  if (signature) {
+    box(context, WIDTH / 2 - 220, 1025, 440, 170, "#FFFFFF");
+    context.drawImage(signature, WIDTH / 2 - 200, 1035, 400, 150);
+    context.fillStyle = INK;
+    context.font = "700 22px Arial, sans-serif";
+    context.fillText(`Tanda tangan ${input.recipientName}`, WIDTH / 2, 1232);
+  }
   context.fillStyle = INK;
-  context.font = "700 23px Arial, sans-serif";
-  drawWrappedText(
-    context,
-    displayUrl(input.pageUrl),
-    WIDTH / 2,
-    HEIGHT - 166,
-    WIDTH - 220,
-    32,
-    2,
-  );
-  context.font = "700 18px Arial, sans-serif";
-  context.fillText("Dibuat dengan SuprizeGo", WIDTH / 2, HEIGHT - 92);
+  context.font = "700 20px Arial, sans-serif";
+  context.fillText(displayUrl(input.pageUrl), WIDTH / 2, 1266);
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement) {
@@ -272,7 +254,10 @@ export async function saveMemoryCard(input: MemoryCardInput): Promise<void> {
   canvas.height = HEIGHT;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas browser tidak tersedia.");
-  drawCard(context, input);
+  const loaded = await Promise.all((input.photoUrls ?? []).slice(0, 3).map(loadImage));
+  const photos = loaded.filter((image): image is HTMLImageElement => image !== null);
+  const signature = input.signature ? await loadImage(input.signature) : null;
+  drawCard(context, input, photos, signature);
   const blob = await canvasToBlob(canvas);
   downloadBlob(blob, input.recipientName);
 }
