@@ -45,3 +45,18 @@ export function getAvoidPosition(width: number) {
     y: 70 + 20 * Math.random(),
   };
 }
+
+export const NEGATIVE_RESPONSES = [
+  "Yakin nih? Coba pikir lagi pelan-pelan 🥺",
+  "Hmm, kayaknya salah pencet deh. Coba cek tombol hijau.",
+  "Dia sudah nungguin jawabanmu dari tadi lho…",
+  "Aku nggak ke mana-mana kok. Santai aja, ambil waktumu.",
+  "Satu kesempatan lagi? Tombol hijaunya lagi senyum tuh.",
+  "Oke, aku catat. Tapi hatiku bilang kamu sebenarnya mau 😌",
+  "Tombol ini capek ditekan terus. Kasihan dia…",
+] as const;
+
+export function getNegativeResponse(attempts: number) {
+  if (attempts <= 0) return null;
+  return NEGATIVE_RESPONSES[(attempts - 1) % NEGATIVE_RESPONSES.length];
+}

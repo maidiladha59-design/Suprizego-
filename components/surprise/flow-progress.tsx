@@ -1,13 +1,14 @@
 import { MusicIcon } from "@/components/ui/icons";
+import { FLOW_TOTAL_STEPS } from "@/lib/flow";
 
 export function FlowProgress({ progress }: { progress: number }) {
   return (
     <div
       className="flex items-center gap-1.5"
-      aria-label={`Langkah ${progress} dari 8`}
+      aria-label={`Langkah ${progress} dari ${FLOW_TOTAL_STEPS}`}
       data-flow-progress={progress}
     >
-      {Array.from({ length: 8 }, (_, index) => (
+      {Array.from({ length: FLOW_TOTAL_STEPS }, (_, index) => (
         <span
           key={index}
           aria-hidden="true"

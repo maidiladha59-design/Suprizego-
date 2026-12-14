@@ -121,6 +121,20 @@ export function SiteFooter() {
       <div className="border-t-2 border-cream/20">
         <div className="mx-auto flex w-full max-w-6xl flex-col-reverse items-center gap-3 px-4 py-4 md:flex-row md:justify-between">
           <p className="text-xs text-cream">{copy.copyright}</p>
+          <nav aria-label="Legal" className="flex gap-4 text-xs">
+            <Link
+              href="/syarat"
+              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
+            >
+              {lang === "id" ? "Syarat & Ketentuan" : "Terms"}
+            </Link>
+            <Link
+              href="/privasi"
+              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
+            >
+              {lang === "id" ? "Kebijakan Privasi" : "Privacy"}
+            </Link>
+          </nav>
 
           <div
             role="group"

@@ -92,7 +92,7 @@ export function HeroDemo({ contactEmail }: { contactEmail: string }) {
   }
 
   function answerYes() {
-    const suffix = avoidAttempts > 0 ? ` (setelah ${avoidAttempts}x ngejar tombol Nggak)` : "";
+    const suffix = avoidAttempts > 0 ? ` (setelah ${avoidAttempts}x menekan tombol Nggak)` : "";
     addActivity("yes", `Sekar jawab MAU${suffix}`);
     goTo("closing");
   }

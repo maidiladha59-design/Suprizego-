@@ -21,7 +21,7 @@ import {
   SparkleIcon,
   SpecialDayIcon,
 } from "@/components/ui/icons";
-import { getAvoidPosition, getNegativeLabel } from "@/lib/demo-flow";
+import { getNegativeLabel, getNegativeResponse } from "@/lib/demo-flow";
 import { FLOW_PROGRESS, FLOW_STEP_IDS } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
 import { saveMemoryCard, type MemoryCardInput } from "@/lib/memory-card";
@@ -580,20 +580,9 @@ function QuestionStep({
   dateLabel: string | null;
   onAnswer: () => void;
 }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const [attempts, setAttempts] = useState(0);
-  const [position, setPosition] = useState({ x: 130, y: 0 });
-
-  function avoid() {
-    setAttempts((current) => current + 1);
-    const container = containerRef.current;
-    if (!container) return;
-    const nextPosition = getAvoidPosition(container.clientWidth);
-    setPosition({
-      x: Math.min(nextPosition.x, Math.max(0, container.clientWidth - 131)),
-      y: nextPosition.y,
-    });
-  }
+  const negativeMode = moment === "pengakuan" && !specialDay;
+  const response = negativeMode ? getNegativeResponse(attempts) : null;
 
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
@@ -610,10 +599,7 @@ function QuestionStep({
             {dateLabel}
           </p>
         ) : null}
-        <div
-          ref={containerRef}
-          className={`relative mt-5 w-full ${moment === "pengakuan" ? "h-[144px]" : "space-y-3"}`}
-        >
+        <div className="mt-5 w-full space-y-3">
           <button
             type="button"
             onClick={onAnswer}
@@ -624,31 +610,27 @@ function QuestionStep({
           </button>
           <button
             type="button"
-            onClick={moment === "pengakuan" ? avoid : onAnswer}
-            onPointerEnter={(event) => {
-              if (moment === "pengakuan" && event.pointerType !== "touch") avoid();
-            }}
-            onPointerDown={moment === "pengakuan" ? avoid : undefined}
-            onPointerUp={(event) => {
-              if (moment === "pengakuan" && event.pointerType === "touch") avoid();
-            }}
-            className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-              moment === "pengakuan"
-                ? "absolute left-0 top-0 touch-none transition-all duration-200"
-                : ""
-            }`}
-            style={
-              moment === "pengakuan"
-                ? { left: position.x, top: position.y, touchAction: "none" }
-                : undefined
-            }
+            onClick={negativeMode ? () => setAttempts((current) => current + 1) : onAnswer}
+            className="flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {specialDay
               ? "Simpan dulu"
-              : moment === "pengakuan"
+              : negativeMode
                 ? getNegativeLabel(attempts)
                 : SECONDARY[moment]}
           </button>
+          {negativeMode ? (
+            <div className="min-h-[60px]" role="status" aria-live="polite">
+              {response ? (
+                <p
+                  key={attempts}
+                  className="demo-pop rounded-xl border-[3px] border-dashed border-ink bg-paper px-3 py-2 text-[12px] font-bold leading-[1.45]"
+                >
+                  {response}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
