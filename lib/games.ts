@@ -1,6 +1,21 @@
 import { PLANS } from "./plans";
 
-export const GAME_TYPES = ["kuis", "jujur", "susun", "rencana"] as const;
+export const GAME_TYPES = [
+  "kuis",
+  "jujur",
+  "susun",
+  "rencana",
+  "kartu",
+  "gosok",
+  "roda",
+  "pasangan",
+  "tangkap",
+  "ketuk",
+  "kata",
+  "angka",
+  "sepaham",
+  "puzzle",
+] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export const MAX_QUESTIONS = 5;
@@ -12,6 +27,16 @@ export const MAX_QUESTION_LENGTH = 90;
 export const MAX_CHOICE_LENGTH = 40;
 export const MAX_STATEMENT_LENGTH = 90;
 export const MAX_PROMPT_LENGTH = 100;
+export const MIN_CARDS = 2;
+export const MAX_CARDS = 4;
+export const MIN_SEGMENTS = 3;
+export const MAX_SEGMENTS = 6;
+export const MAX_SEGMENT_LENGTH = 24;
+export const MAX_SECRET_LENGTH = 140;
+export const MIN_WORD_LENGTH = 3;
+export const MAX_WORD_LENGTH = 10;
+export const MAX_HINT_LENGTH = 60;
+export const MAX_AGREE_ITEMS = 4;
 export const MAX_GAMES = Math.max(...PLANS.map((plan) => plan.gameLimit));
 
 export type QuizChoice = {
@@ -52,31 +77,131 @@ export type PlanGame = {
   choices: string[];
 };
 
-export type Game = QuizGame | TruthGame | PhotoGame | PlanGame;
+export type CardGame = { id: string; type: "kartu"; prompt: string; messages: string[] };
+export type ScratchGame = { id: string; type: "gosok"; prompt: string; secret: string };
+export type WheelGame = { id: string; type: "roda"; prompt: string; segments: string[] };
+export type MemoryGame = { id: string; type: "pasangan" };
+export type CatchGame = { id: string; type: "tangkap" };
+export type TapGame = { id: string; type: "ketuk" };
+export type WordGame = { id: string; type: "kata"; word: string; hint: string };
+export type NumberGame = { id: string; type: "angka"; prompt: string; answer: number };
+export type AgreeItem = { id: string; a: string; b: string; pick: 0 | 1 };
+export type AgreeGame = { id: string; type: "sepaham"; items: AgreeItem[] };
+export type PuzzleGame = { id: string; type: "puzzle" };
 
-export const GAME_META: Record<
-  GameType,
-  { label: string; description: string; addDescription: string }
-> = {
+export type ExtraGame =
+  | CardGame
+  | ScratchGame
+  | WheelGame
+  | MemoryGame
+  | CatchGame
+  | TapGame
+  | WordGame
+  | NumberGame
+  | AgreeGame
+  | PuzzleGame;
+
+export type Game = QuizGame | TruthGame | PhotoGame | PlanGame | ExtraGame;
+
+export function isExtraGame(game: Game): game is ExtraGame {
+  return (
+    game.type !== "kuis" &&
+    game.type !== "jujur" &&
+    game.type !== "susun" &&
+    game.type !== "rencana"
+  );
+}
+
+export function getMinPhotos(type: GameType) {
+  return type === "susun" ? MIN_PHOTOS_FOR_GAME : type === "puzzle" ? 1 : 0;
+}
+
+type GameMeta = { emoji: string; label: string; description: string; addDescription: string };
+
+export const GAME_META: Record<GameType, GameMeta> = {
   kuis: {
+    emoji: "🧠",
     label: "Kuis Kenal Aku",
     description: "Kamu yang nulis pertanyaan soal dirimu. Dia yang nebak, skornya muncul untuknya.",
     addDescription: "Pertanyaan receh soal kamu, dia yang jawab.",
   },
   jujur: {
+    emoji: "🕵️",
     label: "Dua Jujur Satu Bohong",
     description: "Tiga cerita tentang kalian. Satu cuma karangan, dia harus bisa ngebedain.",
     addDescription: "Dua fakta, satu karangan. Dia harus jeli.",
   },
   susun: {
+    emoji: "🖼️",
     label: "Susun Foto",
     description: "Dia bakal main urut-urutan foto dari bagian Kenangan.",
     addDescription: "Tambah foto dulu di bagian Foto.",
   },
   rencana: {
+    emoji: "🎟️",
     label: "Rencana Bareng",
     description: "Siapin beberapa pilihan rencana. Dia pilih satu, pilihan itu jadi tiket janji.",
     addDescription: "Dia pilih satu rencana, jadinya tiket janji.",
+  },
+  kartu: {
+    emoji: "💌",
+    label: "Kartu Rahasia",
+    description: "Siapin 2–4 kartu tertutup berisi pesan. Dia cuma boleh buka satu.",
+    addDescription: "Dia pilih satu kartu, pesannya terbuka.",
+  },
+  gosok: {
+    emoji: "🪙",
+    label: "Kartu Gosok",
+    description: "Pesan rahasia ditutup lapisan perak. Dia harus menggosoknya sampai terbuka.",
+    addDescription: "Pesan rahasia yang harus digosok dulu.",
+  },
+  roda: {
+    emoji: "🎡",
+    label: "Roda Janji",
+    description: "Isi 3–6 hadiah atau janji kecil. Dia putar roda, hasilnya jadi janjimu.",
+    addDescription: "Putar roda, dapat janji dari kamu.",
+  },
+  pasangan: {
+    emoji: "🃏",
+    label: "Cocokkan Kartu",
+    description: "Permainan memori: buka dua kartu, cari pasangan yang sama. Tanpa isian.",
+    addDescription: "Game memori seru, tanpa isian.",
+  },
+  tangkap: {
+    emoji: "💖",
+    label: "Tangkap Hati",
+    description: "Hati berjatuhan, dia harus menangkap sebanyak mungkin dalam 20 detik. Tanpa isian.",
+    addDescription: "Tap hati yang jatuh, hindari yang patah.",
+  },
+  ketuk: {
+    emoji: "⚡",
+    label: "Ketuk Cinta",
+    description: "Seberapa cepat dia mengetuk dalam 10 detik? Tanpa isian.",
+    addDescription: "Adu cepat ketuk 10 detik.",
+  },
+  kata: {
+    emoji: "🔤",
+    label: "Teka-Teki Kata",
+    description: "Kamu tulis satu kata rahasia dan petunjuknya. Dia tebak huruf demi huruf.",
+    addDescription: "Tebak kata rahasia dengan petunjuk.",
+  },
+  angka: {
+    emoji: "🔢",
+    label: "Tebak Angka",
+    description: "Kamu tentukan satu angka (1–999). Dia menebak dengan petunjuk lebih tinggi atau rendah.",
+    addDescription: "Tebak angka spesial dengan petunjuk.",
+  },
+  sepaham: {
+    emoji: "🤝",
+    label: "Kita Sepaham?",
+    description: "Pilihan A atau B soal selera. Cocok nggak jawabanmu dan jawabannya?",
+    addDescription: "A atau B, cocok nggak jawaban kalian?",
+  },
+  puzzle: {
+    emoji: "🧩",
+    label: "Puzzle Foto",
+    description: "Foto pertamamu dipecah jadi 9 kotak geser. Dia harus menyusunnya kembali.",
+    addDescription: "Tambah foto dulu di bagian Foto.",
   },
 };
 
@@ -129,7 +254,28 @@ export function createGame(type: GameType): Game {
         prompt: "",
         choices: ["", "", ""],
       };
+    case "kartu":
+      return { id: makeId(), type, prompt: "Pilih satu kartu rahasia", messages: ["", "", ""] };
+    case "gosok":
+      return { id: makeId(), type, prompt: "Gosok untuk buka kejutan", secret: "" };
+    case "roda":
+      return { id: makeId(), type, prompt: "Putar rodanya!", segments: ["", "", "", ""] };
+    case "kata":
+      return { id: makeId(), type, word: "", hint: "" };
+    case "angka":
+      return { id: makeId(), type, prompt: "Tebak angka favoritku", answer: 0 };
+    case "sepaham":
+      return { id: makeId(), type, items: [createAgreeItem()] };
+    case "pasangan":
+    case "tangkap":
+    case "ketuk":
+    case "puzzle":
+      return { id: makeId(), type };
   }
+}
+
+export function createAgreeItem(): AgreeItem {
+  return { id: makeId(), a: "", b: "", pick: 0 };
 }
 
 function normalizeChoice(value: unknown): QuizChoice | null {
@@ -226,6 +372,102 @@ function normalizePlan(value: Record<string, unknown>): PlanGame {
   };
 }
 
+function readList(value: unknown, max: number, length: number, min: number) {
+  const list = Array.isArray(value)
+    ? value
+        .filter((item): item is string => typeof item === "string")
+        .slice(0, max)
+        .map((item) => item.slice(0, length))
+    : [];
+  while (list.length < min) list.push("");
+  return list;
+}
+
+export function cleanWord(value: unknown) {
+  return typeof value === "string"
+    ? value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, MAX_WORD_LENGTH)
+    : "";
+}
+
+export function cleanAnswer(value: unknown) {
+  const n = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(n) && n >= 1 && n <= 999 ? Math.trunc(n) : 0;
+}
+
+function normalizeAgree(value: Record<string, unknown>): AgreeGame {
+  const items = Array.isArray(value.items)
+    ? value.items
+        .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+        .slice(0, MAX_AGREE_ITEMS)
+        .map((item) => ({
+          id: readId(item.id),
+          a: readText(item.a, MAX_CHOICE_LENGTH),
+          b: readText(item.b, MAX_CHOICE_LENGTH),
+          pick: item.pick === 1 ? (1 as const) : (0 as const),
+        }))
+    : [];
+  return {
+    id: readId(value.id),
+    type: "sepaham",
+    items: items.length > 0 ? items : [createAgreeItem()],
+  };
+}
+
+function normalizeOne(type: GameType, source: Record<string, unknown>): Game {
+  const id = readId(source.id);
+  switch (type) {
+    case "kuis":
+      return normalizeQuiz(source);
+    case "jujur":
+      return normalizeTruth(source);
+    case "rencana":
+      return normalizePlan(source);
+    case "susun":
+    case "pasangan":
+    case "tangkap":
+    case "ketuk":
+    case "puzzle":
+      return { id, type };
+    case "kartu":
+      return {
+        id,
+        type,
+        prompt: readText(source.prompt, MAX_PROMPT_LENGTH),
+        messages: readList(source.messages, MAX_CARDS, MAX_STATEMENT_LENGTH, MIN_CARDS),
+      };
+    case "gosok":
+      return {
+        id,
+        type,
+        prompt: readText(source.prompt, MAX_PROMPT_LENGTH),
+        secret: readText(source.secret, MAX_SECRET_LENGTH),
+      };
+    case "roda":
+      return {
+        id,
+        type,
+        prompt: readText(source.prompt, MAX_PROMPT_LENGTH),
+        segments: readList(source.segments, MAX_SEGMENTS, MAX_SEGMENT_LENGTH, MIN_SEGMENTS),
+      };
+    case "kata":
+      return {
+        id,
+        type,
+        word: cleanWord(source.word),
+        hint: readText(source.hint, MAX_HINT_LENGTH),
+      };
+    case "angka":
+      return {
+        id,
+        type,
+        prompt: readText(source.prompt, MAX_PROMPT_LENGTH),
+        answer: cleanAnswer(source.answer),
+      };
+    case "sepaham":
+      return normalizeAgree(source);
+  }
+}
+
 export function normalizeGames(value: unknown, gameLimit = MAX_GAMES): Game[] {
   if (!Array.isArray(value)) return [];
   const maxGames = Math.max(0, Math.min(MAX_GAMES, Math.floor(gameLimit)));
@@ -238,21 +480,12 @@ export function normalizeGames(value: unknown, gameLimit = MAX_GAMES): Game[] {
     if (!item || typeof item !== "object") continue;
     const source = item as Record<string, unknown>;
     const type = source.type;
-
-    if (type === "kuis" || type === "jujur" || type === "susun" || type === "rencana") {
-      if (seen.has(type)) continue;
-      seen.add(type);
-      const game =
-        type === "kuis"
-          ? normalizeQuiz(source)
-          : type === "jujur"
-            ? normalizeTruth(source)
-            : type === "susun"
-              ? { id: readId(source.id), type: "susun" as const }
-              : normalizePlan(source);
-      games.push(game);
-      if (games.length >= maxGames) break;
-    }
+    if (typeof type !== "string" || !(GAME_TYPES as readonly string[]).includes(type)) continue;
+    const gameType = type as GameType;
+    if (seen.has(gameType)) continue;
+    seen.add(gameType);
+    games.push(normalizeOne(gameType, source));
+    if (games.length >= maxGames) break;
   }
 
   return games;
@@ -288,6 +521,10 @@ export function getPlanChoices(game: PlanGame): string[] {
   return game.choices.map((choice) => choice.trim()).filter(Boolean);
 }
 
+export function getAgreeItems(game: AgreeGame): AgreeItem[] {
+  return game.items.filter((item) => item.a.trim() && item.b.trim());
+}
+
 export function isPlayableGame(game: Game, photoCount: number) {
   switch (game.type) {
     case "kuis":
@@ -298,6 +535,24 @@ export function isPlayableGame(game: Game, photoCount: number) {
       return photoCount >= MIN_PHOTOS_FOR_GAME;
     case "rencana":
       return getPlanChoices(game).length >= MIN_CHOICES;
+    case "kartu":
+      return game.messages.filter((m) => m.trim()).length >= MIN_CARDS;
+    case "gosok":
+      return game.secret.trim().length > 0;
+    case "roda":
+      return game.segments.filter((m) => m.trim()).length >= MIN_SEGMENTS;
+    case "kata":
+      return game.word.length >= MIN_WORD_LENGTH;
+    case "angka":
+      return game.answer >= 1;
+    case "sepaham":
+      return getAgreeItems(game).length > 0;
+    case "puzzle":
+      return photoCount >= 1;
+    case "pasangan":
+    case "tangkap":
+    case "ketuk":
+      return true;
   }
 }
 

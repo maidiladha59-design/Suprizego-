@@ -12,6 +12,8 @@ import {
   MAX_STATEMENT_LENGTH,
   MIN_CHOICES,
   MIN_PHOTOS_FOR_GAME,
+  getMinPhotos,
+  isExtraGame,
   createChoice,
   createGame,
   createQuizQuestion,
@@ -22,6 +24,7 @@ import {
   type QuizGame,
   type TruthGame,
 } from "@/lib/games";
+import { ExtraGameEditor } from "./extra-games-editor";
 import { PLANS, type Plan } from "@/lib/plans";
 
 type SectionPhoto = {
@@ -81,7 +84,7 @@ export function MainBerduaSection({
 
   function addGame(type: GameType) {
     if (full || games.some((game) => game.type === type)) return;
-    if (type === "susun" && photoCount < MIN_PHOTOS_FOR_GAME) return;
+    if (photoCount < getMinPhotos(type)) return;
     onChange([...games, createGame(type)]);
   }
 
@@ -143,7 +146,7 @@ export function MainBerduaSection({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="font-display text-base uppercase leading-5">
-                      {index + 1}. {meta.label}
+                      {index + 1}. {meta.emoji} {meta.label}
                     </h3>
                     <p className="mt-0.5 text-[11px] font-bold leading-4 text-ink-soft">
                       {meta.description}
@@ -510,6 +513,14 @@ export function MainBerduaSection({
                   </div>
                 )}
 
+                {isExtraGame(game) && (
+                  <ExtraGameEditor
+                    game={game}
+                    photoCount={photoCount}
+                    onChange={(next) => updateGame(game.id, () => next)}
+                  />
+                )}
+
                 {!playable && (
                   <p className="mt-3 inline-flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2 py-1 text-[10px] font-bold leading-4">
                     <span className="size-2 shrink-0 rounded-full bg-tangerine" />
@@ -530,7 +541,7 @@ export function MainBerduaSection({
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {available.map((type) => {
               const needsPhotos =
-                type === "susun" && photoCount < MIN_PHOTOS_FOR_GAME;
+                photoCount < getMinPhotos(type);
               return (
                 <button
                   key={type}
@@ -544,12 +555,10 @@ export function MainBerduaSection({
                   }`}
                 >
                   <span className="block font-display text-xs uppercase leading-4">
-                    + {GAME_META[type].label}
+                    + {GAME_META[type].emoji} {GAME_META[type].label}
                   </span>
                   <span className="mt-0.5 block text-[10px] font-bold leading-4">
-                    {needsPhotos
-                      ? GAME_META.susun.addDescription
-                      : GAME_META[type].addDescription}
+                    {GAME_META[type].addDescription}
                   </span>
                 </button>
               );
