@@ -483,6 +483,28 @@ function QuestionStep({
   const [declined, setDeclined] = useState(false);
   const negativeMode = moment === "pengakuan" && !specialDay;
 
+  if (declined) {
+    return (
+      <div className="sg-declined no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
+        <div className="my-auto w-full">
+          <AnimatedLogo size={88} />
+          <div className="reader-surface mt-6 rounded-2xl border-4 border-ink px-4 py-6 shadow-[6px_6px_0_0_#111]" role="status">
+            <h2 className="font-display text-2xl uppercase leading-7">Nggak apa-apa</h2>
+            <p className="mt-4 text-[14px] font-bold leading-6">
+              Aku tahu kamu masih belum menerimanya, tapi aku yakin suatu saat kamu sadar…
+            </p>
+            <p className="mt-4 border-t-2 border-dashed border-current pt-3 text-[12px] font-bold leading-5">
+              Apa pun pilihanmu, itu hakmu dan aku hargai. 🤍
+            </p>
+          </div>
+          <button type="button" onClick={() => setDeclined(false)} className={`${actionClass} mt-6`}>
+            Kembali
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
       <span className="sticker -rotate-2 bg-sun px-3 py-1.5 text-[10px] text-ink">
@@ -507,7 +529,7 @@ function QuestionStep({
         <div className="mt-5 w-full space-y-3">
           <button
             type="button"
-            onClick={() => onAnswer(declined ? 1 : 0)}
+            onClick={() => onAnswer(0)}
             className={`${actionClass} max-w-none`}
           >
             {specialDay ? "Aku ingat" : AFFIRMATIVE[moment]}
@@ -515,20 +537,10 @@ function QuestionStep({
           <button
             type="button"
             onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0)}
-            aria-pressed={negativeMode ? declined : undefined}
             className="flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-xs uppercase text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment]}
           </button>
-          {negativeMode ? (
-            <div className="min-h-[60px]" role="status" aria-live="polite">
-              {declined ? (
-                <p className="demo-pop rounded-xl border-[3px] border-dashed border-ink bg-paper px-3 py-2 text-[12px] font-bold leading-[1.45] text-ink">
-                  Nggak apa-apa. Makasih sudah jujur, pilihanmu dihargai. 🤍
-                </p>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       </div>
     </div>

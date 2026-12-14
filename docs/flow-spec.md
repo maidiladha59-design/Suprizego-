@@ -85,7 +85,7 @@ Dot 2–3 dan 5 merepresentasikan bagian galeri/Main Berdua serta surat yang dap
 - Progress 7/8.
 - Pertanyaan menggunakan teks orisinal sesuai momen.
 - Tombol positif selalu dapat dipilih.
-- Pada pengakuan, tombol negatif menghindar dengan label berputar dan posisi acak di dalam area `144px`.
+- Pada pengakuan, tombol "Nggak" bisa ditekan dan membuka layar respons yang menghargai pilihan, dengan tombol "Kembali".
 - Satu interaksi sentuhan atau mouse dinormalisasi agar tidak menghasilkan beberapa lompatan yang tidak disengaja.
 - Jawaban positif memicu konfeti singkat dan aktivitas panel pengirim.
 - Tidak ada jawaban negatif yang mengakhiri demo.
