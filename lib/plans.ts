@@ -76,18 +76,16 @@ export const PLANS: readonly Plan[] = [
     gameLimit: 6,
     voiceNote: true,
     spotify: true,
-    tagline: "Kenangan selamanya",
+    tagline: "Kenangan lebih lama",
     features: [
       { label: "Semua isi Plus", availability: "ready" },
-      { label: "Aktif selamanya", availability: "ready" },
+      { label: "Aktif 90 hari", availability: "ready" },
       { label: "Main Berdua (6 permainan)", availability: "ready" },
-      { label: "Tampil di Papan Abadi (opsional)", availability: "soon" },
       { label: "Desain eksklusif bertanda khusus", availability: "soon" },
       { label: "Ucapan bareng (100 teman)", availability: "soon" },
-      { label: "Kapsul waktu sampai 10 tahun", availability: "soon" },
+      { label: "Kapsul waktu (≤ 90 hari)", availability: "soon" },
     ],
     highlight: false,
-    discount: "Hemat 25%",
   },
 ];
 
