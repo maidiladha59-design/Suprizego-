@@ -1,5 +1,14 @@
 # Changelog implementasi SuprizeGo
 
+## 2026-12-14 — Tanda tangan asli pembuat surat
+
+- Editor: bagian Surat penutup punya kotak tanda tangan gambar tangan (opsional). Garis halus dan menipis saat cepat, hasil PNG transparan (`components/surprise/signature-pad.tsx`, `components/editor/sender-signature.tsx`).
+- Checkout: PNG dikirim sebagai berkas `signature`, divalidasi di server (magic bytes PNG, maks 300 KB, maks 1200×600 px), disimpan di bucket privat `<pageId>/signature/`, path-nya di `data.signaturePath`. Tidak perlu migrasi SQL.
+- Reader: tanda tangan muncul di bawah surat setelah semua bubble tampil (animasi ditulis kiri ke kanan), di layar penutup, dan di kartu kenangan PNG. Contoh `/contoh/*` memakai tanda tangan demo SVG.
+- Privasi: daftar data yang disimpan menyebut tanda tangan.
+
+---
+
 ## 2026-11-27
 
 ### Tahap 1 — Perbaikan cepat

@@ -48,11 +48,15 @@ export async function POST(request: Request) {
 
   const rawPhotos = form.getAll("photos");
   const rawVoice = form.get("voice");
+  const rawSignature = form.get("signature");
   if (rawPhotos.some((item) => !(item instanceof File))) {
     return errorResponse("Berkas foto tidak valid.", 400);
   }
   if (rawVoice !== null && !(rawVoice instanceof File)) {
     return errorResponse("Berkas pesan suara tidak valid.", 400);
+  }
+  if (rawSignature !== null && !(rawSignature instanceof File)) {
+    return errorResponse("Berkas tanda tangan tidak valid.", 400);
   }
 
   let payload: CheckoutPayload;
@@ -63,6 +67,7 @@ export async function POST(request: Request) {
       rawPhotos as File[],
       rawVoice as File | null,
       payload,
+      rawSignature as File | null,
     );
   } catch (error) {
     if (error instanceof SyntaxError) return errorResponse("Data halaman tidak valid.", 400);
@@ -105,6 +110,18 @@ export async function POST(request: Request) {
       uploadedPaths.push(voicePath);
     }
 
+    let signaturePath: string | null = null;
+    if (rawSignature instanceof File && files.signature) {
+      signaturePath = `${pageId}/signature/${randomBytes(8).toString("hex")}.${files.signature.extension}`;
+      const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(
+        signaturePath,
+        await rawSignature.arrayBuffer(),
+        { contentType: files.signature.contentType, upsert: false },
+      );
+      if (error) throw new Error("Media signature upload failed");
+      uploadedPaths.push(signaturePath);
+    }
+
     const data: StoredSurpriseData = {
       moment: payload.moment,
       recipientName: payload.recipientName,
@@ -124,6 +141,7 @@ export async function POST(request: Request) {
       specialDay: payload.specialDay,
       voicePath,
       voiceDuration: payload.voiceDuration,
+      signaturePath,
     };
 
     const { error: pageError } = await supabase.from("pages").insert({

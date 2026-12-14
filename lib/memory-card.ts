@@ -9,7 +9,10 @@ export type MemoryCardInput = {
   surface: string;
   message?: string;
   photoUrls?: string[];
+  /** Tanda tangan penerima (digambar di layar penutup). */
   signature?: string | null;
+  /** Tanda tangan pembuat halaman (digambar di editor). */
+  senderSignature?: string | null;
 };
 
 const WIDTH = 1080;
@@ -119,11 +122,26 @@ function box(context: CanvasRenderingContext2D, x: number, y: number, w: number,
   context.stroke();
 }
 
+function drawFit(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const scale = Math.min(w / image.width, h / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  context.drawImage(image, x + (w - width) / 2, y + (h - height) / 2, width, height);
+}
+
 function drawCard(
   context: CanvasRenderingContext2D,
   input: MemoryCardInput,
   photos: HTMLImageElement[],
   signature: HTMLImageElement | null,
+  senderSignature: HTMLImageElement | null,
 ) {
   context.fillStyle = input.background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
@@ -196,10 +214,17 @@ function drawCard(
     740,
     WIDTH - 260,
     46,
-    5,
+    senderSignature ? 4 : 5,
   );
-  context.font = "900 36px Arial, sans-serif";
-  context.fillText(`— ${input.senderName}`, WIDTH / 2, 990);
+  if (senderSignature) {
+    drawFit(context, senderSignature, WIDTH / 2 - 150, 898, 300, 98);
+    context.fillStyle = INK;
+    context.font = "900 28px Arial, sans-serif";
+    context.fillText(`— ${input.senderName}`, WIDTH / 2, 1014);
+  } else {
+    context.font = "900 36px Arial, sans-serif";
+    context.fillText(`— ${input.senderName}`, WIDTH / 2, 990);
+  }
 
   if (signature) {
     box(context, WIDTH / 2 - 220, 1025, 440, 170, "#FFFFFF");
@@ -257,7 +282,8 @@ export async function saveMemoryCard(input: MemoryCardInput): Promise<void> {
   const loaded = await Promise.all((input.photoUrls ?? []).slice(0, 3).map(loadImage));
   const photos = loaded.filter((image): image is HTMLImageElement => image !== null);
   const signature = input.signature ? await loadImage(input.signature) : null;
-  drawCard(context, input, photos, signature);
+  const senderSignature = input.senderSignature ? await loadImage(input.senderSignature) : null;
+  drawCard(context, input, photos, signature, senderSignature);
   const blob = await canvasToBlob(canvas);
   downloadBlob(blob, input.recipientName);
 }

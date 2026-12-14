@@ -135,10 +135,12 @@ function ChatList({
   sender,
   reveal,
   letter = false,
+  signatureUrl = null,
 }: {
   items: string[];
   letter?: boolean;
   sender: string;
+  signatureUrl?: string | null;
   reveal: ReturnType<typeof useReveal>;
 }) {
   return (
@@ -180,6 +182,18 @@ function ChatList({
             <span>●</span>
           </p>
         ) : null}
+        {letter && signatureUrl && reveal.done ? (
+          <div className="pt-1 text-right">
+            {/* eslint-disable-next-line @next/next/no-img-element -- tanda tangan PNG kecil dari storage privat */}
+            <img
+              src={signatureUrl}
+              alt={`Tanda tangan ${sender}`}
+              draggable={false}
+              className="sg-signature ml-auto h-14 w-auto max-w-[70%] -rotate-2 select-none"
+            />
+            <p className="mt-0.5 text-[10px] font-bold uppercase">{sender}</p>
+          </div>
+        ) : null}
       </div>
     </>
   );
@@ -190,10 +204,12 @@ function ChatStep({
   sender,
   onContinue,
   letter,
+  signatureUrl,
 }: {
   letter?: boolean;
   text: string | null;
   sender: string;
+  signatureUrl?: string | null;
   onContinue: () => void;
 }) {
   const items = useMemo(() => splitIntoBubbles(text), [text]);
@@ -201,7 +217,13 @@ function ChatStep({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <ChatList items={items} sender={sender} reveal={reveal} letter={letter} />
+      <ChatList
+        items={items}
+        sender={sender}
+        reveal={reveal}
+        letter={letter}
+        signatureUrl={signatureUrl}
+      />
       <NextButton
         label={reveal.done ? "Lanjut" : "Terusin"}
         disabled={reveal.typing}
@@ -316,15 +338,19 @@ export function LetterStep({
   letter,
   recipient,
   sender,
+  signatureUrl,
   onContinue,
 }: {
   letter: string | null;
   recipient: string;
   sender: string;
+  signatureUrl?: string | null;
   onContinue: () => void;
 }) {
   const text = letter?.trim()
     ? letter.trim()
     : `${recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan.\n\n— ${sender}`;
-  return <ChatStep text={text} sender={sender} onContinue={onContinue} letter />;
+  return (
+    <ChatStep text={text} sender={sender} onContinue={onContinue} letter signatureUrl={signatureUrl} />
+  );
 }

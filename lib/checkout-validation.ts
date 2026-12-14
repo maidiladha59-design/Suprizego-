@@ -12,6 +12,9 @@ import { MAX_PHOTO_BYTES, isSupportedPhoto } from "./photo-rules";
 import { normalizeMusicMood } from "./music";
 
 export const MAX_CHECKOUT_BYTES = 32 * 1024 * 1024;
+export const MAX_SIGNATURE_BYTES = 300 * 1024;
+const MAX_SIGNATURE_WIDTH = 1200;
+const MAX_SIGNATURE_HEIGHT = 600;
 
 export class CheckoutError extends Error {}
 
@@ -23,6 +26,7 @@ type ValidatedUpload = {
 export type ValidatedFiles = {
   photos: ValidatedUpload[];
   voice: ValidatedUpload | null;
+  signature: ValidatedUpload | null;
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -199,6 +203,26 @@ async function photoFormat(file: File): Promise<ValidatedUpload> {
   throw new CheckoutError("Isi file foto tidak dikenali. Unggah ulang JPG, PNG, atau WebP.");
 }
 
+async function signatureFormat(file: File): Promise<ValidatedUpload> {
+  if (file.size === 0 || file.size > MAX_SIGNATURE_BYTES) {
+    throw new CheckoutError("Tanda tangan tidak valid atau terlalu besar. Gambar ulang, ya.");
+  }
+  const header = Buffer.from(await file.arrayBuffer()).subarray(0, 24);
+  if (
+    !startsWith(header, "\x89PNG\r\n\x1a\n") ||
+    header.length < 24 ||
+    header.subarray(12, 16).toString("latin1") !== "IHDR"
+  ) {
+    throw new CheckoutError("Tanda tangan harus berupa gambar PNG hasil gambar di editor.");
+  }
+  const width = header.readUInt32BE(16);
+  const height = header.readUInt32BE(20);
+  if (width < 1 || height < 1 || width > MAX_SIGNATURE_WIDTH || height > MAX_SIGNATURE_HEIGHT) {
+    throw new CheckoutError("Ukuran tanda tangan tidak valid. Gambar ulang, ya.");
+  }
+  return { contentType: "image/png", extension: "png" };
+}
+
 async function audioFormat(file: File): Promise<ValidatedUpload> {
   if (!isSupportedAudio(file) || file.size === 0 || file.size > MAX_AUDIO_BYTES) {
     throw new CheckoutError("Pesan suara harus berupa MP3, M4A, WAV, OGG, atau WebM dan maksimal 5 MB.");
@@ -222,6 +246,7 @@ export async function validateCheckoutFiles(
   photos: File[],
   voice: File | null,
   payload: CheckoutPayload,
+  signatureFile: File | null = null,
 ): Promise<ValidatedFiles> {
   const plan = getPlan(payload.planId);
   if (photos.length !== payload.photoCaptions.length) {
@@ -240,7 +265,7 @@ export async function validateCheckoutFiles(
     throw new CheckoutError("File pesan suara tidak ditemukan.");
   }
 
-  const totalBytes = [...photos, ...(voice ? [voice] : [])].reduce(
+  const totalBytes = [...photos, ...(voice ? [voice] : []), ...(signatureFile ? [signatureFile] : [])].reduce(
     (total, file) => total + file.size,
     0,
   );
@@ -249,5 +274,6 @@ export async function validateCheckoutFiles(
   return {
     photos: await Promise.all(photos.map(photoFormat)),
     voice: voice ? await audioFormat(voice) : null,
+    signature: signatureFile ? await signatureFormat(signatureFile) : null,
   };
 }

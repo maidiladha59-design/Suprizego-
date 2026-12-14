@@ -42,7 +42,7 @@ export function LetterSection({
         {value.length}/{MAX_LETTER_LENGTH}
       </p>
 
-      {children ? <div className="mt-5">{children}</div> : null}
+      {children ? <div className="mt-5 space-y-5">{children}</div> : null}
     </section>
   );
 }

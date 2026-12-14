@@ -22,6 +22,8 @@ export type SurprisePage = {
   designId?: string | null;
   specialDay?: SpecialDayId | null;
   voiceUrl?: string | null;
+  /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
+  signatureUrl?: string | null;
   planId?: PlanId;
   activeUntil: string | null;
   isExample: boolean;
@@ -46,4 +48,5 @@ export type StoredSurpriseData = {
   specialDay: SpecialDayId | null;
   voicePath: string | null;
   voiceDuration: number | null;
+  signaturePath?: string | null;
 };

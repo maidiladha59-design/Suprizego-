@@ -291,7 +291,14 @@ function exampleGames(existing: Game[]): Game[] {
 
 function withExtras(page: SurprisePage): SurprisePage {
   const reasons = page.specialDay ? SPECIAL_DAY_REASONS : REASON_EXAMPLES[page.moment];
-  return { ...page, ...EXAMPLE_PHOTOS, reasons: [...reasons], games: exampleGames(page.games ?? []) };
+  const signatureUrl = page.senderName === "Sekar" ? "/demo/ttd-sekar.svg" : "/demo/ttd-bima.svg";
+  return {
+    ...page,
+    ...EXAMPLE_PHOTOS,
+    signatureUrl,
+    reasons: [...reasons],
+    games: exampleGames(page.games ?? []),
+  };
 }
 
 export function getExample(slug: string): SurprisePage | null {

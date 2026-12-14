@@ -12,6 +12,7 @@ import type { PreviewPhoto } from "@/components/editor/photo-reader";
 import { REASON_TITLES } from "@/lib/reader";
 import { ReasonsSection } from "@/components/editor/reasons-section";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
+import { SenderSignature } from "@/components/editor/sender-signature";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
 import { Logo } from "@/components/Logo";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -85,6 +86,7 @@ function PreviewPhone({
   dateLabel,
   games,
   voice,
+  signature,
   musicMood,
   planId,
   resetKey,
@@ -102,6 +104,7 @@ function PreviewPhone({
   dateLabel: string;
   games: Game[];
   voice: VoiceNote | null;
+  signature: string | null;
   musicMood: MusicMood;
   planId: PlanId;
   resetKey: number;
@@ -126,6 +129,7 @@ function PreviewPhone({
     designId,
     specialDay,
     voiceUrl: voice?.url ?? null,
+    signatureUrl: signature,
     planId,
     activeUntil: null,
     isExample: false,
@@ -168,6 +172,7 @@ export function EditorWorkspace({
   const [draft, setDraft] = useState<Draft>(baseDraft);
   const [photos, setPhotos] = useState<EditorPhoto[]>([]);
   const [voice, setVoice] = useState<VoiceNote | null>(null);
+  const [signature, setSignature] = useState<string | null>(null);
   const [previewResetKey, setPreviewResetKey] = useState(0);
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
@@ -547,6 +552,10 @@ export function EditorWorkspace({
       if (plan.voiceNote && voice) {
         form.append("voice", voice.blob, voice.name);
       }
+      if (signature) {
+        const signatureBlob = await (await fetch(signature)).blob();
+        form.append("signature", signatureBlob, "signature.png");
+      }
 
       const response = await fetch("/api/checkout", { method: "POST", body: form });
       const result: unknown = await response.json();
@@ -865,6 +874,7 @@ export function EditorWorkspace({
               onSave={saveVoice}
               onRemove={removeVoice}
             />
+            <SenderSignature onChange={setSignature} />
           </LetterSection>
 
           <PlanSection
@@ -896,6 +906,7 @@ export function EditorWorkspace({
               dateLabel={draft.dt}
               games={draft.games}
               voice={plan.voiceNote ? voice : null}
+              signature={signature}
               musicMood={draft.song}
               planId={plan.id}
               resetKey={previewResetKey}
@@ -925,6 +936,7 @@ export function EditorWorkspace({
               dateLabel={draft.dt}
               games={draft.games}
               voice={plan.voiceNote ? voice : null}
+              signature={signature}
               musicMood={draft.song}
               planId={plan.id}
               resetKey={previewResetKey}

@@ -362,6 +362,7 @@ export function SurpriseReader({
               letter={page.letter}
               recipient={recipient}
               sender={sender}
+              signatureUrl={page.signatureUrl}
               onContinue={next}
             />
           ) : null}
@@ -410,6 +411,7 @@ export function SurpriseReader({
               onRestart={restartReader}
               photoUrls={page.photoUrls}
               message={page.letter}
+              senderSignatureUrl={page.signatureUrl ?? null}
             />
           ) : null}
 
@@ -602,9 +604,11 @@ function ClosingStep({
   onRestart,
   photoUrls,
   message,
+  senderSignatureUrl,
 }: {
   photoUrls: string[];
   message: string | null;
+  senderSignatureUrl: string | null;
   recipient: string;
   sender: string;
   momentLabel: string;
@@ -633,6 +637,7 @@ function ClosingStep({
         ...cardColors,
         photoUrls,
         signature,
+        senderSignature: senderSignatureUrl,
         message: message?.split(/\n+/).slice(1, 3).join(" "),
       });
       setCardState("saved");
@@ -650,7 +655,16 @@ function ClosingStep({
       <p className="mt-4 max-w-[240px] text-[13px] font-bold leading-5">
         Terima kasih sudah baca sampai sini. Ada banyak hal baik yang masih menunggu kalian.
       </p>
-      <p className="mt-4 font-display text-sm uppercase">— {sender}</p>
+      {senderSignatureUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- tanda tangan PNG kecil dari storage privat
+        <img
+          src={senderSignatureUrl}
+          alt={`Tanda tangan ${sender}`}
+          draggable={false}
+          className="sg-signature mt-4 h-12 w-auto max-w-[200px] -rotate-2 select-none"
+        />
+      ) : null}
+      <p className={`${senderSignatureUrl ? "mt-1" : "mt-4"} font-display text-sm uppercase`}>— {sender}</p>
       <div className="mt-4 w-full max-w-[230px] space-y-3">
         <SignaturePad onChange={setSignature} />
         <Link

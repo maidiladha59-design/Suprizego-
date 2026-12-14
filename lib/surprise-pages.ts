@@ -96,6 +96,8 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
   );
   const voicePath = validMediaPath(data.voicePath, row.id) ? data.voicePath : null;
   const voiceUrl = voicePath ? await signPath(supabase, voicePath) : null;
+  const signaturePath = validMediaPath(data.signaturePath, row.id) ? data.signaturePath : null;
+  const signatureUrl = signaturePath ? await signPath(supabase, signaturePath) : null;
 
   return {
     status: "active",
@@ -119,6 +121,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,
       voiceUrl,
+      signatureUrl,
       planId: row.paket,
       activeUntil: row.active_until,
       isExample: false,
