@@ -20,7 +20,12 @@ import {
 } from "@/components/ui/icons";
 import { buildFlowSteps } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
-import { saveMemoryCard, type MemoryCardInput } from "@/lib/memory-card";
+import {
+  downloadMemoryCard,
+  renderMemoryCard,
+  shareMemoryCard,
+  type MemoryCardInput,
+} from "@/lib/memory-card";
 import { getMoment } from "@/lib/moments";
 import {
   stopMusicPreview,
@@ -43,6 +48,7 @@ import { SignaturePad } from "./signature-pad";
 import { FlowMusicButton, FlowProgress } from "./flow-progress";
 import { MainBerduaPlayer } from "./main-berdua-player";
 import { SgIcon } from "@/components/ui/sg-icons";
+import { useToast } from "@/components/ui/toast";
 import { ReaderContact } from "./reader-contact";
 import {
   Ambient,
@@ -85,6 +91,13 @@ export function SurpriseReader({
   const night = mode === "night";
   const [musicOn, setMusicOn] = useState(false);
   const [musicNotice, setMusicNotice] = useState(false);
+  const [answer, setAnswer] = useState<"yes" | "later" | null>(null);
+  const [resultChips, setResultChips] = useState<string[]>([]);
+  const reportResult = useCallback(
+    (label: string) =>
+      setResultChips((current) => (current.includes(label) ? current : [...current, label].slice(0, 2))),
+    [],
+  );
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const setAudioRef = useCallback((audio: HTMLAudioElement | null) => {
     if (!audio) audioRef.current?.pause();
@@ -199,6 +212,8 @@ export function SurpriseReader({
     restart();
     setMusicOn(false);
     setMusicNotice(false);
+    setAnswer(null);
+    setResultChips([]);
     audioRef.current?.pause();
     stopMusicPreview();
     onRestart?.();
@@ -377,6 +392,7 @@ export function SurpriseReader({
                   recipientName={recipient}
                   senderName={page.senderName}
                   onComplete={next}
+                  onReport={reportResult}
                   embedded
                   gameLimit={page.planId ? getPlan(page.planId).gameLimit : undefined}
                 />
@@ -390,7 +406,8 @@ export function SurpriseReader({
               specialDay={Boolean(specialDay)}
               question={getReaderQuestion(page)}
               dateLabel={getReaderDateLabel(page)}
-              onAnswer={(attempts) => {
+              onAnswer={(attempts, choice) => {
+                setAnswer(choice);
                 onAnswer?.(attempts);
                 next();
               }}
@@ -413,6 +430,8 @@ export function SurpriseReader({
               photoUrls={page.photoUrls}
               message={page.letter}
               senderSignatureUrl={page.signatureUrl ?? null}
+              answerLabel={answer ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
+              chips={resultChips}
             />
           ) : null}
 
@@ -473,6 +492,23 @@ const SECONDARY: Record<SurprisePage["moment"], string> = {
   wisuda: "Peluk aku",
 };
 
+const ANSWER_YES: Record<SurprisePage["moment"], string> = {
+  pengakuan: "Mau",
+  "ulang-tahun": "Amin",
+  anniversary: "Masih, selalu",
+  "minta-maaf": "Dimaafkan",
+  wisuda: "Bangga banget",
+};
+
+function getAnswerLabel(
+  moment: SurprisePage["moment"],
+  specialDay: boolean,
+  choice: "yes" | "later",
+) {
+  if (choice === "yes") return specialDay ? "Aku ingat" : ANSWER_YES[moment];
+  return specialDay ? "Simpan dulu" : SECONDARY[moment];
+}
+
 function QuestionStep({
   moment,
   specialDay,
@@ -484,7 +520,7 @@ function QuestionStep({
   specialDay: boolean;
   question: string;
   dateLabel: string | null;
-  onAnswer: (negativeAttempts: number) => void;
+  onAnswer: (negativeAttempts: number, choice: "yes" | "later") => void;
 }) {
   const [declined, setDeclined] = useState(false);
   const negativeMode = moment === "pengakuan" && !specialDay;
@@ -535,14 +571,14 @@ function QuestionStep({
         <div className="mt-5 w-full space-y-3">
           <button
             type="button"
-            onClick={() => onAnswer(0)}
+            onClick={() => onAnswer(0, "yes")}
             className={`${actionClass} max-w-none`}
           >
             {specialDay ? "Aku ingat" : AFFIRMATIVE[moment]}
           </button>
           <button
             type="button"
-            onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0)}
+            onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0, "later")}
             className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
               negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"
             }`}
@@ -606,10 +642,14 @@ function ClosingStep({
   photoUrls,
   message,
   senderSignatureUrl,
+  answerLabel,
+  chips,
 }: {
   photoUrls: string[];
   message: string | null;
   senderSignatureUrl: string | null;
+  answerLabel: string | null;
+  chips: string[];
   recipient: string;
   sender: string;
   momentLabel: string;
@@ -620,83 +660,154 @@ function ClosingStep({
   isExample: boolean;
   onRestart: () => void;
 }) {
-  const [cardState, setCardState] = useState<
-    "idle" | "saving" | "saved" | "error"
-  >("idle");
-
+  const { push: pushToast } = useToast();
   const [signature, setSignature] = useState<string | null>(null);
+  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [cardError, setCardError] = useState(false);
+  const [busy, setBusy] = useState<"idle" | "share" | "save">("idle");
 
-  async function saveCard() {
-    if (cardState === "saving") return;
-    setCardState("saving");
+  const { background, accent, accentSoft, surface } = cardColors;
+
+  // Kartu digambar sekali di sini; gambar yang sama dipakai untuk pratinjau, simpan, dan bagikan.
+  useEffect(() => {
+    let cancelled = false;
+    let url: string | null = null;
+    const timer = window.setTimeout(
+      async () => {
+        try {
+          const blob = await renderMemoryCard({
+            recipientName: recipient,
+            senderName: sender,
+            momentLabel,
+            pageUrl: window.location.href,
+            background,
+            accent,
+            accentSoft,
+            surface,
+            photoUrls,
+            signature,
+            senderSignature: senderSignatureUrl,
+            answerLabel,
+            chips,
+            message: message?.split(/\n+/).slice(1, 3).join(" "),
+          });
+          if (cancelled) return;
+          url = URL.createObjectURL(blob);
+          setCard({ blob, url });
+          setCardError(false);
+        } catch {
+          if (!cancelled) setCardError(true);
+        }
+      },
+      signature ? 350 : 0,
+    );
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (url) {
+        const old = url;
+        window.setTimeout(() => URL.revokeObjectURL(old), 1500);
+      }
+    };
+  }, [
+    recipient,
+    sender,
+    momentLabel,
+    background,
+    accent,
+    accentSoft,
+    surface,
+    photoUrls,
+    signature,
+    senderSignatureUrl,
+    answerLabel,
+    chips,
+    message,
+  ]);
+
+  async function shareCard() {
+    if (!card || busy !== "idle") return;
+    setBusy("share");
     try {
-      await saveMemoryCard({
-        recipientName: recipient,
-        senderName: sender,
-        momentLabel,
-        pageUrl: window.location.href,
-        ...cardColors,
-        photoUrls,
-        signature,
-        senderSignature: senderSignatureUrl,
-        message: message?.split(/\n+/).slice(1, 3).join(" "),
-      });
-      setCardState("saved");
+      const result = await shareMemoryCard(card.blob, recipient, `Kartu kenangan untuk ${recipient}`);
+      if (result === "downloaded") {
+        pushToast({
+          icon: "frame",
+          title: "Gambar tersimpan",
+          text: "Buka Galeri, lalu unggah ke Story-mu.",
+          duration: 6000,
+        });
+      }
     } catch {
-      setCardState("error");
+      pushToast({ icon: "heart-broken", title: "Belum bisa dibagikan", text: "Coba simpan jadi gambar dulu.", duration: 5000 });
+    } finally {
+      setBusy("idle");
     }
   }
 
+  function saveCard() {
+    if (!card || busy !== "idle") return;
+    setBusy("save");
+    try {
+      downloadMemoryCard(card.blob, recipient);
+      pushToast({ icon: "check", title: "Kartu disimpan", text: "Cek folder Unduhan atau Galeri.", duration: 4500 });
+    } finally {
+      setBusy("idle");
+    }
+  }
+
+  const ready = card !== null;
+  const buttonBase =
+    "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[3px] border-ink px-4 font-display text-[12px] uppercase transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0";
+
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
-      <AnimatedLogo size={80} />
-      <h2 className="mt-6 break-words font-display text-[1.8rem] uppercase leading-[0.98] tracking-[-0.03em]">
-        Sampai jumpa, {recipient}!
-      </h2>
-      <p className="mt-4 max-w-[240px] text-[13px] font-bold leading-5">
-        Terima kasih sudah baca sampai sini. Ada banyak hal baik yang masih menunggu kalian.
-      </p>
-      {senderSignatureUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- tanda tangan PNG kecil dari storage privat
-        <img
-          src={senderSignatureUrl}
-          alt={`Tanda tangan ${sender}`}
-          draggable={false}
-          className="sg-signature mt-4 h-12 w-auto max-w-[200px] -rotate-2 select-none"
-        />
-      ) : null}
-      <p className={`${senderSignatureUrl ? "mt-1" : "mt-4"} font-display text-sm uppercase`}>— {sender}</p>
-      <div className="mt-4 w-full max-w-[230px] space-y-3">
-        <SignaturePad onChange={setSignature} />
-        <Link
-          href={isExample ? "/buat" : "/"}
-          className={`${actionClass} max-w-none`}
-        >
-          {isExample ? "Bikin versimu" : "Bikin kejutanmu"}
-          <ArrowRightIcon className="size-4" />
-        </Link>
+      <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">Kartu kenangan kalian</h2>
+      <div className="mt-3 w-full max-w-[250px]">
+        {card ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Blob lokal hasil canvas
+          <img
+            src={card.url}
+            alt={`Kartu kenangan untuk ${recipient}`}
+            draggable={false}
+            className="aspect-[9/16] w-full rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"
+          />
+        ) : (
+          <div
+            role="status"
+            aria-busy={!cardError}
+            className="grid aspect-[9/16] w-full place-items-center rounded-lg border-4 border-ink bg-paper/70 p-4 text-[11px] font-bold shadow-[6px_6px_0_0_#111]"
+          >
+            {cardError ? "Kartu belum bisa dibuat. Coba browser terbaru, ya." : "Menyiapkan kartu…"}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 w-full max-w-[250px] space-y-3">
         <button
           type="button"
-          onClick={() => void saveCard()}
-          disabled={cardState === "saving"}
-          aria-busy={cardState === "saving"}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-[11px] uppercase text-ink shadow-[3px_3px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:translate-y-0 disabled:shadow-none"
+          onClick={() => void shareCard()}
+          disabled={!ready || busy !== "idle"}
+          aria-busy={busy === "share"}
+          className={`${buttonBase} bg-ink text-paper shadow-[5px_5px_0_0_#B6F22E]`}
+        >
+          <SgIcon name="party" className="size-5" />
+          {busy === "share" ? "Membuka..." : "Bagikan ke story"}
+        </button>
+        <button
+          type="button"
+          onClick={saveCard}
+          disabled={!ready || busy !== "idle"}
+          className={`${buttonBase} bg-paper text-ink shadow-[4px_4px_0_0_#111]`}
         >
           <DownloadIcon className="size-4" />
-          {cardState === "saving"
-            ? "Menyiapkan kartu"
-            : cardState === "saved"
-              ? "Simpan kartu lagi"
-              : "Simpan jadi gambar"}
+          Simpan jadi gambar
         </button>
-        {cardState === "error" ? (
-          <p role="alert" className="text-[11px] font-bold leading-4">
-            Kartu belum bisa disimpan. Coba browser terbaru, ya.
-          </p>
-        ) : null}
-        <span role="status" className="sr-only">
-          {cardState === "saved" ? "Kartu PNG berhasil disiapkan untuk diunduh." : ""}
-        </span>
+        <Link href={isExample ? "/buat" : "/"} className={`${actionClass} max-w-none`}>
+          {isExample ? "Bikin versimu" : "Bikin juga buat dia"}
+          <ArrowRightIcon className="size-4" />
+        </Link>
+        <SignaturePad onChange={setSignature} />
         <button
           type="button"
           onClick={onRestart}

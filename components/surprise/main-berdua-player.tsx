@@ -38,6 +38,7 @@ type MainBerduaPlayerProps = {
   recipientName: string;
   senderName: string | null;
   onComplete?: () => void;
+  onReport?: (label: string) => void;
   embedded?: boolean;
   gameLimit?: number;
 };
@@ -48,6 +49,7 @@ export function MainBerduaPlayer({
   recipientName,
   senderName,
   onComplete,
+  onReport,
   embedded = false,
   gameLimit,
 }: MainBerduaPlayerProps) {
@@ -131,6 +133,7 @@ export function MainBerduaPlayer({
     isLast: activeIndex === playable.length - 1,
     onAdvance: advance,
     onSkip: advance,
+    onReport,
     embedded,
   };
 
@@ -163,6 +166,7 @@ function QuizGameView({
   senderName,
   isLast,
   onAdvance,
+  onReport,
   onSkip,
 }: GameViewProps & { game: QuizGame }) {
   const questions = getQuizQuestions(game);
@@ -237,7 +241,13 @@ function QuizGameView({
           <p className="relative mt-2 text-[12px] font-bold leading-5 text-ink-soft">
             Skor ini muncul untukmu. Waktunya pamer.
           </p>
-          <NextButton onClick={onAdvance} dark>
+          <NextButton
+            onClick={() => {
+              onReport?.(`Kuis ${score}/${questions.length} benar`);
+              onAdvance();
+            }}
+            dark
+          >
             {isLast ? "Lanjut" : "Game berikutnya"}
           </NextButton>
         </div>
@@ -381,6 +391,7 @@ function PlanGameView({
   senderName,
   isLast,
   onAdvance,
+  onReport,
   onSkip,
 }: GameViewProps & { game: PlanGame }) {
   const choices = getPlanChoices(game);
@@ -434,7 +445,13 @@ function PlanGameView({
           <p className="mt-1 text-[11px] font-bold leading-4 text-ink">
             Pilihanmu tersimpan di halaman ini. Tinggal ditaguh.
           </p>
-          <NextButton onClick={onAdvance} dark>
+          <NextButton
+            onClick={() => {
+              if (selected) onReport?.(`Janji: ${selected}`);
+              onAdvance();
+            }}
+            dark
+          >
             {isLast ? "Lanjut" : "Game berikutnya"}
           </NextButton>
         </div>

@@ -11,6 +11,8 @@ export type GameViewProps = {
   isLast: boolean;
   onAdvance: () => void;
   onSkip: () => void;
+  /** Laporkan hasil singkat permainan untuk dicetak di kartu kenangan. */
+  onReport?: (label: string) => void;
   embedded?: boolean;
 };
 

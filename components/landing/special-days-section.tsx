@@ -143,7 +143,7 @@ export function SpecialDaysSection({ initialOccurrences }: SpecialDaysSectionPro
 
                 <h3 className="mt-3 font-display text-2xl uppercase leading-[30px]">{day.nama}</h3>
                 <Link
-                  href={`/contoh/${day.id}`}
+                  href={`/ucapan/${day.id}`}
                   className={`mt-1 inline-flex w-fit items-center gap-1 text-xs font-bold underline decoration-2 underline-offset-4 ${theme.text}`}
                 >
                   Contoh ucapannya

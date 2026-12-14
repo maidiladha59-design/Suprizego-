@@ -23,11 +23,10 @@ export const PRICING: Record<PlanId, PlanPricing> = {
     activeLabel: "aktif 14 hari",
   },
   abadi: {
-    name: "Abadi",
+    name: "Spesial",
     price: 15000,
-    priceBefore: 20000,
-    activeDays: null,
-    activeLabel: "aktif selamanya",
+    activeDays: 90,
+    activeLabel: "aktif 90 hari",
   },
 };
 
