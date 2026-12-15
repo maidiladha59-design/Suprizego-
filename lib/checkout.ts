@@ -18,6 +18,7 @@ export type CheckoutPayload = {
   story: string[];
   reasons: string[];
   designId: string;
+  motif: string;
   specialDay: SpecialDayId | null;
   planId: PlanId;
   musicMood: MusicMood;

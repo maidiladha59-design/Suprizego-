@@ -1,3 +1,4 @@
+import { normalizeMotif } from "@/lib/motifs";
 import { isValidCustomSlug } from "./custom-slug";
 import "server-only";
 
@@ -203,6 +204,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     story,
     reasons,
     designId,
+    motif: normalizeMotif(source.motif),
     specialDay,
     planId,
     musicMood,

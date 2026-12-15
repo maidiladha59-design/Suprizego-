@@ -261,6 +261,8 @@ export function SurpriseReader({
         className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-300 ${patterned ? "special-day-pattern" : ""}`}
         data-pattern={patterned ? specialTheme?.pattern : undefined}
         data-colored={specialTheme ? undefined : "true"}
+        data-motif={specialTheme ? undefined : page.motif || undefined}
+        data-night={screenBackground === "#111111" ? "true" : undefined}
         style={{
           "--reader-screen": screenBackground,
           ...specialDayStyle,

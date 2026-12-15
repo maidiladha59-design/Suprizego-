@@ -1,3 +1,4 @@
+import { normalizeMotif } from "@/lib/motifs";
 import "server-only";
 
 import { cache } from "react";
@@ -128,6 +129,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       boardQuote: row.paket === "abadi" || row.paket === "hemat" ? readNullableText(data.boardQuote, 160) : null,
       dateLabel: readNullableText(data.dateLabel, 10),
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
+      motif: normalizeMotif(data.motif),
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,
       voiceUrl,
       signatureUrl,

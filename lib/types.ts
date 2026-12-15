@@ -53,6 +53,7 @@ export type StoredSurpriseData = {
   openAt?: string | null;
   dateLabel: string | null;
   designId: string;
+  motif?: string;
   specialDay: SpecialDayId | null;
   voicePath: string | null;
   voiceDuration: number | null;

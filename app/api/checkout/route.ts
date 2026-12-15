@@ -139,6 +139,7 @@ export async function POST(request: Request) {
       openAt: payload.openAt,
       dateLabel: payload.dateLabel,
       designId: payload.designId,
+      motif: payload.motif,
       specialDay: payload.specialDay,
       voicePath,
       voiceDuration: payload.voiceDuration,

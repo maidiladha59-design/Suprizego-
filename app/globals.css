@@ -1778,3 +1778,25 @@ body {
   background-position: 0 0, 14px 17px;
   background-size: 28px 34px;
 }
+
+/* Revision 62: pola latar pilihan + garis putih di layar malam. */
+.sg-motif { --sg-pat: rgb(17 17 17 / 0.18); }
+.sg-motif[style*="background-color: rgb(17, 17, 17)"] { --sg-pat: rgb(255 244 224 / 0.3); }
+[data-reader-screen][data-night][data-colored] { --sg-pat: rgb(255 244 224 / 0.18); }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="dots"][data-motif] {
+  background-image: radial-gradient(var(--sg-pat) 2px, transparent 2.4px); background-size: 22px 22px; }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="rays"][data-motif] {
+  background-image: repeating-conic-gradient(var(--sg-pat) 0deg 5deg, transparent 5deg 30deg); background-size: 100% 100%; }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="stripes"][data-motif] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 16px, var(--sg-pat) 16px 19px, transparent 19px 36px); background-size: auto; }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="grid"][data-motif] {
+  background-image: linear-gradient(var(--sg-pat) 1px, transparent 1px), linear-gradient(90deg, var(--sg-pat) 1px, transparent 1px); background-size: 28px 28px; }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="stars"][data-motif] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM36 30l1.5 4.5L42 36l-4.5 1.5L36 42l-1.5-4.5L30 36l4.5-1.5z' fill='%23c89858' fill-opacity='.55'/%3E%3C/svg%3E"); background-size: 48px 48px; }
+:is(.sg-motif, [data-reader-screen][data-colored])[data-motif="hearts"][data-motif] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M14 20C4 13 9 5 14 11c5-6 10 2 0 9zM34 40c-8-6-4-12 0-7 4-5 8 1 0 7z' fill='%23e2416f' fill-opacity='.4'/%3E%3C/svg%3E"); background-size: 44px 44px; }
+
+[data-reader-screen][data-night] :is(button, .nb-btn, .sg-bubble, .reader-surface) {
+  border: 2px solid #fff !important;
+  box-shadow: 4px 4px 0 0 #fff !important;
+}

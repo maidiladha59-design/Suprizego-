@@ -1,5 +1,6 @@
 "use client";
 
+import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LetterSection, MAX_LETTER_LENGTH } from "@/components/editor/letter-section";
@@ -38,6 +39,7 @@ import {
 
 type Draft = {
   design: string;
+  motif?: string;
   specialDay: SpecialDayId | null;
   sn: string;
   em: string;
@@ -82,6 +84,7 @@ const labelClass =
 function PreviewPhone({
   moment,
   designId,
+  motif,
   specialDay,
   recipient,
   sender,
@@ -101,6 +104,7 @@ function PreviewPhone({
 }: {
   moment: Moment;
   designId: string;
+  motif: string;
   specialDay: SpecialDayId | null;
   recipient: string;
   sender: string;
@@ -137,6 +141,7 @@ function PreviewPhone({
     closingNote: closingNote.trim() || null,
     dateLabel: dateLabel.trim() || null,
     designId,
+    motif,
     specialDay,
     voiceUrl: voice?.url ?? null,
     signatureUrl: signature,
@@ -209,6 +214,7 @@ export function EditorWorkspace({
             design: config.designs.some((design) => design.id === stored.design)
               ? String(stored.design)
               : baseDraft.design,
+            motif: normalizeMotif(stored.motif),
             specialDay:
               isSpecialDayId(stored.specialDay) && stored.specialDay === activeSpecialDay?.day.id
                 ? stored.specialDay
@@ -556,6 +562,7 @@ export function EditorWorkspace({
         story: draft.story,
         reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
         designId: design.id,
+        motif: normalizeMotif(draft.motif),
         specialDay: draft.specialDay,
         planId: plan.id,
         musicMood: draft.song,
@@ -714,7 +721,8 @@ export function EditorWorkspace({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => update("design", option.id)}
-                    className={`min-h-[120px] rounded-2xl border-4 border-ink p-4 text-left transition ${
+                    data-motif={normalizeMotif(draft.motif) || autoMotif(option.screen)}
+                    className={`sg-motif min-h-[120px] rounded-2xl border-4 border-ink p-4 text-left transition ${
                       selected
                         ? "-translate-y-1 shadow-[6px_6px_0_0_#111]"
                         : "hover:-translate-y-0.5"
@@ -722,6 +730,10 @@ export function EditorWorkspace({
                     style={{
                       backgroundColor: option.screen,
                       color: option.text,
+                      // Desain gelap diberi garis putih supaya tepinya terlihat.
+                      ...(option.screen === "#111111"
+                        ? { boxShadow: `inset 0 0 0 3px #fff${selected ? ", 6px 6px 0 0 #111" : ""}` }
+                        : null),
                     }}
                   >
                     <span className="block font-display text-xl uppercase leading-6">
@@ -743,6 +755,29 @@ export function EditorWorkspace({
                 );
               })}
             </div>
+
+            <p className="mt-5 text-xs font-bold uppercase">Pola latar</p>
+            <div role="group" aria-label="Pola latar" className="mt-2 grid grid-cols-3 gap-2">
+              {MOTIFS.map((motif) => {
+                const selected = motif.id === normalizeMotif(draft.motif);
+                return (
+                  <button
+                    key={motif.id || "auto"}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => update("motif", motif.id)}
+                    data-motif={motif.id || autoMotif(design.screen)}
+                    className={`sg-motif min-h-16 rounded-xl border-[3px] border-ink p-1 text-[11px] font-bold ${selected ? "-translate-y-0.5 shadow-[4px_4px_0_0_#111]" : ""}`}
+                    style={{ backgroundColor: design.screen, color: design.text }}
+                  >
+                    <span className="rounded-full bg-paper px-2 py-0.5 text-ink">{motif.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {draft.specialDay ? (
+              <p className="mt-2 text-xs font-bold">Saat Hari Spesial dipilih, pola mengikuti tema hari itu.</p>
+            ) : null}
           </section>
 
           <SpecialDaySection
@@ -1005,6 +1040,7 @@ export function EditorWorkspace({
             <PreviewPhone
               moment={moment}
               designId={design.id}
+              motif={normalizeMotif(draft.motif)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}
@@ -1036,6 +1072,7 @@ export function EditorWorkspace({
             <PreviewPhone
               moment={moment}
               designId={design.id}
+              motif={normalizeMotif(draft.motif)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}
