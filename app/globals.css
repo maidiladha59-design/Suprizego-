@@ -1516,15 +1516,16 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
 }
 
 /* =====================================================================
-   Revisi 55: bingkai pink tinggi TETAP (tidak memanjang oleh respon),
-   isi digulir DI DALAM bingkai (tidak terpotong), dan semua garis
-   bayangan tombol/kotak di bingkai berwarna hitam di semua tema.
-   Menggantikan blok Revisi 54. (Tempel di PALING BAWAH app/globals.css)
+   Revisi 56: bingkai pink tinggi tetap SEPANJANG halaman amplop lama
+   (max 700px / tinggi layar), isi digulir di dalam bingkai TAPI gulir
+   tersambung ke halaman (tidak "terjebak"), halaman terakhir muat, dan
+   semua garis bayangan di bingkai hitam. Menggantikan Revisi 54/55.
+   (Tempel di PALING BAWAH app/globals.css)
    ===================================================================== */
 
-/* 1) Tinggi bingkai tetap = tinggi halaman amplop. */
+/* 1) Tinggi bingkai tetap. Halaman penuh = ukuran amplop yang sudah disetujui. */
 div[data-reader-frame="full"] {
-  height: max(600px, calc(100svh - 11rem)) !important;
+  height: max(700px, calc(100svh - 5.5rem)) !important;
   min-height: 0 !important;
 }
 div[data-reader-frame="embedded"],
@@ -1556,17 +1557,19 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   overflow: hidden !important;
 }
 
-/* 3) Isi halaman digulir di dalam bingkai (bar gulir disembunyikan). */
+/* 3) Isi digulir di dalam bingkai. Di ujung atas/bawah, gulir LANJUT ke halaman
+      (tanpa overscroll-behavior: contain), jadi tidak lagi terjebak di bingkai. */
 [data-reader-screen] .sg-stage .no-scrollbar {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding-bottom: 1rem;
 }
-/* Halaman amplop tidak perlu gulir; biarkan cahaya dan percikan keluar dari amplop. */
+/* Halaman amplop tidak perlu gulir; cahaya dan percikan boleh keluar dari amplop. */
 [data-reader-screen][data-reader-step="envelope"] .sg-stage .no-scrollbar,
 [data-reader-screen] [data-envelope-page] {
   overflow: visible !important;
@@ -1577,7 +1580,13 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   min-height: 0 !important;
 }
 
-/* 4) Semua garis bayangan tombol/kotak di dalam bingkai: HITAM, di semua tema. */
+/* 4) Halaman terakhir: isi di tengah, tapi kalau melebihi bingkai bagian atas
+      tetap terjangkau (safe center), dan bagian bawah bisa digulir. */
+[data-reader-step="closing"] .sg-stage > .no-scrollbar {
+  align-content: safe center;
+}
+
+/* 5) Semua garis bayangan tombol/kotak di dalam bingkai: HITAM, di semua tema. */
 [data-reader-frame] [class*="shadow-["],
 [data-demo-screen] [class*="shadow-["] {
   --tw-shadow-color: #111111 !important;
