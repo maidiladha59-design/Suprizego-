@@ -14,6 +14,7 @@ type Notification = {
   gross_amount?: unknown;
   signature_key?: unknown;
   transaction_status?: unknown;
+  fraud_status?: unknown;
   payment_type?: unknown;
   settlement_time?: unknown;
   transaction_time?: unknown;
@@ -73,6 +74,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_signature" }, { status: 403 });
   }
 
+  // Tombol "tes notifikasi" di dashboard Midtrans mengirim pesanan contoh.
+  if (orderId.startsWith("payment_notif_test_")) return NextResponse.json({ ok: true });
+
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .select("*")
@@ -105,7 +109,8 @@ export async function POST(request: Request) {
   const status = text(body.transaction_status, 32);
   const paymentType = text(body.payment_type, 64);
 
-  if (status === "settlement" || status === "capture") {
+  const fraud = text(body.fraud_status, 16);
+  if ((status === "settlement" || status === "capture") && (!fraud || fraud === "accept")) {
     const paidAt = paymentTime(
       text(body.settlement_time, 40),
       text(body.transaction_time, 40),

@@ -38,8 +38,8 @@ export function getMidtransConfig(): MidtransConfig | null {
     clientKey,
     isProduction,
     apiUrl: isProduction
-      ? "https://api.midtrans.com/v2"
-      : "https://api.sandbox.midtrans.com/v2",
+      ? "https://app.midtrans.com/snap/v1/transactions"
+      : "https://app.sandbox.midtrans.com/snap/v1/transactions",
     snapUrl: isProduction
       ? "https://app.midtrans.com/snap/snap.js"
       : "https://app.sandbox.midtrans.com/snap/snap.js",
@@ -52,7 +52,7 @@ export async function createSnapTransaction(
   input: SnapTransactionInput,
 ): Promise<string> {
   const pricing = getPricing(input.planId);
-  const response = await fetch(`${config.apiUrl}/charge`, {
+  const response = await fetch(config.apiUrl, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -75,17 +75,6 @@ export async function createSnapTransaction(
       customer_details: {
         first_name: input.recipientName.slice(0, 50),
       },
-      enabled_payments: [
-        "qris",
-        "gopay",
-        "shopeepay",
-        "dana",
-        "bca_va",
-        "bni_va",
-        "bri_va",
-        "permata_va",
-        "echannel",
-      ],
       credit_card: { secure: true },
       callbacks: {
         finish: `${config.siteUrl}/selesai?order=${encodeURIComponent(input.orderId)}`,
