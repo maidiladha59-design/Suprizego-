@@ -1,4 +1,4 @@
-# Revision 53: perbaikan build (ekspor pickEnvelope dipulihkan) + amplop utuh, cahaya, suara
+# Revision 53b: perbaikan build (ekspor pickEnvelope dipulihkan) + amplop utuh, cahaya, suara
 
 Timpa berkas berikut (struktur folder sama dengan proyek):
 - components/ui/opening-envelope.tsx
@@ -20,7 +20,7 @@ Timpa berkas berikut (struktur folder sama dengan proyek):
 
 Belum dijalankan typecheck/dev penuh di sini (tidak ada node_modules).
 
-## Perbaikan build (Revision 53)
+## Perbaikan build (Revision 53b)
 Build Vercel gagal karena components/ui/envelope-page.tsx (ada di repo, tidak ada di zip) meng-import
 pickEnvelope, EnvelopePalette, EnvelopeVariant dari opening-envelope.tsx. Ketiganya kini diekspor lagi.
 Catatan: isi pickEnvelope di sini adalah versi pengganti (4 palet, dipilih dari benih teks). Kalau

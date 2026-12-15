@@ -18,8 +18,10 @@ export type EnvelopePalette = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type EnvelopeVariant = any;
 
+const FALLBACK_PALETTE: EnvelopePalette = { accent: "#FF6A3D", soft: "#B6F22E", surface: "#FFF4E0" };
+
 const PALETTES: EnvelopePalette[] = [
-  { accent: "#FF6A3D", soft: "#B6F22E", surface: "#FFF4E0" },
+  FALLBACK_PALETTE,
   { accent: "#FF8FB8", soft: "#FFD84D", surface: "#FFF4E0" },
   { accent: "#7C5CFF", soft: "#FFD84D", surface: "#FFF4E0" },
   { accent: "#2BB3A3", soft: "#FFB4D2", surface: "#FFF4E0" },
@@ -27,12 +29,12 @@ const PALETTES: EnvelopePalette[] = [
 
 /** Memilih palet amplop dari sebuah benih (teks/angka) secara stabil. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function pickEnvelope(seed?: unknown): any {
-  const text = String(seed ?? "");
+export function pickEnvelope(...seeds: unknown[]): any {
+  const text = seeds.map((seed) => String(seed ?? "")).join("|");
   let hash = 0;
   for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
   const index = hash % PALETTES.length;
-  const palette = PALETTES[index];
+  const palette: EnvelopePalette = PALETTES[index] ?? FALLBACK_PALETTE;
   return {
     variant: index,
     index,
