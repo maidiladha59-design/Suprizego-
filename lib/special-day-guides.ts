@@ -231,4 +231,95 @@ export const SPECIAL_DAY_GUIDES: Record<SpecialDayId, SpecialDayGuide> = {
       "Hari ini aku traktir. Kamu pilih tempatnya, aku yang bayar. Selamat Hari Persahabatan.",
     ],
   },
+  "ramadan": {
+    judul: "Ucapan Selamat Berpuasa & menyambut Ramadan untuk keluarga dan sahabat",
+    intro:
+      "Ramadan adalah waktu yang pas untuk saling mengingatkan kebaikan dan meminta maaf. Pilih kalimat di bawah, ubah sesukamu, tambah foto kenangan, lalu kirim satu link.",
+    ucapan: [
+      "Marhaban ya Ramadan. Selamat menunaikan ibadah puasa, semoga setiap hari dipenuhi kesabaran dan keberkahan.",
+      "Menjelang Ramadan, aku mohon maaf lahir dan batin kalau ada salah kata dan sikap. Selamat berpuasa.",
+      "Semoga puasamu lancar dari sahur sampai berbuka, dan setiap lelah berganti pahala. Selamat berpuasa.",
+      "Ramadan kali ini, semoga hati kita lebih lapang dan doa-doa baik kita saling bertemu. Selamat berpuasa.",
+      "Tetap semangat sahurnya, ya. Semoga Ramadan membuat kita semakin dekat dengan keluarga dan sahabat.",
+      "Terima kasih sudah jadi teman berbuka dan teman cerita. Selamat menjalankan ibadah puasa.",
+    ],
+  },
+  "idul-adha": {
+    judul: "Ucapan Idul Adha tentang ikhlas dan berbagi",
+    intro:
+      "Idul Adha mengingatkan kita pada pengorbanan dan kepedulian. Kirim ucapan hangat untuk keluarga, tetangga, dan sahabat.",
+    ucapan: [
+      "Selamat Hari Raya Idul Adha. Semoga keikhlasan dan kepedulian kita terus tumbuh sepanjang tahun.",
+      "Idul Adha mengajarkan bahwa berbagi itu menenangkan. Semoga ibadah kurbanmu diterima. Selamat Idul Adha.",
+      "Mohon maaf lahir dan batin ya. Semoga hari raya ini membawa kita pulang pada hati yang lebih lapang.",
+      "Semoga rezekimu cukup dan berkah, dan setiap kebaikan yang kamu bagi kembali berlipat. Selamat Idul Adha.",
+      "Walau jauh, doaku tetap sampai ke rumah. Selamat Idul Adha untuk keluarga tercinta.",
+      "Terima kasih sudah selalu jadi orang yang mau berbagi. Selamat Hari Raya Idul Adha.",
+    ],
+  },
+  "tahun-baru-islam": {
+    judul: "Ucapan 1 Muharram untuk awal tahun hijriah yang baru",
+    intro:
+      "Awal tahun hijriah adalah waktu yang tenang untuk bersyukur dan memulai niat baik. Tulis harapan sederhanamu di sini.",
+    ucapan: [
+      "Selamat Tahun Baru Islam 1 Muharram. Semoga tahun ini penuh hijrah ke arah yang lebih baik.",
+      "Semoga lembaran baru ini membawa lebih banyak syukur, sabar, dan kebaikan untuk kita. Selamat Tahun Baru Hijriah.",
+      "Hijrah itu bukan soal tempat, tapi soal berani berubah jadi lebih baik. Selamat 1 Muharram.",
+      "Doaku di awal tahun ini: hatimu tenang, langkahmu dimudahkan, dan keluargamu sehat selalu.",
+      "Terima kasih sudah menemaniku di tahun yang lalu. Semoga tahun hijriah ini lebih hangat untuk kita.",
+      "Mari mulai tahun ini dengan niat baik dan saling memaafkan. Selamat Tahun Baru Islam.",
+    ],
+  },
+  "maulid-nabi": {
+    judul: "Ucapan Maulid Nabi Muhammad SAW untuk meneladani akhlak mulia",
+    intro:
+      "Maulid adalah momen mengingat kelembutan dan kejujuran Rasulullah. Kirim ucapan yang menenangkan untuk orang-orang tersayang.",
+    ucapan: [
+      "Selamat memperingati Maulid Nabi Muhammad SAW. Semoga kita makin mudah meneladani akhlaknya.",
+      "Semoga shalawat dan kebaikan menyertai langkahmu hari ini. Selamat Maulid Nabi.",
+      "Dari beliau kita belajar sabar, jujur, dan menyayangi sesama. Selamat Maulid Nabi Muhammad SAW.",
+      "Semoga peringatan Maulid ini menambah cinta kita pada kebaikan dan keluarga. Aamiin.",
+      "Di hari yang penuh berkah ini, semoga hatimu dilembutkan dan rezekimu dilapangkan.",
+      "Terima kasih sudah jadi teman yang saling mengingatkan pada kebaikan. Selamat Maulid Nabi.",
+    ],
+  },
+  "kebangkitan-nasional": {
+    judul: "Ucapan Hari Kebangkitan Nasional untuk semangat yang menyala",
+    intro:
+      "Semangat bangkit bisa dimulai dari hal kecil di sekitar kita. Kirim ucapan yang menyemangati teman, rekan, atau komunitasmu.",
+    ucapan: [
+      "Selamat Hari Kebangkitan Nasional. Semoga semangat bangkit dan belajar terus menyala dalam diri kita.",
+      "Bangsa yang besar tumbuh dari orang-orang yang mau belajar dan bekerja sama. Mari bangkit bersama.",
+      "Hari ini aku mengingatkan diri sendiri: kebangkitan dimulai dari kebiasaan kecil yang konsisten.",
+      "Untuk teman seperjuanganku, terus melangkah ya. Setiap usaha kecil kita ikut membangun hal besar.",
+      "Semoga kita terus menjadi generasi yang berani bermimpi dan berani bekerja.",
+      "Selamat Harkitnas. Terima kasih sudah ikut menjaga semangat untuk maju.",
+    ],
+  },
+  "pancasila": {
+    judul: "Ucapan Hari Lahir Pancasila tentang persatuan dan kemanusiaan",
+    intro:
+      "Nilai-nilai Pancasila terasa paling nyata dalam sikap sehari-hari. Kirim ucapan yang mengajak saling menghargai.",
+    ucapan: [
+      "Selamat Hari Lahir Pancasila. Semoga kita terus merawat persatuan dalam keberagaman.",
+      "Nilai terbaik itu dijalankan, bukan hanya dihafal. Mari mulai dari menghargai orang di sekitar kita.",
+      "Semoga rasa gotong royong tidak pernah pudar di lingkungan kita. Selamat Hari Lahir Pancasila.",
+      "Berbeda boleh, bermusuhan jangan. Mari saling menjaga. Selamat Hari Lahir Pancasila.",
+      "Pancasila mengajarkan kita adil dan beradab. Semoga kita bisa memulainya dari hari ini.",
+      "Terima kasih sudah jadi teman yang menghargai perbedaan. Selamat Hari Lahir Pancasila.",
+    ],
+  },
+  "hari-santri": {
+    judul: "Ucapan Hari Santri untuk para penuntut ilmu dan penjaga akhlak",
+    intro:
+      "Untuk santri, ustaz, ustazah, dan keluarga pesantren. Ucapkan terima kasih atas ilmu dan keteladanan yang dijaga.",
+    ucapan: [
+      "Selamat Hari Santri. Semoga ilmu yang dipelajari menjadi cahaya bagi diri sendiri dan banyak orang.",
+      "Terima kasih para santri yang sabar belajar dan menjaga akhlak. Semangat terus.",
+      "Untuk ustaz dan ustazah: terima kasih sudah membimbing dengan sabar. Selamat Hari Santri.",
+      "Menuntut ilmu itu perjalanan panjang. Semoga langkahmu selalu dimudahkan. Selamat Hari Santri.",
+      "Bangga punya sahabat yang tekun mengaji dan belajar. Selamat Hari Santri.",
+      "Semoga para santri tumbuh menjadi pribadi yang berilmu, rendah hati, dan bermanfaat. Aamiin.",
+    ],
+  },
 };

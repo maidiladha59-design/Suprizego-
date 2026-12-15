@@ -16,6 +16,13 @@ export const SPECIAL_DAY_IDS = [
   "sumpah-pemuda",
   "pahlawan",
   "persahabatan",
+  "ramadan",
+  "idul-adha",
+  "tahun-baru-islam",
+  "maulid-nabi",
+  "kebangkitan-nasional",
+  "pancasila",
+  "hari-santri",
 ] as const;
 
 export type SpecialDayId = (typeof SPECIAL_DAY_IDS)[number];
@@ -34,7 +41,7 @@ type FixedDateRule = {
 };
 
 type LunarDateRule = {
-  jenis: "imlek" | "lebaran";
+  jenis: "imlek" | "lebaran" | "ramadan" | "idul-adha" | "tahun-baru-islam" | "maulid-nabi";
 };
 
 export type SpecialDayDateRule = FixedDateRule | LunarDateRule;
@@ -64,6 +71,8 @@ export type SpecialDay = {
   ikon: SpecialDayIconId;
   tanggal: SpecialDayDateRule;
   tema: SpecialDayTheme;
+  /** Lama tema tetap terbuka setelah hari-H (hari). Bawaan: HARI_BUKA_SESUDAH. */
+  sesudah?: number;
 };
 
 export const SPECIAL_DAYS: readonly SpecialDay[] = [
@@ -186,6 +195,56 @@ export const SPECIAL_DAYS: readonly SpecialDay[] = [
     tanggal: { jenis: "tetap", bulan: 7, hari: 30 },
     tema: "ceria",
   },
+  {
+    id: "ramadan",
+    nama: "Ramadan",
+    ikon: "lentera",
+    tanggal: { jenis: "ramadan" },
+    tema: "tenang",
+    sesudah: 29,
+  },
+  {
+    id: "idul-adha",
+    nama: "Idul Adha",
+    ikon: "tangan",
+    tanggal: { jenis: "idul-adha" },
+    tema: "hangat",
+  },
+  {
+    id: "tahun-baru-islam",
+    nama: "Tahun Baru Islam",
+    ikon: "bulan",
+    tanggal: { jenis: "tahun-baru-islam" },
+    tema: "tenang",
+  },
+  {
+    id: "maulid-nabi",
+    nama: "Maulid Nabi",
+    ikon: "lilin",
+    tanggal: { jenis: "maulid-nabi" },
+    tema: "tenang",
+  },
+  {
+    id: "kebangkitan-nasional",
+    nama: "Hari Kebangkitan Nasional",
+    ikon: "gulungan",
+    tanggal: { jenis: "tetap", bulan: 5, hari: 20 },
+    tema: "ceria",
+  },
+  {
+    id: "pancasila",
+    nama: "Hari Lahir Pancasila",
+    ikon: "bendera",
+    tanggal: { jenis: "tetap", bulan: 6, hari: 1 },
+    tema: "ceria",
+  },
+  {
+    id: "hari-santri",
+    nama: "Hari Santri",
+    ikon: "buku",
+    tanggal: { jenis: "tetap", bulan: 10, hari: 22 },
+    tema: "tenang",
+  },
 ];
 
 const TANGGAL_IMLEK: Readonly<Record<number, Pick<CalendarDate, "bulan" | "hari">>> = {
@@ -204,6 +263,59 @@ const TANGGAL_LEBARAN: Readonly<Record<number, Pick<CalendarDate, "bulan" | "har
   2028: { bulan: 2, hari: 28 },
   2029: { bulan: 2, hari: 16 },
   2030: { bulan: 2, hari: 5 },
+};
+
+type TabelTanggal = Readonly<Record<number, Pick<CalendarDate, "bulan" | "hari">>>;
+
+/**
+ * Hari besar Islam mengikuti kalender Hijriah, jadi tanggal Masehinya bergeser tiap tahun.
+ * 2025-2027 mengikuti keputusan pemerintah/SKB 3 Menteri; 2028-2030 adalah perkiraan
+ * (selisih sehari tidak memengaruhi jendela buka). Perbarui setiap tahun setelah SKB terbit.
+ * Catatan: Ramadan 2030 jatuh dua kali (6 Januari dan 26 Desember); tabel memakai yang pertama.
+ */
+const TANGGAL_RAMADAN: TabelTanggal = {
+  2025: { bulan: 3, hari: 1 },
+  2026: { bulan: 2, hari: 19 },
+  2027: { bulan: 2, hari: 9 },
+  2028: { bulan: 1, hari: 29 },
+  2029: { bulan: 1, hari: 17 },
+  2030: { bulan: 1, hari: 6 },
+};
+
+const TANGGAL_IDUL_ADHA: TabelTanggal = {
+  2025: { bulan: 6, hari: 6 },
+  2026: { bulan: 5, hari: 27 },
+  2027: { bulan: 5, hari: 17 },
+  2028: { bulan: 5, hari: 6 },
+  2029: { bulan: 4, hari: 25 },
+  2030: { bulan: 4, hari: 14 },
+};
+
+const TANGGAL_TAHUN_BARU_ISLAM: TabelTanggal = {
+  2025: { bulan: 6, hari: 27 },
+  2026: { bulan: 6, hari: 16 },
+  2027: { bulan: 6, hari: 6 },
+  2028: { bulan: 5, hari: 26 },
+  2029: { bulan: 5, hari: 15 },
+  2030: { bulan: 5, hari: 5 },
+};
+
+const TANGGAL_MAULID_NABI: TabelTanggal = {
+  2025: { bulan: 9, hari: 5 },
+  2026: { bulan: 8, hari: 25 },
+  2027: { bulan: 8, hari: 15 },
+  2028: { bulan: 8, hari: 4 },
+  2029: { bulan: 7, hari: 25 },
+  2030: { bulan: 7, hari: 14 },
+};
+
+const TABEL_KALENDER: Readonly<Record<LunarDateRule["jenis"], TabelTanggal>> = {
+  imlek: TANGGAL_IMLEK,
+  lebaran: TANGGAL_LEBARAN,
+  ramadan: TANGGAL_RAMADAN,
+  "idul-adha": TANGGAL_IDUL_ADHA,
+  "tahun-baru-islam": TANGGAL_TAHUN_BARU_ISLAM,
+  "maulid-nabi": TANGGAL_MAULID_NABI,
 };
 
 export const HARI_BUKA_SEBELUM = 21;
@@ -269,7 +381,7 @@ function resolveTanggal(rule: SpecialDayDateRule, year: number): CalendarDate {
     return { tahun: year, bulan: rule.bulan, hari: rule.hari };
   }
 
-  const table = rule.jenis === "imlek" ? TANGGAL_IMLEK : TANGGAL_LEBARAN;
+  const table = TABEL_KALENDER[rule.jenis];
   const date = table[year];
 
   if (!date) {
@@ -282,7 +394,7 @@ function resolveTanggal(rule: SpecialDayDateRule, year: number): CalendarDate {
 function createOccurrence(day: SpecialDay, year: number, today: CalendarDate): SpecialDayOccurrence {
   const tanggalHariH = resolveTanggal(day.tanggal, year);
   const tanggalBuka = tambahHari(tanggalHariH, -HARI_BUKA_SEBELUM);
-  const tanggalTutup = tambahHari(tanggalHariH, HARI_BUKA_SESUDAH);
+  const tanggalTutup = tambahHari(tanggalHariH, day.sesudah ?? HARI_BUKA_SESUDAH);
   const daysUntilOpen = selisihHari(tanggalBuka, today);
 
   return {

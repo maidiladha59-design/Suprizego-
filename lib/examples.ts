@@ -219,6 +219,48 @@ const SPECIAL_DAY_MESSAGES: Record<
     letter:
       "Bima,\n\nterima kasih sudah menjadi teman yang bisa menerima cerita panjang dan kabar singkat. Semoga kita tetap punya waktu untuk tertawa, berbagi, dan saling membantu.\n\n— Sekar",
   },
+  "ramadan": {
+    story:
+      "Ramadan selalu terasa lebih pelan dan hangat. Ada sahur yang ditemani kantuk, buka puasa yang ditunggu bersama, dan doa-doa kecil yang diam-diam saling menguatkan.",
+    letter:
+      "Bima,\n\nselamat berpuasa. Semoga hari-harimu ringan, hatimu lapang, dan setiap lelah berganti ketenangan. Mohon maaf lahir dan batin kalau ada salahku.\n\n— Sekar",
+  },
+  "idul-adha": {
+    story:
+      "Idul Adha mengingatkan bahwa berbagi bukan soal banyak atau sedikit, tapi soal ikhlas. Semoga kebaikan yang kita bagi menjadi pintu kebahagiaan bagi banyak orang.",
+    letter:
+      "Bima,\n\nselamat Hari Raya Idul Adha. Semoga ibadahmu diterima, rezekimu berkah, dan keluargamu selalu hangat. Mohon maaf lahir dan batin.\n\n— Sekar",
+  },
+  "tahun-baru-islam": {
+    story:
+      "Di awal tahun hijriah, aku ingin menata niat pelan-pelan: lebih sabar, lebih bersyukur, dan lebih sering menanyakan kabar orang yang kusayang.",
+    letter:
+      "Bima,\n\nselamat Tahun Baru Islam. Semoga tahun ini membawa langkah yang dimudahkan dan hati yang tenang. Terima kasih sudah menemaniku di tahun yang lalu.\n\n— Sekar",
+  },
+  "maulid-nabi": {
+    story:
+      "Maulid mengingatkanku pada akhlak yang lembut: jujur, sabar, dan peduli pada sesama. Semoga kita bisa belajar menirunya lewat hal-hal kecil setiap hari.",
+    letter:
+      "Bima,\n\nselamat memperingati Maulid Nabi Muhammad SAW. Semoga cinta pada kebaikan terus tumbuh di antara kita dan keluarga.\n\n— Sekar",
+  },
+  "kebangkitan-nasional": {
+    story:
+      "Kebangkitan tidak selalu dimulai dari hal besar. Kadang ia dimulai dari seseorang yang memilih belajar lagi, bekerja sama, dan tidak menyerah pada keadaan.",
+    letter:
+      "Bima,\n\nselamat Hari Kebangkitan Nasional. Terima kasih sudah jadi teman seperjuangan yang membuatku mau terus melangkah.\n\n— Sekar",
+  },
+  "pancasila": {
+    story:
+      "Nilai-nilai yang baik paling terasa saat dijalankan: mendengar tanpa menghakimi, membantu tanpa pamrih, dan tetap bersahabat meski berbeda pendapat.",
+    letter:
+      "Bima,\n\nselamat Hari Lahir Pancasila. Semoga kita terus menjaga persatuan dan rasa saling menghargai, mulai dari lingkaran terdekat kita.\n\n— Sekar",
+  },
+  "hari-santri": {
+    story:
+      "Terima kasih untuk setiap malam yang diisi dengan belajar, setiap doa yang dipanjatkan diam-diam, dan akhlak yang dijaga dengan sabar.",
+    letter:
+      "Bima,\n\nselamat Hari Santri. Semoga ilmumu menjadi cahaya dan langkahmu selalu dimudahkan. Aku bangga punya teman sepertimu.\n\n— Sekar",
+  },
 };
 
 export function getSpecialDayExample(id: SpecialDayId): SurprisePage {

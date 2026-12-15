@@ -62,6 +62,13 @@ const CARD_THEMES: Record<SpecialDayId, CardTheme> = {
   "sumpah-pemuda": { ...LIGHT_CARD, background: "bg-lime" },
   pahlawan: { ...DARK_CARD, background: "bg-plum" },
   persahabatan: { ...LIGHT_CARD, background: "bg-candy" },
+  "ramadan": { ...DARK_CARD, background: "bg-plum" },
+  "idul-adha": { ...LIGHT_CARD, background: "bg-lime" },
+  "tahun-baru-islam": { ...LIGHT_CARD, background: "bg-sun" },
+  "maulid-nabi": { ...LIGHT_CARD, background: "bg-lime" },
+  "kebangkitan-nasional": { ...LIGHT_CARD, background: "bg-tangerine" },
+  "pancasila": { ...LIGHT_CARD, background: "bg-sun" },
+  "hari-santri": { ...LIGHT_CARD, background: "bg-lime" },
 };
 
 type SpecialDaysSectionProps = {
