@@ -213,3 +213,11 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 ## Revisi 48 (15 Desember 2026)
 - Halaman biasa (bikin dan contoh, semua momen): warna amplop dan kolom chat awal/cerita mengikuti warna desain terpilih (chip + titik desain), lewat variabel --special-accent, --special-accent-soft, --day-bubble di surprise-reader.tsx dan aturan [data-colored] di globals.css. Hari spesial tetap memakai warna hari spesialnya.
 - File: components/surprise/surprise-reader.tsx, app/globals.css, point.md.
+
+## Revisi 49 (15 Desember 2026), dari SuprizeGo-10.zip
+- Chat CS (Si Amplop) ditulis ulang: lebih paham bahasa gaul/singkatan/typo, jawaban beremoji dengan banyak variasi, ada candaan, jokes, tebak-tebakan, pantun, gombalan, balasan "ngedate", curhat/patah hati, salam, dan pesan peduli bila ada tanda bahaya (arah ke 112).
+- Jawaban produk disamakan dengan isi zip: paket Dasar/Plus/Spesial/Hemat, link custom, kapsul waktu, ucapan bareng, Spotify, Papan Abadi, desain eksklusif sudah siap; hanya "edit ulang" yang masih segera hadir. Tema hari spesial (17 hari) dijawab dinamis sesuai tanggal.
+- Pertanyaan lanjutan ("jokes lagi") diingat lewat lastIntent; satu pesan berisi dua pertanyaan dijawab keduanya; sapaan di awal dibalas.
+- File: lib/cs-bot.ts (mesin + topik produk), lib/cs-chat-intents.ts (obrolan), lib/cs-slang.ts (kamus), lib/cs-types.ts (tipe, tombol cepat), components/landing/cs-chat.tsx (konteks, jeda mengetik, tombol seru).
+- Diuji: tsc strict lolos untuk lib/cs-*, 86 judul topik kembali ke topiknya, ratusan kalimat gaul, 2000 input acak tanpa error. Belum npm run build/lint dan belum dicoba di browser.
+- Catatan: jawaban baru berbahasa Indonesia; mode English belum menerjemahkan jawaban baru (kamus di lib/site-en-2.ts perlu ditambah). Tambah topik/kata: edit PRODUCT_INTENTS (cs-bot.ts), CHAT_INTENTS (cs-chat-intents.ts), atau GROUPS (cs-slang.ts).

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CsAvatar } from "@/components/landing/cs-avatar";
 import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { QUICK_QUESTIONS, answer, type CsReply } from "@/lib/cs-bot";
+import { FUN_QUESTIONS, QUICK_QUESTIONS, answer, type CsReply } from "@/lib/cs-bot";
 
 type Message = CsReply & { id: number; from: "user" | "cs" };
 
@@ -13,6 +13,7 @@ const GREETING: Message = {
   id: 0,
   from: "cs",
   text: "Hai! Aku Si Amplop. Pilih pertanyaan di bawah, atau tulis sendiri.",
+  suggestions: ["Harga paketnya berapa?", "Kasih jokes dong 😆", "Ide kejutan buat pacar"],
 };
 
 const ROUND_BUTTON =
@@ -24,6 +25,8 @@ export function CsChat() {
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
   const nextId = useRef(1);
+  const lastIntent = useRef<string | undefined>(undefined);
+  const turns = useRef(0);
   const timer = useRef<number | undefined>(undefined);
   const logRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -50,17 +53,23 @@ export function CsChat() {
     setMessages((list) => [...list, { id: nextId.current++, from: "user", text: clean }]);
     setText("");
     setTyping(true);
-    // jeda singkat supaya terasa seperti obrolan
+    const result = answer(clean, { lastIntent: lastIntent.current, turns: turns.current });
+    // jeda mengikuti panjang jawaban supaya terasa seperti obrolan
+    const delay = Math.min(450 + result.text.length * 6, 1400);
     timer.current = window.setTimeout(() => {
-      setMessages((list) => [...list, { ...answer(clean), id: nextId.current++, from: "cs" }]);
+      lastIntent.current = result.intent;
+      turns.current += 1;
+      setMessages((list) => [...list, { ...result, id: nextId.current++, from: "cs" }]);
       setTyping(false);
-    }, 500);
+    }, delay);
   }
 
   function reset() {
     window.clearTimeout(timer.current);
     setTyping(false);
     setMessages([GREETING]);
+    lastIntent.current = undefined;
+    turns.current = 0;
   }
 
   function onSubmit(event: FormEvent) {
@@ -141,7 +150,7 @@ export function CsChat() {
 
       <div className="border-t-4 border-ink p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         <div className="flex gap-2 overflow-x-auto pb-2">
-          {QUICK_QUESTIONS.map((q) => (
+          {[...QUICK_QUESTIONS, ...FUN_QUESTIONS].map((q) => (
             <button key={q} type="button" onClick={() => send(q)} className="shrink-0 rounded-full border-[3px] border-ink bg-white px-3 py-1.5 text-xs font-bold">
               {q}
             </button>
@@ -151,7 +160,7 @@ export function CsChat() {
           <input
             value={text}
             onChange={(event) => setText(event.target.value)}
-            maxLength={200}
+            maxLength={300}
             aria-label="Pertanyaan"
             placeholder="Tulis pertanyaanmu"
             enterKeyHint="send"
