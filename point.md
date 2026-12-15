@@ -184,3 +184,11 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Revisi 34: halaman pembaca (/p, /contoh) kini lebar penuh (maks 440px) dan tinggi mengikuti isi, tanpa gulir dalam kotak; amplop lebih besar. Pratinjau editor tetap ukuran HP tetap.
 - Revisi 35: navbar baru (menu tautan + tombol menu di HP), footer 4 kolom (kolom INFORMASI berisi Papan Abadi, Syarat, Privasi, Hubungi kami), Syarat & Privasi diperluas (daftar isi, 17 pasal/15 pasal), halaman /papan dilengkapi (filter, cara masuk, aturan, FAQ). Dokumen hukum perlu ditinjau ahli hukum sebelum dipakai resmi.
 - Revisi 36: gelembung chat awal satu warna hijau tua (#166534), teks krem.
+
+## Revisi 43 (15 Desember 2026)
+- Kartu pembaca tidak terpotong (kotak gulir dilebarkan sampai tepi bingkai). Bingkai pembaca sama tinggi di semua langkah (tinggi layar dikurangi navbar). Halaman terakhir dipadatkan, muat tanpa gulir.
+- Navbar halaman /buat/[momen] kini memakai SiteHeader seperti halaman lain.
+- Warna gelembung chat awal dan cerita mengikuti hari spesial (variabel --day-bubble di globals.css).
+- Footer paling bawah dirapikan (copyright 2 baris + ikon hati, tombol bahasa sama lebar).
+- File: app/globals.css, app/buat/[momen]/page.tsx, components/site/site-footer.tsx, point.md. Belum diuji di browser; jalankan npm run build.
+- Catatan: "Papan Abadi" masih ada di navbar/footer; belum dihapus.

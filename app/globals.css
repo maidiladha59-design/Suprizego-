@@ -1177,3 +1177,147 @@
 [data-grow] .sg-stage .no-scrollbar { overflow: visible; flex: 1 0 auto; }
 [data-grow] .sg-env-btn { max-width: 380px; }
 [data-grow] .sg-stage h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
+
+/* =====================================================================
+   Revisi 33: kartu tidak terpotong, ukuran bingkai sama di semua halaman,
+   halaman terakhir muat tanpa gulir, warna chat awal ikut hari spesial.
+   (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+
+/* 1) Kartu tidak terpotong: kotak gulir dilebarkan sampai tepi bingkai,
+      jadi bayangan dan hati di pojok kartu punya ruang. */
+.sg-stage > .no-scrollbar {
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+
+/* 2) Semua halaman sama besar: bingkai tinggi tetap (dihitung dari tinggi
+      layar dikurangi navbar), isi yang kepanjangan menggulir di dalam bingkai. */
+div:has(> [data-reader-screen][data-grow]) {
+  height: max(600px, calc(100svh - 8rem));
+  max-height: 780px;
+  min-height: 0;
+}
+[data-grow] .sg-stage {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+[data-grow] .sg-stage .no-scrollbar {
+  overflow-x: hidden;
+  overflow-y: auto;
+  flex: 1 1 0%;
+}
+
+/* 3) Halaman terakhir (kartu kenangan) dipadatkan: gambar kecil di kiri,
+      tombol bagikan/simpan di kanan, sisanya di bawahnya. Muat tanpa gulir. */
+[data-reader-step="closing"] .sg-stage > .no-scrollbar {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 10px;
+  padding-block: 4px;
+  text-align: center;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > h2 {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:first-of-type {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  max-width: none;
+  margin: 0;
+  align-self: start;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:first-of-type > :is(img, div) {
+  box-shadow: 4px 4px 0 #111;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type {
+  display: contents;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > * {
+  margin: 0;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > button:nth-child(-n + 2) {
+  min-height: 46px;
+  padding-inline: 8px;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > button:nth-child(-n + 2) svg {
+  display: none;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > button:nth-child(1) {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  margin-bottom: 5px;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > button:nth-child(2) {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: start;
+  margin-top: 5px;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > a {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  max-width: none;
+  height: 50px;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > div {
+  grid-column: 1 / -1;
+  grid-row: 5;
+}
+[data-reader-step="closing"] .sg-stage > .no-scrollbar > div:last-of-type > button:nth-child(5) {
+  grid-column: 1 / -1;
+  grid-row: 6;
+  justify-self: center;
+}
+[data-reader-step="closing"] .sg-stage canvas {
+  display: block;
+  width: 66%;
+  margin-inline: auto;
+}
+[data-reader-step="closing"] .sg-stage button.underline {
+  min-height: 22px;
+}
+
+/* 4) Warna kolom chat awal mengikuti hari spesial. */
+.special-day-theme {
+  --day-bubble: #166534;
+  --day-bubble-text: #fff4e0;
+}
+.special-day-theme[data-theme="hari-guru"] { --day-bubble: #ffca3a; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="valentine"] { --day-bubble: #ff6fa3; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="imlek"] { --day-bubble: #e11d2e; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="lebaran"] { --day-bubble: #1f7a4d; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="halloween"] { --day-bubble: #ff7a1a; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="natal"] { --day-bubble: #c62828; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="tahun-baru"] { --day-bubble: #ffca3a; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="hari-ayah"] { --day-bubble: #2f6e5c; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="hari-ibu"] { --day-bubble: #ff6fa3; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="hari-anak"] { --day-bubble: #b6f22e; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="kartini"] { --day-bubble: #d9667a; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="hardiknas"] { --day-bubble: #ffca3a; --day-bubble-text: #111111; }
+.special-day-theme[data-theme="kemerdekaan"] { --day-bubble: #d7263d; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="batik"] { --day-bubble: #8b5e2b; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="sumpah-pemuda"] { --day-bubble: #d7263d; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="pahlawan"] { --day-bubble: #d7263d; --day-bubble-text: #fff4e0; }
+.special-day-theme[data-theme="persahabatan"] { --day-bubble: #ffca3a; --day-bubble-text: #111111; }
+
+.special-day-theme .sg-bubble,
+.special-day-theme [data-reader-step="greeting"] .reader-surface {
+  background-color: var(--day-bubble);
+  color: var(--day-bubble-text);
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+}
+/* Tema gelap: garis dan bayangan krem supaya kolom tetap terlihat. */
+.special-day-theme:is([data-theme="lebaran"], [data-theme="halloween"], [data-theme="tahun-baru"], [data-theme="pahlawan"]) :is(.sg-bubble, [data-reader-step="greeting"] .reader-surface) {
+  border-color: #fff4e0;
+  box-shadow: 4px 4px 0 #fff4e0;
+}

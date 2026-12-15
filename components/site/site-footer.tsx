@@ -10,6 +10,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 export function SiteFooter() {
   const { lang, setLang } = useLanguage();
   const copy = CHROME_COPY[lang];
+  const [rights, made] = copy.copyright.split(" · ");
 
   return (
     <footer className="mt-24 border-t-4 border-ink bg-ink text-cream">
@@ -132,19 +133,32 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t-2 border-cream/20">
-        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse items-center gap-3 px-4 py-4 pb-24 md:flex-row md:justify-between md:pb-4">
-          <p className="text-xs text-cream">{copy.copyright}</p>
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 pb-24 pt-6 text-center md:flex-row md:justify-between md:pb-6 md:text-left">
+          <p className="flex flex-col items-center gap-1 text-xs leading-5 md:items-start">
+            <span className="font-bold">{rights}</span>
+            {made ? (
+              <span className="inline-flex items-center gap-1.5 text-cream/80">
+                {made}
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0" focusable="false">
+                  <path
+                    d="M12 21s-7.4-4.6-9.5-9.2C1 8.4 3 5 6.4 5c2.1 0 3.5 1.1 5.6 3.3C14.1 6.1 15.5 5 17.6 5 21 5 23 8.4 21.5 11.8 19.4 16.4 12 21 12 21Z"
+                    fill="#FF4D8D"
+                  />
+                </svg>
+              </span>
+            ) : null}
+          </p>
 
           <div
             role="group"
             aria-label={copy.languageLabel}
-            className="inline-flex overflow-hidden rounded-lg border-2 border-cream"
+            className="grid w-full max-w-[17rem] grid-cols-2 overflow-hidden rounded-xl border-2 border-cream text-center md:w-auto md:max-w-none"
           >
             <button
               type="button"
               onClick={() => setLang("id")}
               aria-pressed={lang === "id"}
-              className={`px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-9 px-4 text-xs font-bold transition-colors ${
                 lang === "id" ? "bg-cream text-ink" : "text-cream hover:text-lime"
               }`}
             >
@@ -154,7 +168,7 @@ export function SiteFooter() {
               type="button"
               onClick={() => setLang("en")}
               aria-pressed={lang === "en"}
-              className={`px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-9 px-4 text-xs font-bold transition-colors ${
                 lang === "en" ? "bg-cream text-ink" : "text-cream hover:text-lime"
               }`}
             >
