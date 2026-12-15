@@ -402,8 +402,9 @@ export const SITE_EN_2: Record<string, string> = {
 /** Jawaban FAQ "Berapa lama halaman aktif?" memuat nama paket dan lama aktif dari lib/plans.ts. */
 export function translateDynamic(key: string): string | null {
   const m = key.match(/^Tergantung paket yang dipilih: (.*)\. Setelah masa aktif berakhir, halaman tidak bisa dibuka lagi\.$/);
-  if (!m) return null;
-  const list = m[1]
+  const raw = m?.[1];
+  if (!raw) return null;
+  const list = raw
     .replace(/Dasar/g, "Basic")
     .replace(/Spesial/g, "Special")
     .replace(/(\d+) hari/g, "$1 days");
