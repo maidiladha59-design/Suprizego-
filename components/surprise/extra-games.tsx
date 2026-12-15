@@ -71,7 +71,15 @@ function Result({
   );
 }
 
-export function ExtraGameView({ game, photoUrls, ...shared }: Props) {
+export function ExtraGameView(props: Props) {
+  return (
+    <div className="contents" data-game={props.game.type}>
+      <GameByType {...props} />
+    </div>
+  );
+}
+
+function GameByType({ game, photoUrls, ...shared }: Props) {
   switch (game.type) {
     case "kartu":
       return <CardView game={game} {...shared} />;

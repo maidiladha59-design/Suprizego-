@@ -12,6 +12,7 @@ export type CheckoutPayload = {
   dateLabel: string | null;
   question: string | null;
   closingNote: string | null;
+  openAt: string | null;
   customSlug: string | null;
   story: string[];
   reasons: string[];

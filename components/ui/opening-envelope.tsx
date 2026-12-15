@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { playSfx } from "@/lib/sfx";
 
 type Phase = "idle" | "cracking" | "opening";
 
@@ -50,6 +51,7 @@ export function OpeningEnvelope({
   function open() {
     if (phase !== "idle") return;
     onTap?.();
+    playSfx("envelope");
 
     if ("vibrate" in navigator) navigator.vibrate(30);
 
@@ -75,6 +77,7 @@ export function OpeningEnvelope({
       <button
         type="button"
         onClick={open}
+        data-sfx="own"
         disabled={phase !== "idle"}
         aria-label="Ketuk amplop untuk membuka"
         className={`group relative mx-auto block w-full max-w-[288px] rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}

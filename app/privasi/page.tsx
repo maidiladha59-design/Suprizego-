@@ -40,7 +40,7 @@ const sections: LegalSection[] = [
   {
     heading: "Layanan pihak ketiga",
     paragraphs: [
-      "Kami memakai penyedia layanan untuk menjalankan SuprizeGo: Supabase (basis data dan penyimpanan berkas), Vercel (hosting), dan Midtrans (pembayaran). Data hanya dibagikan sejauh diperlukan agar layanan berjalan.",
+      "Kami memakai penyedia layanan untuk menjalankan SuprizeGo: Vercel (hosting, basis data, dan penyimpanan berkas) dan Midtrans (pembayaran). Data hanya dibagikan sejauh diperlukan agar layanan berjalan.",
     ],
   },
   {

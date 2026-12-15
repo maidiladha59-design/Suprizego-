@@ -101,6 +101,17 @@ function readSpotifyUrl(value: unknown, plan: Plan) {
   return normalized.toString();
 }
 
+/** Kapsul waktu: halaman terkunci sampai pukul 00.00 WIB pada tanggal ini. */
+function readOpenAt(value: unknown, maxDays: number, now: Date): string | null {
+  if (typeof value !== "string" || !value) return null;
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00+07:00`) : NaN;
+  const days = (time - now.getTime()) / 86_400_000;
+  if (!(days > 0 && days <= maxDays)) {
+    throw new CheckoutError(`Tanggal buka harus mulai besok, paling lama ${maxDays} hari lagi.`);
+  }
+  return value;
+}
+
 export function parseCheckoutPayload(value: unknown, now = new Date()): CheckoutPayload {
   const source = record(value);
   if (!isPlanId(source.planId)) throw new CheckoutError("Paket tidak valid.");
@@ -192,6 +203,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     planId,
     musicMood,
     spotifyUrl: readSpotifyUrl(source.spotifyUrl, plan),
+    openAt: readOpenAt(source.openAt, planId === "dasar" ? 30 : 90, now),
     letter: optionalText(source.letter, 1500, "Surat penutup"),
     games,
     photoCaptions,

@@ -62,7 +62,7 @@ import {
 import { useFlowController } from "./use-flow-controller";
 import { ReactionScreens } from "./reaction-screens";
 import { useLanguage } from "@/components/i18n/language-provider";
-import { playSfx } from "@/lib/sfx";
+import { playSfx, type Sfx } from "@/lib/sfx";
 
 type SurpriseReaderProps = {
   page: SurprisePage;
@@ -78,6 +78,21 @@ type SurpriseReaderProps = {
 
 const actionClass =
   "inline-flex h-[59px] w-full max-w-[230px] items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] text-ink shadow-[6px_6px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime active:translate-x-1 active:translate-y-1 active:shadow-none";
+
+function SpotifyPlayer({ url }: { url: string }) {
+  const match = url.match(/spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+  if (!match) return null;
+  return (
+    <iframe
+      title="Spotify"
+      src={`https://open.spotify.com/embed/${match[1]}/${match[2]}`}
+      height={80}
+      allow="encrypted-media"
+      loading="lazy"
+      className="mb-3 w-full shrink-0 rounded-xl border-0"
+    />
+  );
+}
 
 export function SurpriseReader({
   page,
@@ -234,7 +249,10 @@ export function SurpriseReader({
       data-theme={page.specialDay ?? undefined}
       style={specialDayStyle}
       onClickCapture={(event) => {
-        if ((event.target as Element).closest("button:not([data-answer])")) playSfx("tap");
+        if ((event.target as Element).closest("button:not([data-answer]):not([data-sfx])")) {
+          const game = (event.target as Element).closest<HTMLElement>("[data-game]");
+          playSfx((game?.dataset.game as Sfx | undefined) ?? "tap");
+        }
       }}
     >
       <div
@@ -430,6 +448,8 @@ export function SurpriseReader({
               }}
             />
           ) : null}
+
+          {activeStep === "closing" && page.spotifyUrl ? <SpotifyPlayer url={page.spotifyUrl} /> : null}
 
           {activeStep === "closing" ? (
             <ClosingStep

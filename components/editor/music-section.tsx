@@ -154,7 +154,7 @@ export function MusicSection({
         </label>
         {spotifyEnabled ? (
           <p className="mt-1 text-[11px] font-bold leading-4 text-ink-soft">
-            Integrasi Spotify segera hadir. Tautan disimpan di draf, tetapi belum diputar di halaman.
+            Pemutar lagunya muncul di akhir halaman kejutan.
           </p>
         ) : null}
         <div className="mt-1.5 flex gap-2">

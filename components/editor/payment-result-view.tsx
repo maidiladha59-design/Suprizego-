@@ -138,6 +138,9 @@ export function PaymentResultView({
             <p className="mt-3 break-all text-[10px] font-bold leading-4 text-ink-soft">
               Order {result.orderId}
             </p>
+            <p className="mt-4 break-all text-sm font-bold">
+              Ajak teman ikut menulis ucapan: {result.pageUrl}/tulis
+            </p>
             <Link href={result.pageUrl} className={`${actionClass} mt-6 w-full bg-ink text-paper`}>
               Buka halaman kejutan <ArrowRightIcon className="size-4" />
             </Link>
@@ -157,7 +160,7 @@ export function PaymentResultView({
           ? "Status pembayaran tidak ditemukan."
           : "Pembayaran belum selesai.";
   const description = pending
-    ? "Jangan tutup halaman ini. Status akan diperbarui otomatis setelah Midtrans mengirim konfirmasi."
+    ? "Jangan tutup halaman ini. Status akan diperbarui otomatis setelah pembayaranmu terkonfirmasi."
     : result.status === "expired"
       ? "Pembayaran sudah diterima, tetapi masa aktif halaman ini sudah lewat."
       : result.status === "not-found"
@@ -173,7 +176,7 @@ export function PaymentResultView({
           <SparkleIcon className="size-5 text-cream" />
         </span>
         <p className="mt-7 text-[11px] uppercase tracking-[0.24em] text-cream" role="status" aria-live="polite">
-          {pending ? "Menunggu konfirmasi Midtrans" : "Status kejutan"}
+          {pending ? "Menunggu konfirmasi pembayaran" : "Status kejutan"}
         </p>
         <h1 className="mt-3 font-display text-4xl uppercase leading-10 sm:text-5xl sm:leading-12">{title}</h1>
         <p className="mt-4 text-sm font-bold leading-6 text-cream">{description}</p>

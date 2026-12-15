@@ -66,7 +66,7 @@ export function PlanSection({
                 <span>{option.photoLimit} foto</span>
                 <span>{option.gameLimit} permainan</span>
                 <span>{option.voiceNote ? "Pesan suara tersedia" : "Tanpa pesan suara"}</span>
-                <span>{option.spotify ? "Lagu Spotify segera hadir" : "Musik bawaan saja"}</span>
+                <span>{option.spotify ? "Lagu pilihan Spotify" : "Musik bawaan saja"}</span>
               </span>
             </button>
           );

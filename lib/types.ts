@@ -20,6 +20,7 @@ export type SurprisePage = {
   question?: string | null;
   /** Kata terakhir tulisan pembuat, tampil setelah penerima menjawab. */
   closingNote?: string | null;
+  openAt?: string | null;
   dateLabel?: string | null;
   designId?: string | null;
   specialDay?: SpecialDayId | null;
@@ -27,6 +28,7 @@ export type SurprisePage = {
   /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
   signatureUrl?: string | null;
   planId?: PlanId;
+  spotifyUrl?: string | null;
   activeUntil: string | null;
   isExample: boolean;
 };
@@ -46,6 +48,7 @@ export type StoredSurpriseData = {
   spotifyUrl: string | null;
   question: string | null;
   closingNote?: string | null;
+  openAt?: string | null;
   dateLabel: string | null;
   designId: string;
   specialDay: SpecialDayId | null;

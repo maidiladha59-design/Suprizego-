@@ -6,6 +6,7 @@ import { EDITOR_CONFIG } from "./editor";
 import { normalizeGames } from "./games";
 import { normalizeMusicMood } from "./music";
 import { isMomentId } from "./moments";
+import { isBlobPath, signBlob } from "./media";
 import { getPlan } from "./plans";
 import { isSpecialDayId } from "./special-days";
 import type { SurprisePage } from "./types";
@@ -24,6 +25,7 @@ async function signPath(
   supabase: SupabaseClient<Database>,
   path: string,
 ): Promise<string | null> {
+  if (isBlobPath(path)) return signBlob(path, SIGNED_URL_TTL_SECONDS);
   const { data, error } = await supabase.storage
     .from(MEDIA_BUCKET)
     .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
@@ -76,9 +78,13 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
   if (error || !row) return { status: "not-found" };
   if (row.status === "expired") return { status: "expired" };
   if (row.status !== "active" || !row.paid_at) return { status: "inactive" };
-  if (isExpired(row.active_until)) return { status: "expired" };
 
   const data = dataRecord(row.data);
+  // Kapsul waktu: masa aktif dihitung sejak halaman bisa dibuka.
+  const openAt = typeof data?.openAt === "string" ? `${data.openAt}T00:00:00+07:00` : null;
+  const wait = openAt ? Math.max(0, Date.parse(openAt) - Date.parse(row.paid_at)) : 0;
+  const activeUntil = row.active_until && new Date(Date.parse(row.active_until) + wait).toISOString();
+  if (isExpired(activeUntil)) return { status: "expired" };
   if (!data) return { status: "not-found" };
   const momentValue = data.moment;
   if (typeof momentValue !== "string" || !isMomentId(momentValue)) {
@@ -125,7 +131,9 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       voiceUrl,
       signatureUrl,
       planId: row.paket,
-      activeUntil: row.active_until,
+      spotifyUrl: plan.spotify ? readNullableText(data.spotifyUrl, 200) : null,
+      activeUntil,
+      openAt,
       isExample: false,
     },
   };

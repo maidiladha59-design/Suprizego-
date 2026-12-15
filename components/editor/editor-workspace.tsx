@@ -45,6 +45,7 @@ type Draft = {
   dt: string;
   q: string;
   note: string;
+  openAt?: string;
   slug: string;
   story: string[];
   reasons: string[];
@@ -216,7 +217,7 @@ export function EditorWorkspace({
             rn: typeof stored.rn === "string" ? stored.rn : "",
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
-            note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "",
+            note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "", openAt: typeof stored.openAt === "string" ? stored.openAt : "",
             slug: typeof stored.slug === "string" ? cleanSlugInput(stored.slug) : "",
             story: normalizeStory(stored.story),
             reasons: Array.isArray(stored.reasons)
@@ -548,6 +549,7 @@ export function EditorWorkspace({
         dateLabel: draft.dt || null,
         question: draft.q.trim() || null,
         closingNote: draft.note.trim() || null,
+        openAt: draft.openAt || null,
         customSlug: plan.id === "dasar" ? null : draft.slug || null,
         story: draft.story,
         reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
@@ -845,6 +847,16 @@ export function EditorWorkspace({
                 onChange={(event) => update("note", event.target.value)}
                 placeholder="Tampil setelah dia menjawab."
                 className={`${inputClass} h-28 py-3`}
+              />
+            </label>
+
+            <label className={`${labelClass} mt-4 block`}>
+              Kapsul waktu: baru bisa dibuka tanggal (opsional)
+              <input
+                type="date"
+                value={draft.openAt ?? ""}
+                onChange={(event) => update("openAt", event.target.value)}
+                className={inputClass}
               />
             </label>
           </section>

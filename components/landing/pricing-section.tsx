@@ -58,7 +58,7 @@ export function PricingSection() {
               </div>
 
               <ul className="mt-5 flex-1 space-y-2 text-sm font-bold leading-5">
-                {plan.features.map((feature) => (
+                {plan.features.filter((item) => item.availability === "ready").map((feature) => (
                   <li key={feature.label} className="flex items-start gap-2">
                     <span aria-hidden="true">+</span>
                     <span className="min-w-0">

@@ -19,43 +19,18 @@ export function Logo({ size = "md", animated = true, className = "" }: LogoProps
 
   const artwork = (
       <svg focusable="false" height="100%" viewBox="0 0 56 56" width="100%">
-        <rect x="4" y="6" width="44" height="44" rx="11" fill="#111111" />
-        <rect
-          x="1.5"
-          y="1.5"
-          width="44"
-          height="44"
-          rx="11"
-          fill="#B6F22E"
-          stroke="#111111"
-          strokeWidth="3"
-        />
+        <rect x="3" y="3" width="50" height="50" rx="15" fill="#B6F22E" stroke="#111111" strokeWidth="3" />
         <g className="sg-logo__mascot">
-          <rect
-            x="12"
-            y="20"
-            width="24"
-            height="18"
-            rx="3"
-            fill="#FFF4E0"
-            stroke="#111111"
-            strokeWidth="2.5"
-          />
-          <path
-            d="m12.8 22.2 9.1 6.2M35.2 22.2l-9.1 6.2"
-            fill="none"
-            stroke="#111111"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+          <rect x="11" y="16" width="34" height="27" rx="5" fill="#FFF4E0" stroke="#111111" strokeWidth="2.5" />
           <path
             className="sg-logo__flap"
-            d="M12.5 20.5 24 25.5 35.5 20.5Z"
+            d="M12 17.5 28 28 44 17.5Z"
             fill="#FF8FB8"
             stroke="#111111"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
+          <g transform="translate(4 4)">
           <g className="sg-logo__expression sg-logo__expression--smile" opacity="1">
             <circle cx="20" cy="29" r="1.8" fill="#111111" />
             <circle cx="28" cy="29" r="1.8" fill="#111111" />
@@ -143,6 +118,7 @@ export function Logo({ size = "md", animated = true, className = "" }: LogoProps
           </g>
             </>
           )}
+          </g>
         </g>
       </svg>
   );

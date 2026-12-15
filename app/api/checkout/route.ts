@@ -9,7 +9,8 @@ import {
 } from "@/lib/checkout-validation";
 import { createSnapTransaction, getMidtransConfig } from "@/lib/midtrans/config";
 import { getPricing } from "@/lib/pricing";
-import { MEDIA_BUCKET, getSupabaseAdmin } from "@/lib/supabase/server";
+import { removeBlobs, uploadBlob } from "@/lib/media";
+import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { StoredSurpriseData } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   if (!config || !supabase) {
     return errorResponse(
-      "Pembayaran belum dikonfigurasi. Hubungi pengelola SuprizeGo.",
+      "Pembayaran sedang tidak tersedia. Coba lagi sebentar lagi, ya.",
       503,
     );
   }
@@ -98,12 +99,8 @@ export async function POST(request: Request) {
       photos.map(async (file, index) => {
         const format = files.photos[index];
         if (!format) throw new CheckoutError("Metadata foto tidak lengkap.");
-        const path = `${pageId}/photos/${index}-${randomBytes(6).toString("hex")}.${format.extension}`;
-        const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, await file.arrayBuffer(), {
-          contentType: format.contentType,
-          upsert: false,
-        });
-        if (error) throw new Error("Media photo upload failed");
+        const path = `${pageId}/vb/photos/${index}-${randomBytes(6).toString("hex")}.${format.extension}`;
+        await uploadBlob(path, await file.arrayBuffer(), format.contentType);
         uploadedPaths.push(path);
         return path;
       }),
@@ -111,25 +108,15 @@ export async function POST(request: Request) {
 
     let voicePath: string | null = null;
     if (rawVoice instanceof File && files.voice) {
-      voicePath = `${pageId}/voice/${randomBytes(8).toString("hex")}.${files.voice.extension}`;
-      const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(
-        voicePath,
-        await rawVoice.arrayBuffer(),
-        { contentType: files.voice.contentType, upsert: false },
-      );
-      if (error) throw new Error("Media voice upload failed");
+      voicePath = `${pageId}/vb/voice/${randomBytes(8).toString("hex")}.${files.voice.extension}`;
+      await uploadBlob(voicePath, await rawVoice.arrayBuffer(), files.voice.contentType);
       uploadedPaths.push(voicePath);
     }
 
     let signaturePath: string | null = null;
     if (rawSignature instanceof File && files.signature) {
-      signaturePath = `${pageId}/signature/${randomBytes(8).toString("hex")}.${files.signature.extension}`;
-      const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(
-        signaturePath,
-        await rawSignature.arrayBuffer(),
-        { contentType: files.signature.contentType, upsert: false },
-      );
-      if (error) throw new Error("Media signature upload failed");
+      signaturePath = `${pageId}/vb/signature/${randomBytes(8).toString("hex")}.${files.signature.extension}`;
+      await uploadBlob(signaturePath, await rawSignature.arrayBuffer(), files.signature.contentType);
       uploadedPaths.push(signaturePath);
     }
 
@@ -148,6 +135,7 @@ export async function POST(request: Request) {
       spotifyUrl: payload.spotifyUrl,
       question: payload.question,
       closingNote: payload.closingNote,
+      openAt: payload.openAt,
       dateLabel: payload.dateLabel,
       designId: payload.designId,
       specialDay: payload.specialDay,
@@ -206,7 +194,7 @@ export async function POST(request: Request) {
     await supabase.from("orders").delete().eq("order_id", orderId);
     if (pageCreated) await supabase.from("pages").delete().eq("id", pageId);
     if (uploadedPaths.length > 0) {
-      await supabase.storage.from(MEDIA_BUCKET).remove(uploadedPaths);
+      await removeBlobs(uploadedPaths);
     }
     if (error instanceof CheckoutError) return errorResponse(error.message, 409);
     return errorResponse("Pembayaran belum dapat disiapkan. Coba lagi sebentar lagi.", 502);
