@@ -52,10 +52,6 @@ export function CsChatPanel() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages, typing]);
-
-  useEffect(() => {
     panelRef.current?.focus();
   }, []);
 
@@ -81,9 +77,18 @@ export function CsChatPanel() {
 
   const compact = view !== null && view.height < 520;
 
+  // Jawaban CS ditampilkan dari awal (pertanyaan user di paling atas), bukan dari ujung bawahnya.
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [view?.height]);
+    const log = logRef.current;
+    if (!log) return;
+    const last = messages[messages.length - 1];
+    const question = !typing && messages.length > 2 && last?.from === "cs" ? log.children[messages.length - 2] : null;
+    if (question) {
+      log.scrollTop += question.getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
+    } else {
+      log.scrollTop = log.scrollHeight;
+    }
+  }, [messages, typing, view?.height]);
 
   function send(question: string) {
     const clean = question.trim();

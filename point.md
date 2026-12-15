@@ -23,6 +23,9 @@ Terakhir diperbarui: 16 Desember 2026
 ## Revision 63
 Build Vercel Revision 62 gagal: `motif` belum ada di tipe SurprisePage. Diperbaiki di lib/types.ts.
 
+## Revision 64
+Chat CS: saat jawaban muncul, tampilan berhenti di pertanyaan user sehingga awal jawaban terbaca (components/landing/cs-chat.tsx).
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 
