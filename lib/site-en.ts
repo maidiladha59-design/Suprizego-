@@ -245,6 +245,12 @@ export const SITE_EN: Record<string, string> = {
   "Dasar": "Basic",
   "Plus": "Plus",
   "Spesial": "Special",
+  "Hemat": "Saver",
+  "Lebih murah dari 3× paket Spesial": "Cheaper than 3× the Special plan",
+  "Paket hemat": "Saver plan",
+  "Paling hemat": "Best value",
+  "Hemat 33%": "Save 33%",
+  "Semua isi Spesial": "Everything in Special",
   // Special-day themes
   "Untuk guru hebat": "For wonderful teachers",
   "Terima kasih sudah menyalakan rasa ingin tahu dan membuka jalan untuk tumbuh.": "Thank you for sparking curiosity and opening the way to grow.",

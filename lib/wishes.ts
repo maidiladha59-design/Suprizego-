@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "./supabase/server";
 import type { PlanId } from "./pricing";
 
-export const WISH_LIMIT: Record<PlanId, number> = { dasar: 10, plus: 50, abadi: 100 };
+export const WISH_LIMIT: Record<PlanId, number> = { dasar: 10, plus: 50, abadi: 100, hemat: 100 };
 
 export type Wish = { id: string; name: string; message: string };
 

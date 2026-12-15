@@ -326,7 +326,7 @@ const INTENTS: Intent[] = [
     title: "Apa itu ucapan bareng?",
     words: { bareng: 4, ucapan: 3, teman: 3, kolaborasi: 4, patungan: 3, grup: 3, undang: 3 },
     reply: () => ({
-      text: "Ucapan bareng: teman-teman ikut menulis ucapan di satu halaman kejutan. Fitur ini segera hadir. Jumlah temannya mengikuti paket: " + PLANS.map((p) => p.name).join(", ") + " masing-masing 10, 50, dan 100 teman.",
+      text: "Ucapan bareng: teman-teman ikut menulis ucapan di satu halaman kejutan. Fitur ini segera hadir. Jumlah temannya mengikuti paket: Dasar 10, Plus 50, Spesial dan Hemat 100 teman.",
     }),
   },
   {

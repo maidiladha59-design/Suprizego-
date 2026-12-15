@@ -79,7 +79,7 @@ export const PLANS: readonly Plan[] = [
     tagline: "Kenangan lebih lama",
     features: [
       { label: "Semua isi Plus", availability: "ready" },
-      { label: "Aktif 90 hari", availability: "ready" },
+      { label: "Aktif 30 hari", availability: "ready" },
       { label: "Main Berdua (6 permainan)", availability: "ready" },
       { label: "Desain eksklusif bertanda khusus", availability: "ready" },
       { label: "Ucapan bareng (100 teman)", availability: "ready" },
@@ -87,12 +87,30 @@ export const PLANS: readonly Plan[] = [
     ],
     highlight: false,
   },
+  {
+    id: "hemat",
+    ...PRICING.hemat,
+    photoLimit: 8,
+    gameLimit: 6,
+    voiceNote: true,
+    spotify: true,
+    tagline: "Paling hemat",
+    features: [
+      { label: "Semua isi Spesial", availability: "ready" },
+      { label: "Aktif 90 hari", availability: "ready" },
+      { label: "Lebih murah dari 3× paket Spesial", availability: "ready" },
+    ],
+    highlight: false,
+    badge: "Paket hemat",
+    discount: "Hemat 33%",
+  },
 ];
 
 export const PLAN_BY_ID: Record<PlanId, Plan> = {
   dasar: PLANS[0]!,
   plus: PLANS[1]!,
   abadi: PLANS[2]!,
+  hemat: PLANS[3]!,
 };
 
 export function getPlan(id: PlanId): Plan {

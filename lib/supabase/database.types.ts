@@ -19,7 +19,7 @@ export type PageRow = {
   id: string;
   slug: string;
   data: unknown;
-  paket: "dasar" | "plus" | "abadi";
+  paket: "dasar" | "plus" | "abadi" | "hemat";
   status: "draft" | "pending" | "active" | "expired";
   active_until: string | null;
   paid_at: string | null;
@@ -31,7 +31,7 @@ export type OrderRow = {
   id: string;
   page_id: string;
   order_id: string;
-  paket: "dasar" | "plus" | "abadi";
+  paket: "dasar" | "plus" | "abadi" | "hemat";
   gross_amount: number;
   status:
     | "pending"
@@ -77,7 +77,7 @@ export type Database = {
           id?: string;
           slug: string;
           data: unknown;
-          paket: "dasar" | "plus" | "abadi";
+          paket: "dasar" | "plus" | "abadi" | "hemat";
           status?: "draft" | "pending" | "active" | "expired";
           active_until?: string | null;
           paid_at?: string | null;
@@ -93,7 +93,7 @@ export type Database = {
           id?: string;
           page_id: string;
           order_id: string;
-          paket: "dasar" | "plus" | "abadi";
+          paket: "dasar" | "plus" | "abadi" | "hemat";
           gross_amount: number;
           status?:
             | "pending"

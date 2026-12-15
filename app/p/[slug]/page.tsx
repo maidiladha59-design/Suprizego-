@@ -62,7 +62,7 @@ export default async function PublicSurprisePage({ params }: PageProps) {
   }
 
   const wishes = await listWishes(slug);
-  const special = planId === "abadi";
+  const special = planId === "abadi" || planId === "hemat";
 
   return (
     <div className={special ? "bg-[linear-gradient(160deg,#FFE9A8,#FFF4E0_40%,#F5C542)]" : undefined}>

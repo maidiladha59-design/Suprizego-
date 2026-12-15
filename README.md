@@ -72,7 +72,7 @@ Ikuti [dokumentasi Midtrans](docs/MIDTRANS.md) untuk:
 - diagnosis error;
 - checklist produksi.
 
-Harga Dasar Rp5.000, Plus Rp10.000, dan Abadi Rp15.000 bersumber dari `lib/pricing.ts` dan divalidasi ulang di server. Client tidak dapat menentukan harga.
+Harga Dasar Rp5.000 (3 hari), Plus Rp10.000 (14 hari), Spesial Rp15.000 (30 hari), dan Hemat Rp30.000 (90 hari) bersumber dari `lib/pricing.ts` dan divalidasi ulang di server. Client tidak dapat menentukan harga.
 
 ## Struktur penting
 

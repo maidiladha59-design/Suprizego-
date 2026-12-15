@@ -285,7 +285,7 @@ export const SITE_EN_2: Record<string, string> = {
  "Tentang layanan": "About the service",
  "SuprizeGo adalah layanan untuk membuat halaman kejutan personal (cerita, foto, musik, voice note, dan surat) yang dibagikan lewat satu tautan. Dengan membuat atau membuka halaman di SuprizeGo, kamu menyetujui syarat di bawah ini.": "SuprizeGo is a service for creating personal surprise pages (story, photos, music, voice notes, and letters) shared through one link. By creating or opening a page on SuprizeGo, you agree to the terms below.",
  "Paket dan masa aktif": "Plans and active period",
- "Paket Dasar aktif 3 hari, Plus aktif 14 hari, dan Spesial aktif 90 hari, dihitung sejak pembayaran berhasil.": "The Basic plan is active for 3 days, Plus for 14 days, and Special for 90 days, counted from successful payment.",
+ "Paket Dasar aktif 3 hari, Plus aktif 14 hari, Spesial aktif 30 hari, dan Hemat aktif 90 hari, dihitung sejak pembayaran berhasil.": "The Basic plan is active for 3 days, Plus for 14 days, Special for 30 days, and Saver for 90 days, counted from successful payment.",
  "Setelah masa aktif berakhir, halaman tidak bisa dibuka lagi.": "After the active period ends, the page can no longer be opened.",
  "Fitur yang berlabel \"Segera hadir\" belum tersedia dan bisa berubah sebelum dirilis.": "Features labeled \"Coming soon\" aren't available yet and may change before release.",
  "Pembayaran dilakukan sekali (bukan langganan) lewat Midtrans. Halaman baru aktif setelah pembayaran dikonfirmasi.": "Payment is made once (not a subscription) through Midtrans. The page goes live only after payment is confirmed.",
@@ -407,6 +407,7 @@ export function translateDynamic(key: string): string | null {
   const list = raw
     .replace(/Dasar/g, "Basic")
     .replace(/Spesial/g, "Special")
+    .replace(/Hemat/g, "Saver")
     .replace(/(\d+) hari/g, "$1 days");
   return `Depends on the plan you choose: ${list}. After the active period ends, the page can no longer be opened.`;
 }

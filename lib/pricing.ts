@@ -1,4 +1,4 @@
-export const PLAN_IDS = ["dasar", "plus", "abadi"] as const;
+export const PLAN_IDS = ["dasar", "plus", "abadi", "hemat"] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
 
 export type PlanPricing = {
@@ -25,6 +25,13 @@ export const PRICING: Record<PlanId, PlanPricing> = {
   abadi: {
     name: "Spesial",
     price: 15000,
+    activeDays: 30,
+    activeLabel: "aktif 30 hari",
+  },
+  hemat: {
+    name: "Hemat",
+    price: 30000,
+    priceBefore: 45000,
     activeDays: 90,
     activeLabel: "aktif 90 hari",
   },

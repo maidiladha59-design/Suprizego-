@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
   {
     heading: "Paket dan masa aktif",
     items: [
-      "Paket Dasar aktif 3 hari, Plus aktif 14 hari, dan Spesial aktif 90 hari, dihitung sejak pembayaran berhasil.",
+      "Paket Dasar aktif 3 hari, Plus aktif 14 hari, Spesial aktif 30 hari, dan Hemat aktif 90 hari, dihitung sejak pembayaran berhasil.",
       "Setelah masa aktif berakhir, halaman tidak bisa dibuka lagi.",
     ],
   },

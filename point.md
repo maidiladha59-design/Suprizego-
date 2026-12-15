@@ -1,10 +1,10 @@
 # SuprizeGo — Poin Diskusi (point.md)
-Terakhir diperbarui: 15 Desember 2026 (Revisi 22)
+Terakhir diperbarui: 15 Desember 2026 (Revisi 33)
 Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta "lanjutkan".
 
 ## Proyek
 - SuprizeGo (https://suprizego.vercel.app): web kejutan interaktif berbayar. Next.js, Tailwind v4, Supabase, Midtrans. Referensi proposigo.app, jangan identik.
-- Paket: Dasar Rp5.000 (3 hari), Plus Rp10.000 (14 hari), Spesial Rp15.000 (90 hari). Tidak ada paket selamanya.
+- Paket (sejak revisi 33): Dasar Rp5.000 (3 hari), Plus Rp10.000 (14 hari), Spesial Rp15.000 (30 hari), Hemat Rp30.000 (90 hari, coret Rp45.000). Tidak ada paket selamanya.
 
 ## Riwayat (ringkas)
 - Revisi 1–5: tombol "Nggak", animasi dan warna, logo amplop, 4 game, kartu unduhan.
@@ -104,3 +104,81 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Cek sintaks lolos; belum npm run typecheck/lint/build dan belum diuji di browser.
 - BELUM: sinonim Inggris bot CS, jawaban CS minor, contoh panjang /contoh (file sudah ada di SuprizeGo-5.zip).
 - Catatan: tombol "Peluk aku" (wisuda) masuk ke layar tenang "Makasih sudah jujur", mungkin perlu teks sendiri.
+
+## Riwayat sesi 15 Desember 2026 (Revisi 23–28)
+
+### Revisi 23: suara dan penyimpanan
+- Permintaan: pakai Vercel Blob, suara klik amplop, suara game yang berbeda-beda, hadirkan fitur "segera hadir".
+- Suara amplop dan suara klik 10 permainan tambahan.
+- Foto, voice note, dan tanda tangan ke Blob private. Pemutar Spotify di layar akhir (Plus/Spesial).
+
+### Pemasangan
+- Blob store `suprizego-media` dibuat: Private, Singapore (sin1).
+- Folder proyek: C:\Users\User\Documents\SuprizeGo (Windows, CMD).
+- `npm install @vercel/blob` sudah berhasil.
+- `SuprizeGo-perbaikan-build.zip` diekstrak; isinya tidak diketahui di sesi ini.
+- npm melaporkan 6 celah (1 low, 4 high, 1 critical). Belum dicek. Jangan `npm audit fix --force`.
+
+### Revisi 24: banner dan kecepatan
+- Banner oranye tidak lagi berganti tulisan saat dimuat.
+- Chat CS dan kamus Inggris dimuat belakangan.
+
+### Revisi 25: tampilan untuk pelanggan
+- Label "segera hadir" disembunyikan dari harga dan syarat.
+- Pesan teknis diganti bahasa pelanggan.
+- Logo dibuat simetris.
+
+### Revisi 26: fitur baru
+- Kapsul waktu (Dasar maks. 30 hari, lainnya 90).
+- Ucapan bareng lewat `/p/<link>/tulis` (10/50/100), tanpa moderasi.
+- Desain "Edisi Spesial" untuk paket Spesial.
+
+### Revisi 27: tanpa Supabase
+- Pengguna TIDAK memakai Supabase. Catatan lama soal Supabase dan SQL migrasi sudah tidak berlaku.
+- Halaman, pesanan, dan ucapan disimpan di Vercel Blob (lib/supabase/server.ts, nama lama dipertahankan).
+- Batas gratis Blob: 2.000 operasi tulis/daftar per bulan.
+
+### Revisi 28: alur amplop
+- Amplop digambar ulang (segel lilin, bayangan lembut), animasi lebih halus, tata letak dirapikan.
+- File terbaru: SuprizeGo-revisi-28.zip (mencakup revisi 23–28).
+
+## Status dan belum selesai
+- Revisi 28 belum dikonfirmasi terpasang.
+- Revisi 23–28 baru dicek sintaks: belum `npm run build`, belum diuji di browser.
+- Belum dibuat: edit ulang halaman.
+- Env Vercel wajib: MIDTRANS_SERVER_KEY, NEXT_PUBLIC_MIDTRANS_CLIENT_KEY, MIDTRANS_IS_PRODUCTION, NEXT_PUBLIC_SITE_URL, Blob store terhubung.
+- Langkah berikut: pasang revisi 28, `npm run build`, push, tes pembayaran sandbox, kirim tangkapan layar amplop.
+
+## Revisi 29 (15 Desember 2026), dari SuprizeGo-6.zip
+- Layar pertanyaan (QuestionStep): tombol "Mau, dong!" dan "Nggak" kini sama persis ukurannya (tinggi 59px, border 4, bayangan 6px). Logo diganti PartyLogo mode "love": mata hati berdetak, bergoyang, hati naik terus.
+- Layar jawaban "pasti senyum-senyum": logo PartyLogo mode "party" (joget, cincin disko, ledakan konfeti berkala, kilau, not musik), kartu kenyal, kata-kata bergelombang, dua hati berdetak di sudut kartu, tombol Lanjut berkilau. Jawaban "Nggak": mode "calm" (melayang pelan, dua hati lembut).
+- Demo di landing (demo-question-screen.tsx) ikut memakai PartyLogo.
+- Amplop pembuka lebih cepat: retak 450 -> 300 ms, buka 1050 -> 720 ms, kartu keluar ~480 ms, melayang 5 s -> 3,2 s.
+- File: components/ui/party-logo.tsx (baru), components/Logo.tsx (prop love), app/globals.css (animasi di bagian akhir), opening-envelope.tsx, surprise-reader.tsx, reaction-screens.tsx, demo-question-screen.tsx. Paket: SuprizeGo-revisi-29.zip.
+- Semua animasi mati otomatis bila perangkat meminta gerak dikurangi. Cek sintaks saja; belum typecheck/lint/browser (node_modules tidak ada di sandbox).
+
+## Revisi 30 (15 Desember 2026)
+- Perbaikan build revisi 29: party-logo.tsx (warna konfeti bisa undefined, nilai kosong di vars()).
+- Logo baru (components/Logo.tsx): amplop dengan tutup terbuka pink, hati kejutan menyembul, dua kilau kuning dan satu titik biru. Wajah (senyum, kaget, kedip, nakal, mata hati) tetap sama. Tampil di header, favicon, OG image, demo, dan semua layar karena semua memakai komponen Logo.
+- Animasi baru di globals.css bagian akhir: hati naik-turun pelan, kilau berkedip (hanya logo animated, mati saat reduced motion).
+- Demo jawaban (demo-question-screen.tsx) kini memakai Logo yang sama, bukan gambar terpisah.
+- Paket: SuprizeGo-revisi-30.zip (berisi revisi 29 + 30, timpa ke proyek). Belum diuji di browser; cek npm run build.
+
+## Revisi 31 (15 Desember 2026)
+- Lambang merek profesional: Logo punya prop `mark` (amplop tutup terbuka pink + hati menyembul, tanpa wajah/kilau, statis). Dipakai di Brand (header/footer), favicon (app/icon.tsx), OG image, header editor.
+- Maskot berwajah (versi revisi 30) tetap dipakai di layar kejutan, demo, dan CTA band.
+- File: components/Logo.tsx, components/brand.tsx, app/icon.tsx, app/opengraph-image.tsx, components/editor/editor-workspace.tsx. Paket: SuprizeGo-revisi-31.zip (kumulatif).
+
+## Revisi 32 (15 Desember 2026)
+- Logo diganti total: desain B "Melesat/Go" warna hijau (amplop hijau miring, garis kecepatan, kilau kuning, tutup pink). Tanpa kotak lime lagi.
+- Logo prop `mark` = lambang bersih dengan segel hati (header, favicon, OG, editor). Default = maskot berwajah (tutup dangkal + hati) untuk layar kejutan, demo, CTA.
+- Cincin disko PartyLogo kini bulat (globals.css). Pivot tutup amplop diperbarui (transform-origin 32px 15px).
+- Paket: SuprizeGo-revisi-32.zip (kumulatif).
+
+## Revisi 33 (15 Desember 2026), dari SuprizeGo-7.zip (posisi revisi 28)
+- Error build Vercel (TS2741 openAt hilang di CheckoutPayload): editor-workspace.tsx di repo adalah versi lama tanpa kapsul waktu (tertimpa paket revisi 31 yang dibuat dari basis lama). Diganti versi revisi 28 yang punya openAt, plus perubahan revisi 31 (header editor pakai <Logo mark />; butuh Logo.tsx revisi 32).
+- Paket jadi 4: Dasar 5k/3 hari, Plus 10k/14 hari, Spesial 15k/30 hari (ID internal tetap "abadi"), Hemat 30k/90 hari (ID baru "hemat", coret 45k, "Hemat 33%", fitur sama dengan Spesial: 6 game, Edisi Spesial, ucapan bareng 100).
+- File: lib/pricing.ts, lib/plans.ts, lib/wishes.ts, lib/supabase/database.types.ts, app/p/[slug]/page.tsx (Edisi Spesial untuk abadi+hemat), components/landing/pricing-section.tsx (4 kolom), components/editor/plan-section.tsx (2 kolom), app/syarat/page.tsx, lib/site-en.ts, lib/site-en-2.ts, lib/cs-bot.ts, components/editor/editor-workspace.tsx, README.md. Paket: SuprizeGo-revisi-33.zip.
+- Halaman Spesial yang sudah dibayar tetap aktif sesuai tanggal habis yang tersimpan (tidak dihitung ulang). Order Spesial yang belum lunas tetap Rp15.000 tapi aktif 30 hari.
+- Cek tipe terbatas (node_modules tidak ada); jalankan npm run build di komputer sebelum push.
+- Sisa lama: jawaban bot CS masih menyebut kapsul waktu, link custom, ucapan bareng "segera hadir" padahal sudah ada sejak revisi 22/26.

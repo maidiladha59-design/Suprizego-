@@ -29,7 +29,7 @@ export function PlanSection({
         Paket menentukan batas isi dan fitur yang tampil di pratinjau.
       </p>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-3">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {PLANS.map((option) => {
           const selected = option.id === plan.id;
           return (
