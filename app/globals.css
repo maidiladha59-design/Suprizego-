@@ -1623,3 +1623,92 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* =====================================================================
+   Revisi 58: halaman "Permainan selesai!" tidak lagi polos: kata mutiara
+   berganti tiap beberapa detik + cahaya (sinar putih lembut berputar dan
+   berdenyut) di belakang judul. Tombol gelap di bingkai dibuat terang
+   karena bayangan hitam tidak terlihat di tombol hitam.
+   (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+
+/* Tombol gelap (bg-ink) + bayangan hitam = menyatu jadi gumpalan. Jadikan terang. */
+[data-reader-frame] button[class*="bg-ink"][class*="shadow-["] {
+  background-color: #b6f22e !important;
+  color: #111111 !important;
+}
+#main-berdua[class*="text-center"][class*="overflow-hidden"] button[class*="h-14"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+#main-berdua[class*="text-center"][class*="overflow-hidden"] { isolation: isolate; }
+
+/* Cahaya di belakang judul */
+#main-berdua[class*="text-center"][class*="overflow-hidden"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 140%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.75), transparent 62%),
+    repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.5) 0deg 7deg, transparent 7deg 20deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 10%, transparent 72%);
+}
+
+/* Kartu kata mutiara di bawah tombol */
+#main-berdua[class*="text-center"][class*="overflow-hidden"]::after {
+  content: "✦ KATA MUTIARA ✦\A\A Yang dekat bukan soal jarak, tapi soal siapa yang selalu ingat.";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+  min-height: 8.5rem;
+  max-width: 300px;
+  margin: 1.75rem auto 0;
+  padding: 14px 18px;
+  border: 3px solid #111111;
+  border-radius: 16px;
+  background: #fff4e0;
+  color: #111111;
+  box-shadow: 4px 4px 0 #111111;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #main-berdua[class*="text-center"][class*="overflow-hidden"]::before {
+    animation: sg-done-spin 18s linear infinite, sg-done-pulse 3.2s ease-in-out infinite;
+  }
+  #main-berdua[class*="text-center"][class*="overflow-hidden"]::after {
+    animation: sg-quote 42s step-end infinite, sg-quote-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes sg-done-spin { to { rotate: 360deg; } }
+@keyframes sg-done-pulse {
+  0%, 100% { scale: 0.92; opacity: 0.75; }
+  50% { scale: 1.08; opacity: 1; }
+}
+@keyframes sg-quote-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes sg-quote {
+  0.00% { content: "✦ KATA MUTIARA ✦\A\A Yang dekat bukan soal jarak, tapi soal siapa yang selalu ingat."; }
+  16.67% { content: "✦ KATA MUTIARA ✦\A\A Hal paling berharga sering datang lewat kejutan kecil."; }
+  33.33% { content: "✦ KATA MUTIARA ✦\A\A Tawa bersama adalah rumah yang tidak punya alamat."; }
+  50.00% { content: "✦ KATA MUTIARA ✦\A\A Peluk yang tulus tidak butuh alasan, cukup kehadiran."; }
+  66.67% { content: "✦ KATA MUTIARA ✦\A\A Bahagia itu sederhana: ada kamu, ada cerita."; }
+  83.33% { content: "✦ KATA MUTIARA ✦\A\A Menyayangi bukan sekadar kata, tapi hadir saat dibutuhkan."; }
+}
