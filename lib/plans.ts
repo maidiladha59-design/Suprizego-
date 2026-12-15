@@ -16,6 +16,8 @@ export type Plan = {
   activeDays: number | null;
   activeLabel: string;
   photoLimit: number;
+  capsuleDays: number;
+  wishLimit: number;
   gameLimit: number;
   voiceNote: boolean;
   spotify: boolean;
@@ -31,6 +33,8 @@ export const PLANS: readonly Plan[] = [
     id: "dasar",
     ...PRICING.dasar,
     photoLimit: 8,
+    capsuleDays: 30,
+    wishLimit: 10,
     gameLimit: 2,
     voiceNote: false,
     spotify: false,
@@ -51,13 +55,16 @@ export const PLANS: readonly Plan[] = [
   {
     id: "plus",
     ...PRICING.plus,
-    photoLimit: 8,
+    photoLimit: 10,
+    capsuleDays: 90,
+    wishLimit: 50,
     gameLimit: 4,
     voiceNote: true,
     spotify: true,
     tagline: "Pilihan fleksibel",
     features: [
       { label: "Semua isi Dasar", availability: "ready" },
+      { label: "Hingga 10 foto", availability: "ready" },
       { label: "Main Berdua (4 permainan)", availability: "ready" },
       { label: "Voice note ≤ 1 menit", availability: "ready" },
       { label: "Lagu pilihan (Spotify)", availability: "ready" },
@@ -73,7 +80,9 @@ export const PLANS: readonly Plan[] = [
   {
     id: "abadi",
     ...PRICING.abadi,
-    photoLimit: 8,
+    photoLimit: 12,
+    capsuleDays: 90,
+    wishLimit: 100,
     gameLimit: 6,
     voiceNote: true,
     spotify: true,
@@ -81,6 +90,7 @@ export const PLANS: readonly Plan[] = [
     features: [
       { label: "Semua isi Plus", availability: "ready" },
       { label: "Aktif 30 hari", availability: "ready" },
+      { label: "Hingga 12 foto", availability: "ready" },
       { label: "Main Berdua (6 permainan)", availability: "ready" },
       { label: "Desain eksklusif bertanda khusus", availability: "ready" },
       { label: "Tampil di Papan Abadi (opsional)", availability: "ready" },
@@ -92,14 +102,19 @@ export const PLANS: readonly Plan[] = [
   {
     id: "hemat",
     ...PRICING.hemat,
-    photoLimit: 8,
+    photoLimit: 15,
+    capsuleDays: 180,
+    wishLimit: 200,
     gameLimit: 6,
     voiceNote: true,
     spotify: true,
     tagline: "Paling hemat",
     features: [
       { label: "Semua isi Spesial", availability: "ready" },
-      { label: "Aktif 90 hari", availability: "ready" },
+      { label: "Aktif 90 hari (3× lebih lama)", availability: "ready" },
+      { label: "Hingga 15 foto", availability: "ready" },
+      { label: "Ucapan bareng (200 teman)", availability: "ready" },
+      { label: "Kapsul waktu (≤ 180 hari)", availability: "ready" },
       { label: "Hemat Rp15.000 dibanding 3× Spesial", availability: "ready" },
       { label: "Cuma sekitar Rp333 per hari", availability: "ready" },
     ],

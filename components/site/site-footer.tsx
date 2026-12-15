@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { CsAvatar } from "@/components/landing/cs-avatar";
 import { useLanguage } from "@/components/i18n/language-provider";
 import { CHROME_COPY } from "@/lib/i18n";
 import { MOMENTS } from "@/lib/moments";
@@ -11,6 +13,12 @@ export function SiteFooter() {
   const { lang, setLang } = useLanguage();
   const copy = CHROME_COPY[lang];
   const [rights, made] = copy.copyright.split(" · ");
+  const [adminOpen, setAdminOpen] = useState(false);
+  const adminWords = (
+    lang === "en"
+      ? "Got a question, a payment issue, or a suggestion? Send me an email, I'm happy to help!"
+      : "Ada pertanyaan, kendala pembayaran, atau saran? Kirim email aja ya, aku siap bantu!"
+  ).split(" ");
 
   return (
     <footer className="mt-24 border-t-4 border-ink bg-ink text-cream">
@@ -120,14 +128,56 @@ export function SiteFooter() {
             </li>
             {CONTACT_EMAIL ? (
               <li className="pt-1">
-                <p className="font-bold text-lime">{lang === "en" ? "Manager" : "Pengelola"}</p>
-                <p className="mt-0.5">{CONTACT_NAME}</p>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="break-all underline-offset-2 transition-colors hover:text-lime hover:underline focus-visible:text-lime focus-visible:outline-none"
+                <button
+                  type="button"
+                  onClick={() => setAdminOpen((open) => !open)}
+                  aria-expanded={adminOpen}
+                  aria-controls="kontak-admin"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-lime bg-lime px-4 py-2 text-sm font-extrabold text-ink shadow-[3px_3px_0_0_#fff4e0] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
                 >
-                  {CONTACT_EMAIL}
-                </a>
+                  {lang === "en" ? "Contact Admin" : "Kontak Admin"}
+                  <span aria-hidden="true" className={`transition-transform ${adminOpen ? "rotate-180" : ""}`}>▾</span>
+                </button>
+
+                {adminOpen ? (
+                  <div
+                    id="kontak-admin"
+                    className="sg-admin-card relative mt-3 overflow-hidden rounded-2xl border-[3px] border-cream bg-ink p-4 text-cream shadow-[5px_5px_0_0_#b6f22e]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="sg-admin-mascot relative inline-block size-16 shrink-0">
+                        <CsAvatar className="size-16 rounded-full border-[3px] border-cream" />
+                        <span aria-hidden="true" className="sg-admin-heart left-1 text-base">♥</span>
+                        <span aria-hidden="true" className="sg-admin-heart right-1 text-sm" style={{ animationDelay: "0.9s" }}>♥</span>
+                        <span aria-hidden="true" className="sg-admin-heart left-6 text-xs" style={{ animationDelay: "1.7s" }}>✦</span>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-bold text-lime">{lang === "en" ? "Manager" : "Pengelola"}</p>
+                        <p className="break-words text-sm font-bold leading-5">{CONTACT_NAME}</p>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 text-sm font-bold leading-6" aria-label={adminWords.join(" ")}>
+                      {adminWords.map((word, index) => (
+                        <span
+                          key={index}
+                          aria-hidden="true"
+                          className="sg-admin-word mr-1 inline-block"
+                          style={{ animationDelay: `${index * 0.12}s` }}
+                        >
+                          {word}
+                        </span>
+                      ))}
+                    </p>
+
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="mt-3 block break-all rounded-xl border-2 border-cream/60 px-3 py-2 text-sm underline-offset-2 transition-colors hover:border-lime hover:text-lime hover:underline focus-visible:border-lime focus-visible:text-lime focus-visible:outline-none"
+                    >
+                      ✉ {CONTACT_EMAIL}
+                    </a>
+                  </div>
+                ) : null}
               </li>
             ) : null}
           </ul>

@@ -209,7 +209,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     planId,
     musicMood,
     spotifyUrl: readSpotifyUrl(source.spotifyUrl, plan),
-    openAt: readOpenAt(source.openAt, planId === "dasar" ? 30 : 90, now),
+    openAt: readOpenAt(source.openAt, plan.capsuleDays, now),
     letter: optionalText(source.letter, 1500, "Surat penutup"),
     games,
     photoCaptions,

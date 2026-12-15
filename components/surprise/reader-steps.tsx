@@ -282,7 +282,7 @@ export function ReasonsStep({
       <p className="text-[11px] font-bold" role="status">
         {t("{opened} dari {total} kartu dibuka", { opened: openedCount, total: reasons.length })}
       </p>
-      <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2">
+      <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-2 pb-3 pt-2">
         {reasons.slice(0, visibleCount).map((reason, i) => {
           const open = opened.includes(i);
           return (

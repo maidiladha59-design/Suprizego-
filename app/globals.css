@@ -1872,3 +1872,40 @@ body {
   background-image: repeating-radial-gradient(circle, var(--sg-pat) 0 2px, transparent 2px 22px); background-size: 100% 100%; }
 :is(.sg-motif, [data-reader-screen][data-colored])[data-motif="scales"][data-motif] {
   background-image: radial-gradient(circle at 50% 100%, transparent 16px, var(--sg-pat) 17px 19px, transparent 20px); background-size: 40px 20px; }
+
+/* Revision 66: kartu balik di mode siang juga bergaris dan berbayang hitam, seperti garis putih di mode malam. */
+[data-reader-screen]:not([data-night]) .sg-card {
+  box-shadow: 4px 4px 0 0 #111 !important;
+}
+
+/* Revision 67: kartu Kontak Admin di footer (maskot + kata-kata beranimasi berulang). */
+@keyframes sg-admin-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-7px) rotate(4deg) scale(1.06); }
+}
+@keyframes sg-admin-word {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); color: #b6f22e; }
+}
+@keyframes sg-admin-heart {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+}
+@keyframes sg-admin-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+}
+.sg-admin-card { animation: sg-admin-in 0.3s ease-out both; }
+.sg-admin-mascot { animation: sg-admin-bob 1.8s ease-in-out infinite; }
+.sg-admin-word { animation: sg-admin-word 2.6s ease-in-out infinite; }
+.sg-admin-heart {
+  position: absolute;
+  top: 0;
+  color: #ff4d8d;
+  pointer-events: none;
+  animation: sg-admin-heart 2.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-admin-card, .sg-admin-mascot, .sg-admin-word, .sg-admin-heart { animation: none; }
+  .sg-admin-heart { display: none; }
+}

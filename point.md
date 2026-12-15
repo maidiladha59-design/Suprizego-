@@ -3,7 +3,7 @@ Terakhir diperbarui: 16 Desember 2026
 
 ## Konteks
 - SuprizeGo: web kejutan digital (Next.js 16 + Tailwind 4, Vercel), domain suprizego.us.ci, repo lokal C:\Users\User\Documents\Suprize...
-- Riwayat Revision 52-60 ada di Riwayat-Percakapan-Revision-60.md. Basis pekerjaan ini: SuprizeGo-12.zip.
+- Riwayat Revision 52-60 ada di Riwayat-Percakapan-Revision-60.md. Basis pekerjaan ini: SuprizeGo-13.zip.
 - Preferensi: semua poin diskusi dicatat di point.md.
 
 ## Revision 61
@@ -28,6 +28,20 @@ Chat CS: saat jawaban muncul, tampilan berhenti di pertanyaan user sehingga awal
 
 ## Revision 65
 Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. Berkas: lib/motifs.ts, app/globals.css, editor-workspace.tsx.
+
+## Revision 66
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Kartu balik di Chat Siang ikut bergaris bayangan seperti Chat Malam | Kartu di mode siang diberi bayangan hitam 4px; ruang gulir kartu dilebarkan agar bayangan tidak terpotong | app/globals.css, components/surprise/reader-steps.tsx |
+| Benefit paket Hemat 30k ditambah, tiap paket beda tingkat | Batas foto: Dasar 8, Plus 10, Spesial 12, Hemat 15. Ucapan bareng Hemat 200 teman. Kapsul waktu Hemat sampai 180 hari. Batas ini berlaku di server (bukan teks saja) | lib/plans.ts, lib/checkout-validation.ts, lib/wishes.ts, lib/cs-bot.ts, lib/site-en.ts |
+
+### Keputusan ukuran foto (Revision 66)
+- Dipilih: hasil foto tersimpan maks 1 MB lewat kompresi otomatis di browser (target sekitar 300 KB, sisi terpanjang 1600 px). Batas foto asli tetap 10 MB. Tidak ada perubahan kode.
+
+## Revision 67
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| "Pengelola" di footer diganti tombol Kontak Admin; saat diklik baru muncul nama dan email, plus kata-kata beranimasi berulang dan maskot | Tombol lime "Kontak Admin" membuka kartu: maskot Si Amplop (naik-turun berulang, hati melayang), nama pengelola, kalimat ajakan yang tiap katanya melompat bergantian terus-menerus, dan email (mailto). Animasi mati otomatis bila perangkat memakai "kurangi gerakan" | components/site/site-footer.tsx, app/globals.css |
 
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.

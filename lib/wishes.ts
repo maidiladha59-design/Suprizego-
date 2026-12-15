@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "./supabase/server";
 import type { PlanId } from "./pricing";
 
-export const WISH_LIMIT: Record<PlanId, number> = { dasar: 10, plus: 50, abadi: 100, hemat: 100 };
+export const WISH_LIMIT: Record<PlanId, number> = { dasar: 10, plus: 50, abadi: 100, hemat: 200 };
 
 export type Wish = { id: string; name: string; message: string };
 
@@ -12,7 +12,7 @@ function table() {
 }
 
 export async function listWishes(slug: string): Promise<Wish[]> {
-  const result = await table()?.select("id,name,message").eq("slug", slug).order("created_at").limit(100);
+  const result = await table()?.select("id,name,message").eq("slug", slug).order("created_at").limit(200);
   return (result?.data as Wish[] | null) ?? [];
 }
 

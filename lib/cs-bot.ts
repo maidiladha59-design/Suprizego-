@@ -184,7 +184,7 @@ const PRODUCT_INTENTS: Intent[] = [
     reply: () => {
       const [dasar, plus, spesial, hemat] = PLANS;
       return reply(
-        `Gini kak, tergantung kebutuhan 😄\n\n${PLAN_EMOJI.dasar} ${dasar!.name} (${rp(dasar!.price)}): kejutan cepat, cocok buat dikirim di hari-H.\n${PLAN_EMOJI.plus} ${plus!.name} (${rp(plus!.price)}): paling laris, ada voice note, lagu Spotify, dan link custom.\n${PLAN_EMOJI.abadi} ${spesial!.name} (${rp(spesial!.price)}): 6 permainan, desain eksklusif, dan bisa tampil di Papan Abadi.\n${PLAN_EMOJI.hemat} ${hemat!.name} (${rp(hemat!.price)}): isi sama dengan Spesial tapi aktif 90 hari, paling hemat buat yang mau lama.\n\nBingung? Mulai dari Plus aja, itu yang paling banyak dipilih 😉`,
+        `Gini kak, tergantung kebutuhan 😄\n\n${PLAN_EMOJI.dasar} ${dasar!.name} (${rp(dasar!.price)}): kejutan cepat, cocok buat dikirim di hari-H.\n${PLAN_EMOJI.plus} ${plus!.name} (${rp(plus!.price)}): paling laris, ada voice note, lagu Spotify, dan link custom.\n${PLAN_EMOJI.abadi} ${spesial!.name} (${rp(spesial!.price)}): 6 permainan, desain eksklusif, dan bisa tampil di Papan Abadi.\n${PLAN_EMOJI.hemat} ${hemat!.name} (${rp(hemat!.price)}): isi Spesial plus aktif 90 hari, hingga 15 foto, ucapan bareng 200 teman, dan kapsul waktu sampai 180 hari. Paling hemat buat yang mau lama.\n\nBingung? Mulai dari Plus aja, itu yang paling banyak dipilih 😉`,
         { link: { href: "/#harga", label: "Lihat tabel paket" } },
       );
     },
@@ -471,7 +471,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { bareng: 6, ucapan: 3, teman: 2, kolaborasi: 4, patungan: 3, grup: 3, undang: 3 },
     reply: () =>
       reply(
-        "Ucapan bareng 💬 Teman-teman bisa ikut menulis ucapan lewat tautan khusus, lalu ucapannya muncul di halaman kejutan. Jumlah penulisnya: Dasar 10, Plus 50, Spesial dan Hemat 100 orang. Belum ada moderasi otomatis, jadi bagikan tautannya ke teman yang kamu percaya ya 🤝",
+        "Ucapan bareng 💬 Teman-teman bisa ikut menulis ucapan lewat tautan khusus, lalu ucapannya muncul di halaman kejutan. Jumlah penulisnya: Dasar 10, Plus 50, Spesial 100, Hemat 200 orang. Belum ada moderasi otomatis, jadi bagikan tautannya ke teman yang kamu percaya ya 🤝",
       ),
   },
   {
