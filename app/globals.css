@@ -1594,3 +1594,32 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
 .special-day-theme:is([data-theme="lebaran"], [data-theme="halloween"], [data-theme="tahun-baru"], [data-theme="pahlawan"]) :is(.sg-bubble, [data-reader-step="greeting"] .reader-surface) {
   box-shadow: 4px 4px 0 #111111;
 }
+
+/* =====================================================================
+   Revisi 57: garis dalam hitam dan garis batas gulir dihilangkan.
+   - Kotak pembungkus permainan (garis tepi + bayangan hitam di dalam
+     bingkai pink) dibuat polos, jadi tidak ada garis ganda yang terpotong.
+   - Tepi atas/bawah area gulir memudar halus, tidak ada potongan keras.
+   (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+[data-reader-screen] [class*="rounded-[26px]"][class*="border-4"][class*="bg-candy"] {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+[data-reader-screen] .sg-stage .no-scrollbar {
+  padding-top: 0.75rem;
+  padding-bottom: 1.75rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.75rem, #000 calc(100% - 1.5rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.75rem, #000 calc(100% - 1.5rem), transparent 100%);
+}
+/* Halaman amplop tidak digulir: tanpa pemudaran, cahaya amplop tetap utuh. */
+[data-reader-screen][data-reader-step="envelope"] .sg-stage .no-scrollbar,
+[data-reader-screen] [data-envelope-page] {
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
