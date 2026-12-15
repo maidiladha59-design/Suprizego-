@@ -21,7 +21,7 @@ const spaceMono = Space_Mono({
 });
 
 const siteDescription =
-  "SuprizeGo membuat halaman kejutan personal untuk pengakuan, ulang tahun, anniversary, minta maaf, dan wisuda. Cerita, foto, musik, dan surat dalam satu link.";
+  "Bikin kejutan buat orang tersayang! Cerita, foto, musik, dan surat dalam satu link. Coba sekarang di SuprizeGo.";
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.us.ci";
 

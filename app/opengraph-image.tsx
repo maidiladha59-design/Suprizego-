@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { ogMark } from "@/lib/og-mark";
 
@@ -7,9 +9,12 @@ export const size = {
 };
 
 export const contentType = "image/png";
-export const alt = "SuprizeGo — satu link untuk kejutan personal";
+export const alt = "SuprizeGo — tak perlu pidato, biarkan linknya bercerita";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const font = await readFile(join(process.cwd(), "assets/ArchivoBlack-Regular.ttf"));
+  const pill = { display: "flex", border: "6px solid #111111", boxShadow: "8px 8px 0 #111111" } as const;
+
   return new ImageResponse(
     (
       <div
@@ -17,109 +22,40 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          position: "relative",
-          overflow: "hidden",
-          backgroundColor: "#FFF4E0",
-          padding: "58px 64px 70px",
-          fontFamily: "sans-serif",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "40px 56px 48px",
+          color: "#111111",
+          fontFamily: "Archivo",
+          backgroundColor: "#B6F22E",
+          backgroundImage: "repeating-linear-gradient(135deg, #B6F22E 0px, #B6F22E 28px, #C3F54F 28px, #C3F54F 56px)",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: -120,
-            right: -70,
-            width: 420,
-            height: 420,
-            display: "flex",
-            borderRadius: "50%",
-            backgroundColor: "#FFCA3A",
-            border: "8px solid #111111",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -150,
-            left: -90,
-            width: 360,
-            height: 360,
-            display: "flex",
-            borderRadius: "50%",
-            backgroundColor: "#B6F22E",
-            border: "8px solid #111111",
-          }}
-        />
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            position: "relative",
-            backgroundColor: "#FF8FB8",
-            border: "8px solid #111111",
-            borderRadius: "34px",
-            boxShadow: "16px 16px 0 #111111",
-            padding: "46px 52px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "22px" }}>
-            {ogMark(132)}
-            <div
-              style={{
-                display: "flex",
-                color: "#111111",
-                fontSize: "58px",
-                fontWeight: 900,
-                letterSpacing: "-3px",
-              }}
-            >
-              SUPRIZEGO
-            </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            {ogMark(92)}
+            <div style={{ display: "flex", fontSize: 46 }}>SUPRIZEGO</div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div
-                style={{
-                  display: "flex",
-                  color: "#111111",
-                  fontSize: "72px",
-                  fontWeight: 900,
-                  lineHeight: 1.02,
-                  letterSpacing: "-3px",
-                }}
-              >
-                SATU LINK.
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  color: "#111111",
-                  fontSize: "72px",
-                  fontWeight: 900,
-                  lineHeight: 1.02,
-                  letterSpacing: "-3px",
-                }}
-              >
-                BANYAK KEJUTAN.
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                color: "#111111",
-                fontSize: "25px",
-                fontWeight: 700,
-              }}
-            >
-              Cerita, foto, musik, dan surat dalam satu halaman personal.
-            </div>
+          <div style={{ ...pill, backgroundColor: "#FF8FB8", borderRadius: 18, padding: "12px 24px", fontSize: 26, transform: "rotate(2deg)" }}>
+            HALAMAN KEJUTAN INTERAKTIF
           </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
+          <div style={{ display: "flex", fontSize: 76 }}>TAK PERLU PIDATO.</div>
+          <div style={{ ...pill, backgroundColor: "#FFF4E0", borderRadius: 24, padding: "14px 30px", fontSize: 66, transform: "rotate(-1.5deg)" }}>
+            BIARKAN LINKNYA BERCERITA.
+          </div>
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ ...pill, backgroundColor: "#111111", color: "#FFF4E0", borderRadius: 20, padding: "18px 34px", fontSize: 34 }}>
+            BIKIN KEJUTANMU SEKARANG
+          </div>
+          <div style={{ display: "flex", fontSize: 34 }}>suprizego.us.ci</div>
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: "Archivo", data: font, weight: 400, style: "normal" }] },
   );
 }

@@ -40,7 +40,7 @@ export function AnnouncementBar({ occurrences }: { occurrences: ReturnType<typeo
 
   return (
     <>
-      <div className="border-b-4 border-ink bg-[#ff9e7a]">
+      <div className="border-b-4 border-ink bg-[#ff6a3d]">
         <Link
           href="/buat"
           className="mx-auto grid w-full max-w-md grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 text-left text-ink focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-ink"

@@ -746,7 +746,14 @@ function ClosingStep({
     if (!card || busy !== "idle") return;
     setBusy("share");
     try {
-      const result = await shareMemoryCard(card.blob, recipient, `Kartu kenangan untuk ${recipient}`);
+      const site = window.location.origin;
+      // Disalin supaya bisa ditempel di stiker tautan Instagram (tidak ditunggu agar menu bagikan tetap terbuka).
+      void navigator.clipboard?.writeText(site).catch(() => {});
+      const result = await shareMemoryCard(
+        card.blob,
+        recipient,
+        `Aku baru dapat kejutan seru! Mau bikin juga buat orang tersayang? Cerita, foto, musik, dan surat dalam satu link. Coba di ${site}`,
+      );
       if (result === "downloaded") {
         pushToast({
           icon: "frame",

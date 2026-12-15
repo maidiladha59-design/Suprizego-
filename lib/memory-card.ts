@@ -302,6 +302,12 @@ function drawCard(
     }
   }
 
+  // Isi kartu diperkecil sedikit supaya ajakan di bawah punya ruang.
+  const scale = 0.93;
+  context.save();
+  context.translate((WIDTH * (1 - scale)) / 2, 0);
+  context.scale(scale, scale);
+
   // Baris atas: pita momen + tanggal
   context.textAlign = "left";
   context.font = `900 42px ${fonts.display}`;
@@ -445,22 +451,30 @@ function drawCard(
     });
   }
 
-  // Footer merek
-  context.fillStyle = INK;
-  context.fillRect(0, HEIGHT - 96, WIDTH, 96);
-  context.fillStyle = LIME;
-  context.textAlign = "left";
-  context.font = `900 44px ${fonts.display}`;
-  context.fillText("SUPRIZEGO", 60, HEIGHT - 38);
-  context.textAlign = "right";
-  context.font = `700 28px ${fonts.mono}`;
+  context.restore();
+
+  // Ajakan + alamat web. Ditulis di gambar karena Story sering membuang teks kiriman.
   let host = "suprizego.us.ci";
   try {
     host = new URL(input.pageUrl).host || host;
   } catch {
     /* pakai bawaan */
   }
-  context.fillText(`bikin punyamu di ${host}`, WIDTH - 60, HEIGHT - 42);
+  const top = HEIGHT - 196;
+  context.fillStyle = INK;
+  context.fillRect(0, top, WIDTH, 196);
+  context.textAlign = "center";
+  context.fillStyle = CREAM;
+  context.font = `900 42px ${fonts.display}`;
+  context.fillText(fitText(context, "MAU BIKIN KEJUTAN KAYAK GINI?", WIDTH - 80), WIDTH / 2, top + 64);
+  context.font = `900 46px ${fonts.display}`;
+  const link = fitText(context, `Bikin di ${host}`, WIDTH - 160);
+  const linkWidth = context.measureText(link).width + 90;
+  roundedRect(context, (WIDTH - linkWidth) / 2, top + 92, linkWidth, 80, 40);
+  context.fillStyle = LIME;
+  context.fill();
+  context.fillStyle = INK;
+  context.fillText(link, WIDTH / 2, top + 147);
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement) {

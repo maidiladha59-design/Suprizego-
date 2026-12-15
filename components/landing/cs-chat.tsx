@@ -59,6 +59,32 @@ export function CsChatPanel() {
     panelRef.current?.focus();
   }, []);
 
+  // Keyboard HP tidak mengecilkan 100dvh, jadi tinggi chat mengikuti area layar yang benar-benar terlihat.
+  const [view, setView] = useState<{ top: number; height: number } | null>(null);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const update = () => {
+      if (viewport) setView({ top: viewport.offsetTop, height: viewport.height });
+    };
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    return () => {
+      document.body.style.overflow = previous;
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  const compact = view !== null && view.height < 520;
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [view?.height]);
+
   function send(question: string) {
     const clean = question.trim();
     if (!clean || typing) return;
@@ -91,13 +117,17 @@ export function CsChatPanel() {
 
   return (
     <div
+      className="fixed inset-x-0 top-0 z-[60] flex h-dvh items-center justify-center bg-cream p-2 sm:p-6"
+      style={view ? { top: view.top, height: view.height } : undefined}
+    >
+    <div
       ref={panelRef}
       tabIndex={-1}
       role="dialog"
       aria-label="Customer Service SuprizeGo"
-      className="mx-auto flex h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] border-4 border-ink bg-paper text-ink outline-none sm:h-[min(44rem,calc(100dvh-3rem))] sm:shadow-hard-lg"
+      className="mx-auto flex h-full w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] border-4 border-ink bg-paper text-ink outline-none sm:max-h-[44rem] sm:shadow-hard-lg"
     >
-      <header className="flex items-center gap-3 border-b-4 border-ink px-3 py-3">
+      <header className={`flex items-center gap-3 border-b-4 border-ink px-3 ${compact ? "py-1.5" : "py-3"}`}>
         <button type="button" onClick={reset} aria-label="Mulai obrolan baru" className={ROUND_BUTTON}>
           <ArrowLeftIcon className="size-5" />
         </button>
@@ -148,7 +178,7 @@ export function CsChatPanel() {
       </div>
 
       <div className="border-t-4 border-ink p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className={`gap-2 overflow-x-auto pb-2 ${compact ? "hidden" : "flex"}`}>
           {[...QUICK_QUESTIONS, ...FUN_QUESTIONS].map((q) => (
             <button key={q} type="button" onClick={() => send(q)} className="shrink-0 rounded-full border-[3px] border-ink bg-white px-3 py-1.5 text-xs font-bold">
               {q}
@@ -169,10 +199,11 @@ export function CsChatPanel() {
             Kirim
           </button>
         </form>
-        <p className="mt-2 text-[11px] leading-4 text-ink-soft">
+        <p className={`mt-2 text-[11px] leading-4 text-ink-soft ${compact ? "hidden" : ""}`}>
           Jawaban diambil dari daftar yang sudah disiapkan. Jangan kirim password, OTP, atau data kartu.
         </p>
       </div>
+    </div>
     </div>
   );
 }

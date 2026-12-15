@@ -50,7 +50,7 @@ export function PaymentResultView({
 
   if (result.status === "active") {
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-      `Ada kejutan buat kamu di SuprizeGo. Buka ya: ${result.pageUrl}`,
+      `Ada kejutan buat kamu! Buka ya: ${result.pageUrl}\n\nMau bikin juga buat orang tersayang? Coba SuprizeGo: ${new URL(result.pageUrl).origin}`,
     )}`;
     return (
       <main className="min-h-svh bg-paper bg-dots-soft px-4 py-8 sm:py-12">
