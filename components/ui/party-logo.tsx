@@ -36,7 +36,7 @@ const PIECES: Decor[] = Array.from({ length: 16 }, (_, i) => {
   return {
     dx: Math.round(Math.cos(angle) * reach),
     dy: Math.round(Math.sin(angle) * reach * 0.85),
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? "#B6F22E",
     rot: (i % 2 ? 1 : -1) * (180 + i * 40),
     delay: (i % 4) * 0.04,
     round: i % 3 === 0 ? 1 : 0,
@@ -62,6 +62,7 @@ function vars(values: Decor): CSSProperties {
   const style: Record<string, string | number> = {};
   for (const key of Object.keys(values)) {
     const value = values[key];
+    if (value === undefined) continue;
     style[`--${key}`] = typeof value === "number" ? `${value}${UNITS[key] ?? ""}` : value;
   }
   return style as CSSProperties;
