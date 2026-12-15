@@ -2,21 +2,9 @@
 
 import { useEffect } from "react";
 import { useLanguage } from "@/components/i18n/language-provider";
-import { READER_EN } from "@/lib/reader-en";
-import { SITE_EN, SITE_EN_PATTERNS } from "@/lib/site-en";
-import { SITE_EN_2, translateDynamic } from "@/lib/site-en-2";
 
 const ATTRS = ["placeholder", "aria-label", "alt", "title"] as const;
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "PRE"]);
-
-function translate(raw: string): string | null {
-  const key = raw.replace(/\s+/g, " ").trim();
-  if (!key) return null;
-  const hit = SITE_EN[key] ?? SITE_EN_2[key] ?? READER_EN[key] ?? translateDynamic(key);
-  if (hit) return hit;
-  for (const [pattern, to] of SITE_EN_PATTERNS) if (pattern.test(key)) return key.replace(pattern, to);
-  return null;
-}
 
 /**
  * Menerjemahkan teks tetap di seluruh halaman saat bahasa Inggris dipilih.
@@ -31,6 +19,10 @@ export function PageTranslator() {
     const touchedText = new Set<Text>();
     const touchedEls = new Set<Element>();
     let busy = false;
+    let cancelled = false;
+    let observer: MutationObserver | undefined;
+    // Kamus diunduh hanya saat bahasa Inggris dipilih.
+    let translate: (raw: string) => string | null = () => null;
 
     function applyText(node: Text) {
       if (lang !== "en") return;
@@ -88,26 +80,31 @@ export function PageTranslator() {
 
     if (lang !== "en") return restore;
 
-    walk(document.body);
-    const observer = new MutationObserver((mutations) => {
-      if (busy) return;
-      busy = true;
-      for (const m of mutations) {
-        if (m.type === "characterData") applyText(m.target as Text);
-        else if (m.type === "attributes") applyAttrs(m.target as Element);
-        else m.addedNodes.forEach((n) => walk(n));
-      }
-      busy = false;
-    });
-    observer.observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: [...ATTRS],
+    void import("@/lib/translate").then((dictionary) => {
+      if (cancelled) return;
+      translate = dictionary.translate;
+      walk(document.body);
+      observer = new MutationObserver((mutations) => {
+        if (busy) return;
+        busy = true;
+        for (const m of mutations) {
+          if (m.type === "characterData") applyText(m.target as Text);
+          else if (m.type === "attributes") applyAttrs(m.target as Element);
+          else m.addedNodes.forEach((n) => walk(n));
+        }
+        busy = false;
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [...ATTRS],
+      });
     });
     return () => {
-      observer.disconnect();
+      cancelled = true;
+      observer?.disconnect();
       restore();
     };
   }, [lang]);

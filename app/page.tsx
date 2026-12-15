@@ -12,12 +12,16 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { getSpecialDayOccurrences } from "@/lib/special-days";
 
+// Perbarui hitung mundur di server tiap jam.
+export const revalidate = 3600;
+
 export default function HomePage() {
+  const occurrences = getSpecialDayOccurrences();
   return (
     <>
       <SiteHeader />
       <main>
-        <AnnouncementBar />
+        <AnnouncementBar occurrences={occurrences} />
         <Hero />
         <MarqueeBand />
         <MomentsSection />

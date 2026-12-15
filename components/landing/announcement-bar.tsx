@@ -1,14 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { CsChat } from "@/components/landing/cs-chat";
 import { ArrowRightIcon, SpecialDayIcon } from "@/components/ui/icons";
 import { getSpecialDayOccurrences } from "@/lib/special-days";
 
+// Chat dimuat belakangan supaya halaman pertama lebih ringan.
+const CsChat = dynamic(() => import("@/components/landing/cs-chat").then((m) => m.CsChat), { ssr: false });
+
 /** Hari spesial terdekat yang sedang musim, sebagai "id|sisaHari". */
 function nearest(): string {
-  const next = getSpecialDayOccurrences()
+  return pick(getSpecialDayOccurrences());
+}
+
+function pick(occurrences: ReturnType<typeof getSpecialDayOccurrences>): string {
+  const next = [...occurrences]
     .filter((o) => o.status === "musim" && o.daysUntil >= 0)
     .sort((a, b) => a.daysUntil - b.daysUntil)[0];
   return next ? `${next.day.id}|${next.daysUntil}` : "";
@@ -19,8 +26,9 @@ function subscribe(onChange: () => void) {
   return () => window.clearInterval(timer);
 }
 
-export function AnnouncementBar() {
-  const snapshot = useSyncExternalStore(subscribe, nearest, () => "");
+export function AnnouncementBar({ occurrences }: { occurrences: ReturnType<typeof getSpecialDayOccurrences> }) {
+  // Server memakai data yang sama dengan HTML, jadi teks tidak berganti saat halaman dimuat.
+  const snapshot = useSyncExternalStore(subscribe, nearest, () => pick(occurrences));
   const [id, days] = snapshot.split("|");
   const day = getSpecialDayOccurrences().find((o) => o.day.id === id)?.day;
 
