@@ -11,7 +11,7 @@ import {
 } from "react";
 import { SiteHeader } from "@/components/site/site-header";
 import { PhotoReader } from "@/components/editor/photo-reader";
-import { OpeningEnvelope } from "@/components/ui/opening-envelope";
+import { EnvelopePage } from "@/components/ui/envelope-page";
 import { PartyLogo } from "@/components/ui/party-logo";
 import {
   ArrowRightIcon,
@@ -19,7 +19,7 @@ import {
   PlayIcon,
   SpecialDayIcon,
 } from "@/components/ui/icons";
-import { buildFlowSteps } from "@/lib/flow";
+import { buildFlowSteps, getStepMode } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
 import {
   downloadMemoryCard,
@@ -52,6 +52,7 @@ import { SgIcon } from "@/components/ui/sg-icons";
 import { useToast } from "@/components/ui/toast";
 import {
   Ambient,
+  ChatMalamStep,
   GreetingStep,
   LetterStep,
   ReasonsStep,
@@ -152,9 +153,13 @@ export function SurpriseReader({
     reasons: reasons.length > 0,
     voice: Boolean(page.voiceUrl),
     games: hasGames,
+    chatmalam: getReaderMode(page) === "day",
   });
   const { activeId: activeStep, runId, next, restart } = useFlowController(steps);
   const progress = steps.indexOf(activeStep) + 1;
+  // Mode tiap halaman: amplop selalu siang, Chat Malam selalu gelap, sisanya mengikuti pilihan.
+  const stepMode = getStepMode(activeStep, mode);
+  const stepNight = stepMode === "night";
   const builtInMusic = page.musicMood ?? "tanpa";
   const hasBuiltInMusic = !page.musicUrl && builtInMusic !== "tanpa";
   const hasMusic = Boolean(page.musicUrl) || hasBuiltInMusic;
@@ -233,11 +238,11 @@ export function SurpriseReader({
     onRestart?.();
   }
 
-  const screenBackground = night
+  const screenBackground = stepNight
     ? "#111111"
     : (specialTheme?.screen ?? (activeStep === "photo" ? "#FF8FB8" : theme.screen));
-  const screenText = night ? "#FFF4E0" : (specialTheme?.text ?? theme.text);
-  const patterned = Boolean(specialTheme) && !night;
+  const screenText = stepNight ? "#FFF4E0" : (specialTheme?.text ?? theme.text);
+  const patterned = Boolean(specialTheme) && !stepNight;
 
   const screen = (
     <div
@@ -252,8 +257,8 @@ export function SurpriseReader({
         data-reader-screen
         data-grow={embedded ? undefined : "true"}
         data-reader-step={activeStep}
-        data-mode={mode}
-        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${patterned ? "special-day-pattern" : ""}`}
+        data-mode={stepMode}
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-300 ${patterned ? "special-day-pattern" : ""}`}
         data-pattern={patterned ? specialTheme?.pattern : undefined}
         data-colored={specialTheme ? undefined : "true"}
         style={{
@@ -296,6 +301,7 @@ export function SurpriseReader({
         >
           <FlowProgress progress={progress} total={steps.length} />
           <div className="flex items-center gap-2">
+            {activeStep !== "envelope" && activeStep !== "chatmalam" ? (
             <button
               type="button"
               onClick={toggleMode}
@@ -304,6 +310,7 @@ export function SurpriseReader({
             >
               <SgIcon name={night ? "sun" : "moon"} className="size-5" />
             </button>
+            ) : null}
             {hasMusic && activeStep !== "envelope" ? (
               <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
             ) : null}
@@ -315,42 +322,39 @@ export function SurpriseReader({
           className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
           {activeStep === "envelope" ? (
-            <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto text-center [justify-content:safe_center]">
-              <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">
-                {specialTheme?.openingKicker ?? t("Ada titipan buat…")}
-              </span>
-              <h1 className="mt-5 max-w-full break-words font-display text-5xl uppercase leading-[0.95] tracking-[-0.03em]">
-                {recipient}
-              </h1>
-              {specialTheme ? (
-                <>
-                  <div
-                    className="mt-4 flex items-center justify-center gap-3"
-                    data-special-day-icons
-                    aria-hidden="true"
-                  >
-                    {specialTheme.icons.map((icon) => (
-                      <span
-                        key={icon}
-                        className="grid size-8 place-items-center rounded-full border-[3px] border-current bg-paper text-ink shadow-[3px_3px_0_0_#111]"
-                      >
-                        <SpecialDayIcon icon={icon} className="size-4" />
-                      </span>
-                    ))}
-                  </div>
-                  <p className="mt-3 max-w-[270px] text-[12px] font-bold leading-[1.45]">
-                    {specialTheme.openingCopy}
-                  </p>
-                </>
-              ) : null}
-              <OpeningEnvelope
-                className={specialTheme ? "mt-5" : "mt-7"}
-                captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
-                idleCaption={t("Ketuk amplopnya")}
-                onTap={tapEnvelope}
-                onOpened={next}
-              />
-            </div>
+            <EnvelopePage
+              kicker={specialTheme?.openingKicker ?? t("Ada titipan buat…")}
+              recipient={recipient}
+              seed={`${recipient}|${page.moment}|${page.specialDay ?? ""}`}
+              screenColor={screenBackground}
+              themed={Boolean(specialTheme)}
+              idleCaption={t("Ketuk amplopnya")}
+              onTap={tapEnvelope}
+              onOpened={next}
+              extra={
+                specialTheme ? (
+                  <>
+                    <div
+                      className="mt-4 flex items-center justify-center gap-3"
+                      data-special-day-icons
+                      aria-hidden="true"
+                    >
+                      {specialTheme.icons.map((icon) => (
+                        <span
+                          key={icon}
+                          className="grid size-8 place-items-center rounded-full border-[3px] border-current bg-paper text-ink shadow-[3px_3px_0_0_#111]"
+                        >
+                          <SpecialDayIcon icon={icon} className="size-4" />
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-3 max-w-[270px] text-[12px] font-bold leading-[1.45]">
+                      {specialTheme.openingCopy}
+                    </p>
+                  </>
+                ) : null
+              }
+            />
           ) : null}
 
           {activeStep === "greeting" ? (
@@ -360,6 +364,15 @@ export function SurpriseReader({
               sender={sender}
               label={readerLabel}
               dateLabel={getReaderDateLabel(page)}
+              onContinue={next}
+            />
+          ) : null}
+
+          {activeStep === "chatmalam" ? (
+            <ChatMalamStep
+              moment={page.moment}
+              recipient={recipient}
+              sender={sender}
               onContinue={next}
             />
           ) : null}
@@ -405,7 +418,7 @@ export function SurpriseReader({
 
           {activeStep === "games" ? (
             <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
-              <div className={night ? "rounded-2xl bg-paper p-3 text-ink" : ""}>
+              <div className={stepNight ? "rounded-2xl bg-paper p-3 text-ink" : ""}>
                 <MainBerduaPlayer
                   games={playableGames}
                   photoUrls={page.photoUrls}

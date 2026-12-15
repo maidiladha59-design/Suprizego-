@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CsAvatar } from "@/components/landing/cs-avatar";
 import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
@@ -19,8 +20,25 @@ const GREETING: Message = {
 const ROUND_BUTTON =
   "grid size-11 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
+/** Tombol Chat CS mengarah ke halaman khusus Customer Service. */
 export function CsChat() {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  if (pathname === "/bantuan") return null;
+  return (
+    <Link
+      href="/bantuan"
+      prefetch
+      aria-label="Buka halaman Customer Service"
+      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 size-16 overflow-hidden rounded-full border-4 border-ink bg-white p-0 text-ink shadow-hard-md transition-transform hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
+    >
+      <CsAvatar className="size-full" />
+    </Link>
+  );
+}
+
+/** Isi chat CS, tampil penuh di halaman /bantuan. */
+export function CsChatPanel() {
+
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
@@ -35,17 +53,11 @@ export function CsChat() {
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages, typing, open]);
+  }, [messages, typing]);
 
   useEffect(() => {
-    if (!open) return;
     panelRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, []);
 
   function send(question: string) {
     const clean = question.trim();
@@ -77,26 +89,13 @@ export function CsChat() {
     send(text);
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Buka chat bantuan"
-        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 size-16 overflow-hidden rounded-full border-4 border-ink bg-white p-0 text-ink shadow-hard-md transition-transform hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
-      >
-        <CsAvatar className="size-full" />
-      </button>
-    );
-  }
-
   return (
     <div
       ref={panelRef}
       tabIndex={-1}
       role="dialog"
-      aria-label="Chat bantuan SuprizeGo"
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[80dvh] flex-col overflow-hidden rounded-t-[1.5rem] border-4 border-b-0 border-ink bg-paper text-ink outline-none sm:inset-x-auto sm:right-4 sm:bottom-4 sm:h-[34rem] sm:max-h-[85dvh] sm:w-96 sm:rounded-[1.5rem] sm:border-b-4 sm:shadow-hard-lg"
+      aria-label="Customer Service SuprizeGo"
+      className="mx-auto flex h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] border-4 border-ink bg-paper text-ink outline-none sm:h-[min(44rem,calc(100dvh-3rem))] sm:shadow-hard-lg"
     >
       <header className="flex items-center gap-3 border-b-4 border-ink px-3 py-3">
         <button type="button" onClick={reset} aria-label="Mulai obrolan baru" className={ROUND_BUTTON}>
@@ -107,9 +106,9 @@ export function CsChat() {
           <p className="font-display text-lg uppercase leading-6">CS SuprizeGo</p>
           <p className="text-xs font-bold text-ink-soft">Si Amplop · balasan otomatis</p>
         </div>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Tutup chat" className={ROUND_BUTTON}>
+        <Link href="/" aria-label="Tutup chat dan kembali ke beranda" className={ROUND_BUTTON}>
           <CloseIcon className="size-5" />
-        </button>
+        </Link>
       </header>
 
       <div ref={logRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-3">
@@ -121,7 +120,7 @@ export function CsChat() {
             >
               {m.text}
               {m.link ? (
-                <Link href={m.link.href} onClick={() => setOpen(false)} className="mt-2 block underline underline-offset-4">
+                <Link href={m.link.href} className="mt-2 block underline underline-offset-4">
                   {m.link.label}
                 </Link>
               ) : null}
