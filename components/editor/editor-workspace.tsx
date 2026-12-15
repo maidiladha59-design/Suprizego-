@@ -756,8 +756,8 @@ export function EditorWorkspace({
               })}
             </div>
 
-            <p className="mt-5 text-xs font-bold uppercase">Pola latar</p>
-            <div role="group" aria-label="Pola latar" className="mt-2 grid grid-cols-3 gap-2">
+            <p className="mt-5 text-xs font-bold uppercase">Pola latar ({MOTIFS.length} pilihan, geser ke bawah)</p>
+            <div role="group" aria-label="Pola latar" className="mt-2 grid max-h-[22rem] grid-cols-3 gap-2 overflow-y-auto overscroll-contain p-1.5">
               {MOTIFS.map((motif) => {
                 const selected = motif.id === normalizeMotif(draft.motif);
                 return (
@@ -770,7 +770,7 @@ export function EditorWorkspace({
                     className={`sg-motif min-h-16 rounded-xl border-[3px] border-ink p-1 text-[11px] font-bold ${selected ? "-translate-y-0.5 shadow-[4px_4px_0_0_#111]" : ""}`}
                     style={{ backgroundColor: design.screen, color: design.text }}
                   >
-                    <span className="rounded-full bg-paper px-2 py-0.5 text-ink">{motif.name}</span>
+                    <span className="inline-block rounded-lg bg-paper px-1.5 py-0.5 leading-tight text-ink">{motif.name}</span>
                   </button>
                 );
               })}

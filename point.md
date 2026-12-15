@@ -26,6 +26,9 @@ Build Vercel Revision 62 gagal: `motif` belum ada di tipe SurprisePage. Diperbai
 ## Revision 64
 Chat CS: saat jawaban muncul, tampilan berhenti di pertanyaan user sehingga awal jawaban terbaca (components/landing/cs-chat.tsx).
 
+## Revision 65
+Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. Berkas: lib/motifs.ts, app/globals.css, editor-workspace.tsx.
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 
