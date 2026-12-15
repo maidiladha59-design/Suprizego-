@@ -1191,21 +1191,21 @@
   padding-inline: 1.25rem;
 }
 
-/* 2) Semua halaman sama besar: bingkai tinggi tetap (dihitung dari tinggi
-      layar dikurangi navbar), isi yang kepanjangan menggulir di dalam bingkai. */
+/* 2) Semua halaman sama besar dan tinggi (vertikal). Tinggi minimum sama di
+      semua langkah; kalau isinya lebih panjang, bingkai ikut memanjang
+      sehingga tidak ada bagian yang terpotong. */
 div:has(> [data-reader-screen][data-grow]) {
-  height: max(600px, calc(100svh - 8rem));
-  max-height: 780px;
-  min-height: 0;
+  height: auto;
+  min-height: max(700px, calc(100svh - 5.5rem));
 }
 [data-grow] .sg-stage {
-  flex: 1 1 0%;
+  flex: 1 0 auto;
   min-height: 0;
 }
 [data-grow] .sg-stage .no-scrollbar {
   overflow-x: hidden;
-  overflow-y: auto;
-  flex: 1 1 0%;
+  overflow-y: visible;
+  flex: 1 0 auto;
 }
 
 /* 3) Halaman terakhir (kartu kenangan) dipadatkan: gambar kecil di kiri,

@@ -268,6 +268,13 @@ export function ReasonsStep({
   const { shots, fire } = useCannons();
   const openedCount = reasons.filter((_, i) => opened.includes(i)).length;
   const done = openedCount === reasons.length;
+  // Kartu muncul satu per satu: kartu berikutnya tampil setelah kartu sebelumnya dibalik.
+  const visibleCount = Math.min(openedCount + 1, reasons.length);
+  const listEnd = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (visibleCount > 1) listEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [visibleCount]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 text-center">
@@ -276,7 +283,7 @@ export function ReasonsStep({
         {t("{opened} dari {total} kartu dibuka", { opened: openedCount, total: reasons.length })}
       </p>
       <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2">
-        {reasons.map((reason, i) => {
+        {reasons.slice(0, visibleCount).map((reason, i) => {
           const open = opened.includes(i);
           return (
             <button
@@ -293,7 +300,7 @@ export function ReasonsStep({
                   fire(i % 2 === 0 ? "left" : "right", 20);
                 }
               }}
-              style={open ? undefined : { animationDelay: `${i * 0.45}s` }}
+              style={open ? undefined : { animationDelay: "0.2s" }}
               className={`sg-card ${open ? "" : "sg-wiggle"} flex min-h-[72px] w-full items-center justify-center rounded-2xl border-4 px-4 py-3 text-[13px] font-bold leading-5 ${
                 open ? "reader-surface reader-flip border-ink" : "border-ink bg-candy text-ink"
               }`}
@@ -309,6 +316,7 @@ export function ReasonsStep({
             </button>
           );
         })}
+        <div ref={listEnd} aria-hidden="true" />
       </div>
       <CardCannons shots={shots} />
       <NextButton label={t("Lanjut")} disabled={!done} onClick={onContinue} />
