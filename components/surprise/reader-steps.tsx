@@ -103,53 +103,6 @@ export function GreetingStep({
   );
 }
 
-const NIGHT_LINES: Record<MomentId, readonly string[]> = {
-  pengakuan: ["Udah malam. Kamu masih melek?", "Ada yang belum sempat aku bilang tadi."],
-  "ulang-tahun": ["Udah larut. Hari spesialmu belum habis.", "Ada satu doa yang aku simpan buat tengah malam."],
-  anniversary: ["Udah malam. Kamu masih inget hari ini?", "Aku masih senyum-senyum sendiri mikirin kita."],
-  "minta-maaf": ["Udah malam. Maaf kalau ganggu.", "Aku nggak bisa tidur sebelum jujur sama kamu."],
-  wisuda: ["Udah larut. Kamu masih ngerayain?", "Tarik napas dulu. Ada yang mau aku bilang."],
-};
-
-/** Chat Malam: halaman gelap tersendiri, terpisah dari amplop. */
-export function ChatMalamStep({
-  moment,
-  recipient,
-  sender,
-  onContinue,
-}: {
-  moment: MomentId;
-  recipient: string;
-  sender: string;
-  onContinue: () => void;
-}) {
-  const { t } = useLanguage();
-  const lines = [t("{recipient}, udah tidur?", { recipient }), ...NIGHT_LINES[moment].map((line) => t(line))];
-  return (
-    <div className="flex min-h-0 flex-1 flex-col justify-between gap-4 text-center">
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div className="my-auto space-y-3 py-2">
-          <div className="demo-float flex justify-center" aria-hidden="true">
-            <Logo size={72} />
-          </div>
-          <h2 className="font-display text-2xl uppercase leading-8">{t("Chat malam")}</h2>
-          {lines.map((text, i) => (
-            <div
-              key={text}
-              className="reader-surface animate-pop-in rounded-2xl px-4 py-3 text-left"
-              style={{ animationDelay: `${0.25 + i * 0.6}s` }}
-            >
-              <p className="font-display text-[10px] uppercase">{sender}</p>
-              <p className="mt-1 break-words text-[13px] font-bold leading-5">{text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      <NextButton label={t("Balas: aku di sini")} onClick={onContinue} />
-    </div>
-  );
-}
-
 /** Memunculkan isi satu per satu. Mode malam menampilkan jeda "sedang mengetik". */
 function useReveal(total: number) {
   const [count, setCount] = useState(1);

@@ -1324,11 +1324,11 @@ div:has(> [data-reader-screen][data-grow]) {
 
 /* Pratinjau di editor: bingkai lebih tinggi supaya isi tidak terpotong. */
 .sg-preview-phone > div {
-  height: 740px;
+  min-height: 740px;
 }
 @media (min-width: 1024px) {
   .sg-preview-phone > div {
-    height: max(640px, min(740px, calc(100svh - 9rem)));
+    min-height: max(640px, min(740px, calc(100svh - 9rem)));
   }
 }
 
@@ -1391,7 +1391,6 @@ div:has(> [data-reader-screen][data-grow]) {
     will-change: opacity, transform;
   }
   [data-reader-step="greeting"] .sg-stage,
-  [data-reader-step="chatmalam"] .sg-stage,
   [data-reader-step="story"] .sg-stage { animation-name: sg-r50-in-side; }
   [data-reader-step="letter"] .sg-stage { animation-name: sg-r50-in; transform-origin: top; }
   .sg-bubble, .sg-line { animation: sg-r50-in-side 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -1399,6 +1398,32 @@ div:has(> [data-reader-screen][data-grow]) {
 @keyframes sg-r50-in { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); } }
 @keyframes sg-r50-in-side { from { opacity: 0; transform: translate3d(-18px, 0, 0); } }
 
-/* Halaman amplop dan Chat Malam punya latar sendiri, berganti halus. */
+/* Latar tiap halaman berganti halus. */
 [data-reader-screen] { transition: background-color 240ms ease, color 240ms ease; }
-[data-reader-step="chatmalam"] .reader-surface { border: 3px solid #fff4e0; box-shadow: 4px 4px 0 #b6f22e; }
+
+/* =====================================================================
+   Revisi 51: Chat Malam diselipkan di desain siang dihapus. Bingkai pink
+   (amplop) selalu menyatu: tinggi mengikuti isi, tanpa gulir di dalamnya,
+   juga di demo beranda, pratinjau editor, dan halaman amplop lain.
+   Kalau isi tidak muat, bingkai dipanjangkan.
+   ===================================================================== */
+div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+  height: auto;
+  min-height: 640px;
+}
+/* Pratinjau editor sedikit lebih tinggi daripada demo beranda. */
+.sg-preview-phone > div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+  min-height: 740px;
+}
+@media (min-width: 1024px) {
+  .sg-preview-phone > div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+    min-height: max(640px, min(740px, calc(100svh - 9rem)));
+  }
+}
+[data-grow][data-embedded] .sg-stage h1 { font-size: 3rem; }
+[data-grow] .sg-stage,
+[data-grow] [data-envelope-page] {
+  min-height: 0;
+  overflow: visible;
+}
+[data-grow] [data-envelope-page] { flex: 1 0 auto; padding-block: 0.5rem; }

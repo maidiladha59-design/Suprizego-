@@ -52,7 +52,6 @@ import { SgIcon } from "@/components/ui/sg-icons";
 import { useToast } from "@/components/ui/toast";
 import {
   Ambient,
-  ChatMalamStep,
   GreetingStep,
   LetterStep,
   ReasonsStep,
@@ -153,11 +152,10 @@ export function SurpriseReader({
     reasons: reasons.length > 0,
     voice: Boolean(page.voiceUrl),
     games: hasGames,
-    chatmalam: getReaderMode(page) === "day",
   });
   const { activeId: activeStep, runId, next, restart } = useFlowController(steps);
   const progress = steps.indexOf(activeStep) + 1;
-  // Mode tiap halaman: amplop selalu siang, Chat Malam selalu gelap, sisanya mengikuti pilihan.
+  // Mode tiap halaman: amplop selalu siang, sisanya mengikuti pilihan.
   const stepMode = getStepMode(activeStep, mode);
   const stepNight = stepMode === "night";
   const builtInMusic = page.musicMood ?? "tanpa";
@@ -246,8 +244,9 @@ export function SurpriseReader({
 
   const screen = (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "min-h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
       data-theme={page.specialDay ?? undefined}
+      data-reader-frame={embedded ? "embedded" : "full"}
       style={specialDayStyle}
       onClickCapture={(event) => {
         if ((event.target as Element).closest("button:not([data-answer])")) playSfx("tap");
@@ -255,7 +254,8 @@ export function SurpriseReader({
     >
       <div
         data-reader-screen
-        data-grow={embedded ? undefined : "true"}
+        data-grow="true"
+        data-embedded={embedded ? "true" : undefined}
         data-reader-step={activeStep}
         data-mode={stepMode}
         className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-300 ${patterned ? "special-day-pattern" : ""}`}
@@ -301,7 +301,7 @@ export function SurpriseReader({
         >
           <FlowProgress progress={progress} total={steps.length} />
           <div className="flex items-center gap-2">
-            {activeStep !== "envelope" && activeStep !== "chatmalam" ? (
+            {activeStep !== "envelope" ? (
             <button
               type="button"
               onClick={toggleMode}
@@ -364,15 +364,6 @@ export function SurpriseReader({
               sender={sender}
               label={readerLabel}
               dateLabel={getReaderDateLabel(page)}
-              onContinue={next}
-            />
-          ) : null}
-
-          {activeStep === "chatmalam" ? (
-            <ChatMalamStep
-              moment={page.moment}
-              recipient={recipient}
-              sender={sender}
               onContinue={next}
             />
           ) : null}
