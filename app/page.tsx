@@ -1,4 +1,3 @@
-import { AmbientPopups } from "@/components/landing/ambient-popups";
 import { AnnouncementBar } from "@/components/landing/announcement-bar";
 import { Hero } from "@/components/landing/hero";
 import { MarqueeBand } from "@/components/landing/marquee-band";
@@ -16,7 +15,6 @@ import { getSpecialDayOccurrences } from "@/lib/special-days";
 export default function HomePage() {
   return (
     <>
-      <AmbientPopups />
       <SiteHeader />
       <main>
         <AnnouncementBar />

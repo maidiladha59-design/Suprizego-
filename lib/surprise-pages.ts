@@ -13,7 +13,8 @@ import { MEDIA_BUCKET, getSupabaseAdmin } from "./supabase/server";
 import type { Database } from "./supabase/database.types";
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
-const SLUG_PATTERN = /^[A-Za-z0-9]{10,64}$/;
+// Link acak (huruf/angka) atau link custom.
+const SLUG_PATTERN = /^([A-Za-z0-9]{10,64}|[a-z0-9][a-z0-9-]{2,28}[a-z0-9])$/;
 
 export type SurprisePageState =
   | { status: "active"; page: SurprisePage }
@@ -117,6 +118,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       musicUrl: null,
       musicMood: normalizeMusicMood(data.musicMood),
       question: readNullableText(data.question, 80),
+      closingNote: readNullableText(data.closingNote, 500),
       dateLabel: readNullableText(data.dateLabel, 10),
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,

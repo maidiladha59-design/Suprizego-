@@ -931,8 +931,8 @@
   .sg-toast[data-leaving="true"] { animation: sg-toast-out 0.26s ease-in both; }
   .sg-toast-icon { animation: sg-toast-wiggle 1.2s ease-in-out 0.4s 2; }
 }
-@keyframes sg-toast-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } }
-@keyframes sg-toast-out { to { opacity: 0; transform: translateY(16px) scale(0.95); } }
+@keyframes sg-toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.92); } }
+@keyframes sg-toast-out { to { opacity: 0; transform: translateY(-16px) scale(0.95); } }
 @keyframes sg-toast-wiggle {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-8deg); }
@@ -969,4 +969,13 @@
 @media (prefers-reduced-motion: reduce) {
   .sg-shot { display: none; }
   .sg-cannon-recoil, .sg-wiggle:not(.reader-flip) { animation: none; }
+}
+
+/* Logo salting setelah dijawab "mau" */
+@media (prefers-reduced-motion: no-preference) {
+  .sg-salting { animation: sg-salting 0.9s ease-in-out infinite; }
+}
+@keyframes sg-salting {
+  0%, 100% { transform: translateY(0) rotate(-9deg); }
+  50% { transform: translateY(-10px) rotate(9deg) scale(1.08); }
 }

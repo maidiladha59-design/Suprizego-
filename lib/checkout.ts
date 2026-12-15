@@ -11,6 +11,8 @@ export type CheckoutPayload = {
   senderEmail: string | null;
   dateLabel: string | null;
   question: string | null;
+  closingNote: string | null;
+  customSlug: string | null;
   story: string[];
   reasons: string[];
   designId: string;

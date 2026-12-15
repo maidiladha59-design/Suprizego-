@@ -61,7 +61,7 @@ export const PLANS: readonly Plan[] = [
       { label: "Voice note ≤ 1 menit", availability: "ready" },
       { label: "Lagu pilihan (Spotify)", availability: "soon" },
       { label: "Bisa diedit lagi", availability: "soon" },
-      { label: "Link custom", availability: "soon" },
+      { label: "Link custom", availability: "ready" },
       { label: "Ucapan bareng (50 teman)", availability: "soon" },
       { label: "Kapsul waktu (≤ 90 hari)", availability: "soon" },
       { label: "Aktif 14 hari", availability: "ready" },

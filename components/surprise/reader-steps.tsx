@@ -6,6 +6,8 @@ import { Logo } from "@/components/Logo";
 import { ArrowRightIcon, MusicIcon } from "@/components/ui/icons";
 import type { MomentId } from "@/lib/moments";
 import { splitIntoBubbles } from "@/lib/reader";
+import { useLanguage } from "@/components/i18n/language-provider";
+import { playSfx } from "@/lib/sfx";
 
 const nextClass =
   "sg-shine inline-flex h-[54px] w-full max-w-[230px] shrink-0 items-center justify-center gap-2 self-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase text-ink shadow-[5px_5px_0_0_var(--special-accent,#FF8FB8)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-current active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50";
@@ -65,6 +67,7 @@ export function GreetingStep({
   dateLabel: string | null;
   onContinue: () => void;
 }) {
+  const { t } = useLanguage();
   const line =
     moment === "minta-maaf"
       ? "Ada yang mau aku jelaskan pelan-pelan."
@@ -80,10 +83,10 @@ export function GreetingStep({
         <div className="my-auto space-y-3 py-2">
           <AnimatedLogo />
           <h2 className="break-words font-display text-3xl uppercase leading-8">
-            Hai, {recipient}!
+            {t("Hai, {recipient}!", { recipient })}
           </h2>
-          <p className="text-[11px] font-bold opacity-70">{dateLabel ?? label}</p>
-          {[`${recipient}, lagi senggang?`, line].map((text, i) => (
+          <p className="text-[11px] font-bold opacity-70">{dateLabel ?? t(label)}</p>
+          {[t("{recipient}, lagi senggang?", { recipient }), t(line)].map((text, i) => (
             <div
               key={text}
               className="reader-surface animate-pop-in rounded-2xl px-4 py-3 text-left"
@@ -95,7 +98,7 @@ export function GreetingStep({
           ))}
         </div>
       </div>
-      <NextButton label="Balas: apa tuh?" onClick={onContinue} />
+      <NextButton label={t("Balas: apa tuh?")} onClick={onContinue} />
     </div>
   );
 }
@@ -110,7 +113,10 @@ function useReveal(total: number) {
 
   useEffect(() => {
     if (!typing) return;
-    const timer = window.setTimeout(() => setReadyCount(visible), 900);
+    const timer = window.setTimeout(() => {
+      setReadyCount(visible);
+      playSfx("msg");
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [typing, visible]);
 
@@ -144,6 +150,7 @@ function ChatList({
   signatureUrl?: string | null;
   reveal: ReturnType<typeof useReveal>;
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <div className="flex shrink-0 items-center gap-2 border-b border-current/20 pb-3">
@@ -153,7 +160,7 @@ function ChatList({
         <div className="min-w-0">
           <p className="truncate font-display text-[12px] uppercase">{sender}</p>
           <p className="text-[10px] font-bold opacity-70">
-            {reveal.typing ? "sedang mengetik…" : "online"}
+            {reveal.typing ? t("sedang mengetik…") : "online"}
           </p>
         </div>
       </div>
@@ -188,7 +195,7 @@ function ChatList({
             {/* eslint-disable-next-line @next/next/no-img-element -- tanda tangan PNG kecil dari storage privat */}
             <img
               src={signatureUrl}
-              alt={`Tanda tangan ${sender}`}
+              alt={t("Tanda tangan {sender}", { sender })}
               draggable={false}
               className="sg-signature ml-auto h-14 w-auto max-w-[70%] -rotate-2 select-none"
             />
@@ -213,6 +220,7 @@ function ChatStep({
   signatureUrl?: string | null;
   onContinue: () => void;
 }) {
+  const { t } = useLanguage();
   const items = useMemo(() => splitIntoBubbles(text), [text]);
   const reveal = useReveal(items.length);
 
@@ -226,7 +234,7 @@ function ChatStep({
         signatureUrl={signatureUrl}
       />
       <NextButton
-        label={reveal.done ? "Lanjut" : "Terusin"}
+        label={reveal.done ? t("Lanjut") : t("Terusin")}
         disabled={reveal.typing}
         onClick={reveal.done ? onContinue : reveal.more}
       />
@@ -255,6 +263,7 @@ export function ReasonsStep({
   reasons: string[];
   onContinue: () => void;
 }) {
+  const { t } = useLanguage();
   const [opened, setOpened] = useState<number[]>([]);
   const { shots, fire } = useCannons();
   const openedCount = reasons.filter((_, i) => opened.includes(i)).length;
@@ -262,9 +271,9 @@ export function ReasonsStep({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 text-center">
-      <h2 className="shrink-0 font-display text-xl uppercase leading-6">{title}</h2>
+      <h2 className="shrink-0 font-display text-xl uppercase leading-6">{t(title)}</h2>
       <p className="text-[11px] font-bold" role="status">
-        {openedCount} dari {reasons.length} kartu dibuka
+        {t("{opened} dari {total} kartu dibuka", { opened: openedCount, total: reasons.length })}
       </p>
       <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2">
         {reasons.map((reason, i) => {
@@ -294,7 +303,7 @@ export function ReasonsStep({
               ) : (
                 <span className="flex flex-col items-center gap-0.5">
                   <span aria-hidden="true" className="font-display text-2xl leading-none">?</span>
-                  <span className="font-display uppercase">Balik kartu {i + 1}</span>
+                  <span className="font-display uppercase">{t("Balik kartu {n}", { n: i + 1 })}</span>
                 </span>
               )}
             </button>
@@ -302,7 +311,7 @@ export function ReasonsStep({
         })}
       </div>
       <CardCannons shots={shots} />
-      <NextButton label="Lanjut" disabled={!done} onClick={onContinue} />
+      <NextButton label={t("Lanjut")} disabled={!done} onClick={onContinue} />
     </div>
   );
 }
@@ -316,6 +325,7 @@ export function VoiceStep({
   sender: string;
   onContinue: () => void;
 }) {
+  const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
 
   return (
@@ -323,7 +333,7 @@ export function VoiceStep({
       <div className="flex flex-1 flex-col items-center justify-center">
         <MusicIcon className="size-12" />
         <h2 className="mt-4 break-words font-display text-2xl uppercase leading-7">
-          Dengerin suara {sender}
+          {t("Dengerin suara {sender}", { sender })}
         </h2>
         <div aria-hidden="true" className="mt-6 flex h-16 items-center gap-1">
           {Array.from({ length: 24 }, (_, i) => (
@@ -343,7 +353,7 @@ export function VoiceStep({
           onPause={() => setPlaying(false)}
         />
       </div>
-      <NextButton label="Lanjut ke surat" onClick={onContinue} />
+      <NextButton label={t("Lanjut ke surat")} onClick={onContinue} />
     </div>
   );
 }
@@ -361,9 +371,10 @@ export function LetterStep({
   signatureUrl?: string | null;
   onContinue: () => void;
 }) {
+  const { t } = useLanguage();
   const text = letter?.trim()
     ? letter.trim()
-    : `${recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan.\n\n— ${sender}`;
+    : `${t("{recipient}, terima kasih sudah menjadi bagian dari cerita ini. Semoga setiap langkah berikutnya terasa lebih ringan.", { recipient })}\n\n— ${sender}`;
   return (
     <ChatStep text={text} sender={sender} onContinue={onContinue} letter signatureUrl={signatureUrl} />
   );

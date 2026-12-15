@@ -1,3 +1,4 @@
+import { isValidCustomSlug } from "./custom-slug";
 import "server-only";
 
 import { EDITOR_CONFIG, MAX_REASONS, MAX_REASON_LENGTH } from "./editor";
@@ -167,8 +168,18 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     voiceDuration = Math.min(source.voiceDuration, MAX_AUDIO_SECONDS);
   }
 
+  const customSlug = typeof source.customSlug === "string" ? source.customSlug.trim() : "";
+  if (customSlug) {
+    if (planId === "dasar") throw new CheckoutError("Link custom tersedia untuk paket Plus dan Spesial.");
+    if (!isValidCustomSlug(customSlug)) {
+      throw new CheckoutError("Link custom harus 4-30 karakter: huruf kecil, angka, atau tanda hubung (tidak di awal/akhir).");
+    }
+  }
+
   return {
     moment,
+    customSlug: customSlug || null,
+    closingNote: optionalText(source.closingNote, 500, "Kata terakhir"),
     recipientName: requiredText(source.recipientName, 40, "Nama penerima"),
     senderName: requiredText(source.senderName, 40, "Namamu"),
     senderEmail: readEmail(source.senderEmail),

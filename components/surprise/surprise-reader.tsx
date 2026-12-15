@@ -60,6 +60,9 @@ import {
   VoiceStep,
 } from "./reader-steps";
 import { useFlowController } from "./use-flow-controller";
+import { ReactionScreens } from "./reaction-screens";
+import { useLanguage } from "@/components/i18n/language-provider";
+import { playSfx } from "@/lib/sfx";
 
 type SurpriseReaderProps = {
   page: SurprisePage;
@@ -86,18 +89,18 @@ export function SurpriseReader({
   onAnswer,
   onRestart,
 }: SurpriseReaderProps) {
+  const { t } = useLanguage();
   const [ownMode, setOwnMode] = useState<ReaderMode | null>(null);
   const mode = controlledMode ?? ownMode ?? getReaderMode(page);
   const night = mode === "night";
   const [musicOn, setMusicOn] = useState(false);
   const [musicNotice, setMusicNotice] = useState(false);
-  const [answer, setAnswer] = useState<"yes" | "later" | null>(null);
+  const [answer, setAnswer] = useState<"yes" | "later" | "no" | null>(null);
   const [resultChips, setResultChips] = useState<string[]>([]);
-  const reportResult = useCallback(
-    (label: string) =>
-      setResultChips((current) => (current.includes(label) ? current : [...current, label].slice(0, 2))),
-    [],
-  );
+  const reportResult = useCallback((label: string) => {
+    playSfx("win");
+    setResultChips((current) => (current.includes(label) ? current : [...current, label].slice(0, 2)));
+  }, []);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const setAudioRef = useCallback((audio: HTMLAudioElement | null) => {
     if (!audio) audioRef.current?.pause();
@@ -230,6 +233,9 @@ export function SurpriseReader({
       className={`relative h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[38px] border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
       data-theme={page.specialDay ?? undefined}
       style={specialDayStyle}
+      onClickCapture={(event) => {
+        if ((event.target as Element).closest("button:not([data-answer])")) playSfx("tap");
+      }}
     >
       <div
         data-reader-screen
@@ -279,7 +285,7 @@ export function SurpriseReader({
             <button
               type="button"
               onClick={toggleMode}
-              aria-label={night ? "Ganti ke mode siang" : "Ganti ke mode malam"}
+              aria-label={night ? t("Ganti ke mode siang") : t("Ganti ke mode malam")}
               className="grid size-[31px] shrink-0 place-items-center rounded-xl border-[3px] border-ink bg-paper text-[14px] leading-none text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
               <SgIcon name={night ? "sun" : "moon"} className="size-5" />
@@ -297,7 +303,7 @@ export function SurpriseReader({
           {activeStep === "envelope" ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">
-                {specialTheme?.openingKicker ?? "Ada titipan buat…"}
+                {specialTheme?.openingKicker ?? t("Ada titipan buat…")}
               </span>
               <h1 className="mt-5 max-w-full break-words font-display text-5xl uppercase leading-[0.95] tracking-[-0.03em]">
                 {recipient}
@@ -326,7 +332,7 @@ export function SurpriseReader({
               <OpeningEnvelope
                 className={specialTheme ? "mt-5" : "mt-7"}
                 captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
-                idleCaption="Ketuk amplopnya"
+                idleCaption={t("Ketuk amplopnya")}
                 onTap={tapEnvelope}
                 onOpened={next}
               />
@@ -350,7 +356,7 @@ export function SurpriseReader({
                 photos={page.photoUrls.map((url, index) => ({
                   id: `${url}-${index}`,
                   url,
-                  caption: page.photoCaptions?.[index] || `Kenangan ${index + 1}`,
+                  caption: page.photoCaptions?.[index] || t("Kenangan {n}", { n: index + 1 }),
                 }))}
                 onContinue={next}
               />
@@ -400,16 +406,27 @@ export function SurpriseReader({
             </div>
           ) : null}
 
-          {activeStep === "question" ? (
+          {activeStep === "question" && answer ? (
+            <ReactionScreens
+              positive={answer === "yes"}
+              recipient={recipient}
+              sender={sender}
+              closingNote={page.closingNote?.trim() || null}
+              onBack={() => setAnswer(null)}
+              onDone={next}
+            />
+          ) : null}
+
+          {activeStep === "question" && !answer ? (
             <QuestionStep
               moment={page.moment}
               specialDay={Boolean(specialDay)}
               question={getReaderQuestion(page)}
               dateLabel={getReaderDateLabel(page)}
               onAnswer={(attempts, choice) => {
+                playSfx(choice === "yes" ? "yes" : "no");
                 setAnswer(choice);
-                onAnswer?.(attempts);
-                next();
+                if (choice !== "no") onAnswer?.(attempts);
               }}
             />
           ) : null}
@@ -430,14 +447,14 @@ export function SurpriseReader({
               photoUrls={page.photoUrls}
               message={page.letter}
               senderSignatureUrl={page.signatureUrl ?? null}
-              answerLabel={answer ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
+              answerLabel={answer && answer !== "no" ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
               chips={resultChips}
             />
           ) : null}
 
           {musicNotice ? (
             <p role="status" className="mt-2 text-center text-[10px] font-bold leading-4">
-              Musik belum bisa diputar di browser ini.
+              {t("Musik belum bisa diputar di browser ini.")}
             </p>
           ) : null}
         </div>
@@ -468,7 +485,7 @@ export function SurpriseReader({
           className="pb-24 text-center text-[10px] font-bold uppercase tracking-[0.12em]"
           style={{ color: specialTheme?.text }}
         >
-          {readerLabel} · dibuat dengan SuprizeGo
+          {t(readerLabel)} · {t("dibuat dengan SuprizeGo")}
         </p>
       </div>
       {contactEmail ? <ReaderContact contactEmail={contactEmail} /> : null}
@@ -520,37 +537,15 @@ function QuestionStep({
   specialDay: boolean;
   question: string;
   dateLabel: string | null;
-  onAnswer: (negativeAttempts: number, choice: "yes" | "later") => void;
+  onAnswer: (negativeAttempts: number, choice: "yes" | "later" | "no") => void;
 }) {
-  const [declined, setDeclined] = useState(false);
+  const { t } = useLanguage();
   const negativeMode = moment === "pengakuan" && !specialDay;
-
-  if (declined) {
-    return (
-      <div className="sg-declined no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
-        <div className="my-auto w-full">
-          <AnimatedLogo size={88} />
-          <div className="reader-surface mt-6 rounded-2xl border-4 border-ink px-4 py-6 shadow-[6px_6px_0_0_#111]" role="status">
-            <h2 className="font-display text-2xl uppercase leading-7">Nggak apa-apa</h2>
-            <p className="mt-4 text-[14px] font-bold leading-6">
-              Makasih sudah jujur, pilihanmu aku hargai.
-            </p>
-            <p className="mt-4 border-t-2 border-dashed border-current pt-3 text-[12px] font-bold leading-5">
-              Makasih sudah mau membacanya sampai sini. <SgIcon name="heart-white" className="size-4 align-[-3px]" />
-            </p>
-          </div>
-          <button type="button" onClick={() => setDeclined(false)} className={`${actionClass} mt-6`}>
-            Kembali
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
       <span className="sticker -rotate-2 bg-sun px-3 py-1.5 text-[10px] text-ink">
-        Satu pertanyaan
+        {t("Satu pertanyaan")}
       </span>
       {moment === "ulang-tahun" ? (
         <BirthdayCandles />
@@ -561,7 +556,7 @@ function QuestionStep({
       )}
       <div className="reader-surface mt-4 w-full rounded-2xl border-4 border-ink px-4 py-5 text-center shadow-[6px_6px_0_0_#111]">
         <h2 className="break-words font-display text-[1.7rem] uppercase leading-[1.05] tracking-[-0.02em]">
-          {question}
+          {t(question)}
         </h2>
         {dateLabel ? (
           <p className="mt-3 border-t-2 border-dashed border-ink pt-3 text-[11px] font-bold leading-4">
@@ -571,19 +566,21 @@ function QuestionStep({
         <div className="mt-5 w-full space-y-3">
           <button
             type="button"
+            data-answer
             onClick={() => onAnswer(0, "yes")}
             className={`${actionClass} max-w-none`}
           >
-            {specialDay ? "Aku ingat" : AFFIRMATIVE[moment]}
+            {t(specialDay ? "Aku ingat" : AFFIRMATIVE[moment])}
           </button>
           <button
             type="button"
-            onClick={negativeMode ? () => setDeclined(true) : () => onAnswer(0, "later")}
+            data-answer
+            onClick={() => onAnswer(0, negativeMode ? "no" : "later")}
             className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
               negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"
             }`}
           >
-            {specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment]}
+            {t(specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment])}
           </button>
         </div>
       </div>
@@ -592,6 +589,7 @@ function QuestionStep({
 }
 
 function BirthdayCandles() {
+  const { t } = useLanguage();
   const [blown, setBlown] = useState(false);
 
   return (
@@ -623,10 +621,10 @@ function BirthdayCandles() {
         disabled={blown}
         className="mt-2 min-h-9 rounded-xl border-[3px] border-ink bg-lime px-4 font-display text-[11px] uppercase text-ink shadow-[3px_3px_0_0_#111] disabled:cursor-default disabled:bg-paper"
       >
-        {blown ? "Lilin sudah padam" : "Tiup lilin"}
+        {blown ? t("Lilin sudah padam") : t("Tiup lilin")}
       </button>
       <span className="sr-only" aria-live="polite">
-        {blown ? "Lilin berhasil dipadamkan." : ""}
+        {blown ? t("Lilin berhasil dipadamkan.") : ""}
       </span>
     </div>
   );
@@ -661,6 +659,7 @@ function ClosingStep({
   onRestart: () => void;
 }) {
   const { push: pushToast } = useToast();
+  const { t } = useLanguage();
   const [signature, setSignature] = useState<string | null>(null);
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [cardError, setCardError] = useState(false);
@@ -733,13 +732,13 @@ function ClosingStep({
       if (result === "downloaded") {
         pushToast({
           icon: "frame",
-          title: "Gambar tersimpan",
-          text: "Buka Galeri, lalu unggah ke Story-mu.",
+          title: t("Gambar tersimpan"),
+          text: t("Buka Galeri, lalu unggah ke Story-mu."),
           duration: 6000,
         });
       }
     } catch {
-      pushToast({ icon: "heart-broken", title: "Belum bisa dibagikan", text: "Coba simpan jadi gambar dulu.", duration: 5000 });
+      pushToast({ icon: "heart-broken", title: t("Belum bisa dibagikan"), text: t("Coba simpan jadi gambar dulu."), duration: 5000 });
     } finally {
       setBusy("idle");
     }
@@ -750,7 +749,7 @@ function ClosingStep({
     setBusy("save");
     try {
       downloadMemoryCard(card.blob, recipient);
-      pushToast({ icon: "check", title: "Kartu disimpan", text: "Cek folder Unduhan atau Galeri.", duration: 4500 });
+      pushToast({ icon: "check", title: t("Kartu disimpan"), text: t("Cek folder Unduhan atau Galeri."), duration: 4500 });
     } finally {
       setBusy("idle");
     }
@@ -762,13 +761,13 @@ function ClosingStep({
 
   return (
     <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">Kartu kenangan kalian</h2>
+      <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">{t("Kartu kenangan kalian")}</h2>
       <div className="mt-3 w-full max-w-[250px]">
         {card ? (
           // eslint-disable-next-line @next/next/no-img-element -- Blob lokal hasil canvas
           <img
             src={card.url}
-            alt={`Kartu kenangan untuk ${recipient}`}
+            alt={t("Kartu kenangan untuk {recipient}", { recipient })}
             draggable={false}
             className="aspect-[9/16] w-full rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"
           />
@@ -778,7 +777,7 @@ function ClosingStep({
             aria-busy={!cardError}
             className="grid aspect-[9/16] w-full place-items-center rounded-lg border-4 border-ink bg-paper/70 p-4 text-[11px] font-bold shadow-[6px_6px_0_0_#111]"
           >
-            {cardError ? "Kartu belum bisa dibuat. Coba browser terbaru, ya." : "Menyiapkan kartu…"}
+            {cardError ? t("Kartu belum bisa dibuat. Coba browser terbaru, ya.") : t("Menyiapkan kartu…")}
           </div>
         )}
       </div>
@@ -792,7 +791,7 @@ function ClosingStep({
           className={`${buttonBase} bg-ink text-paper shadow-[5px_5px_0_0_#B6F22E]`}
         >
           <SgIcon name="party" className="size-5" />
-          {busy === "share" ? "Membuka..." : "Bagikan ke story"}
+          {busy === "share" ? t("Membuka...") : t("Bagikan ke story")}
         </button>
         <button
           type="button"
@@ -801,10 +800,10 @@ function ClosingStep({
           className={`${buttonBase} bg-paper text-ink shadow-[4px_4px_0_0_#111]`}
         >
           <DownloadIcon className="size-4" />
-          Simpan jadi gambar
+          {t("Simpan jadi gambar")}
         </button>
         <Link href={isExample ? "/buat" : "/"} className={`${actionClass} max-w-none`}>
-          {isExample ? "Bikin versimu" : "Bikin juga buat dia"}
+          {isExample ? t("Bikin versimu") : t("Bikin juga buat dia")}
           <ArrowRightIcon className="size-4" />
         </Link>
         <SignaturePad onChange={setSignature} />
@@ -813,7 +812,7 @@ function ClosingStep({
           onClick={onRestart}
           className="inline-flex min-h-9 items-center gap-1.5 border-b-2 border-current text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
-          <PlayIcon className="size-3" /> Ulangi dari awal
+          <PlayIcon className="size-3" /> {t("Ulangi dari awal")}
         </button>
       </div>
     </div>

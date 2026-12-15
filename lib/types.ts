@@ -18,6 +18,8 @@ export type SurprisePage = {
   musicUrl: string | null;
   musicMood?: MusicMood;
   question?: string | null;
+  /** Kata terakhir tulisan pembuat, tampil setelah penerima menjawab. */
+  closingNote?: string | null;
   dateLabel?: string | null;
   designId?: string | null;
   specialDay?: SpecialDayId | null;
@@ -43,6 +45,7 @@ export type StoredSurpriseData = {
   musicMood: MusicMood;
   spotifyUrl: string | null;
   question: string | null;
+  closingNote?: string | null;
   dateLabel: string | null;
   designId: string;
   specialDay: SpecialDayId | null;

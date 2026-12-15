@@ -15,6 +15,8 @@ import type { StoredSurpriseData } from "@/lib/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const SLUG_TAKEN = "Link custom itu sudah dipakai. Coba nama lain, ya.";
+
 function errorResponse(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -77,7 +79,16 @@ export async function POST(request: Request) {
 
   const photos = rawPhotos as File[];
   const pageId = randomUUID();
-  const slug = randomBytes(20).toString("hex");
+  if (payload.customSlug) {
+    const { data: taken, error } = await supabase
+      .from("pages")
+      .select("id")
+      .eq("slug", payload.customSlug)
+      .maybeSingle();
+    if (error) return errorResponse("Link belum bisa dicek. Coba lagi sebentar lagi.", 502);
+    if (taken) return errorResponse(SLUG_TAKEN, 409);
+  }
+  const slug = payload.customSlug ?? randomBytes(20).toString("hex");
   const orderId = `SG-${Date.now()}-${randomBytes(8).toString("hex").toUpperCase()}`;
   const uploadedPaths: string[] = [];
   let pageCreated = false;
@@ -136,6 +147,7 @@ export async function POST(request: Request) {
       musicMood: payload.musicMood,
       spotifyUrl: payload.spotifyUrl,
       question: payload.question,
+      closingNote: payload.closingNote,
       dateLabel: payload.dateLabel,
       designId: payload.designId,
       specialDay: payload.specialDay,
@@ -152,7 +164,9 @@ export async function POST(request: Request) {
       paket: payload.planId,
       status: "pending",
     });
-    if (pageError) throw new Error("Page insert failed");
+    // 23505 = slug keburu dipakai orang lain di antara pengecekan dan penyimpanan.
+    if (pageError?.code === "23505" && payload.customSlug) throw new CheckoutError(SLUG_TAKEN);
+    if (pageError) throw new Error(`Page insert failed (${pageError.code})`);
     pageCreated = true;
 
     const pricing = getPricing(payload.planId);
@@ -194,6 +208,7 @@ export async function POST(request: Request) {
     if (uploadedPaths.length > 0) {
       await supabase.storage.from(MEDIA_BUCKET).remove(uploadedPaths);
     }
+    if (error instanceof CheckoutError) return errorResponse(error.message, 409);
     return errorResponse("Pembayaran belum dapat disiapkan. Coba lagi sebentar lagi.", 502);
   }
 }

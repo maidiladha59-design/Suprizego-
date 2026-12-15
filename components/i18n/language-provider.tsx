@@ -10,10 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import { LANGUAGE_STORAGE_KEY, type Language } from "@/lib/i18n";
+import { READER_EN } from "@/lib/reader-en";
 
 type LanguageContextValue = {
   lang: Language;
   setLang: (lang: Language) => void;
+  /** Teks tetap halaman pembaca. Isi {nama} diganti dari vars. */
+  t: (text: string, vars?: Record<string, string | number>) => string;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -53,7 +56,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     for (const listener of listeners) listener();
   }, []);
 
-  const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
+  const t = useCallback(
+    (text: string, vars?: Record<string, string | number>) => {
+      const template = lang === "en" ? (READER_EN[text] ?? text) : text;
+      return template.replace(/\{(\w+)\}/g, (match, key: string) => String(vars?.[key] ?? match));
+    },
+    [lang],
+  );
+
+  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/toast";
 import { audioStore } from "@/lib/audio-store";
 import type { CheckoutPayload, CheckoutResponse } from "@/lib/checkout";
 import { compressPhoto } from "@/lib/compress-photo";
+import { cleanSlugInput } from "@/lib/custom-slug";
 import { EDITOR_CONFIG, MAX_REASONS, REASON_EXAMPLES } from "@/lib/editor";
 import { normalizeGames, type Game } from "@/lib/games";
 import type { Moment } from "@/lib/moments";
@@ -43,6 +44,8 @@ type Draft = {
   rn: string;
   dt: string;
   q: string;
+  note: string;
+  slug: string;
   story: string[];
   reasons: string[];
   song: MusicMood;
@@ -85,6 +88,7 @@ function PreviewPhone({
   photos,
   letter,
   question,
+  closingNote,
   dateLabel,
   games,
   voice,
@@ -103,6 +107,7 @@ function PreviewPhone({
   photos: PreviewPhoto[];
   letter: string;
   question: string;
+  closingNote: string;
   dateLabel: string;
   games: Game[];
   voice: VoiceNote | null;
@@ -127,6 +132,7 @@ function PreviewPhone({
     musicUrl: null,
     musicMood,
     question: question.trim() || null,
+    closingNote: closingNote.trim() || null,
     dateLabel: dateLabel.trim() || null,
     designId,
     specialDay,
@@ -163,6 +169,8 @@ export function EditorWorkspace({
     rn: "",
     dt: "",
     q: "",
+    note: "",
+    slug: "",
     story: emptyStory(),
     reasons: ["", "", ""],
     song: "manis",
@@ -181,6 +189,7 @@ export function EditorWorkspace({
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const lastCheckout = useRef<{ key: string; result: CheckoutResponse } | null>(null);
   const photosLoaded = useRef(false);
   const hydrated = useRef(false);
   const storageKey = `suprizego:draft:${moment.id}`;
@@ -207,6 +216,8 @@ export function EditorWorkspace({
             rn: typeof stored.rn === "string" ? stored.rn : "",
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
+            note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "",
+            slug: typeof stored.slug === "string" ? cleanSlugInput(stored.slug) : "",
             story: normalizeStory(stored.story),
             reasons: Array.isArray(stored.reasons)
               ? stored.reasons
@@ -536,6 +547,8 @@ export function EditorWorkspace({
         senderEmail: draft.em.trim() || null,
         dateLabel: draft.dt || null,
         question: draft.q.trim() || null,
+        closingNote: draft.note.trim() || null,
+        customSlug: plan.id === "dasar" ? null : draft.slug || null,
         story: draft.story,
         reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
         designId: design.id,
@@ -548,6 +561,15 @@ export function EditorWorkspace({
         photoCaptions: readyPhotos.map((photo) => photo.caption),
         voiceDuration: plan.voiceNote ? voice?.duration ?? null : null,
       };
+      const destinationFor = (orderId: string) => `/selesai?order=${encodeURIComponent(orderId)}`;
+      // Isian sama persis dengan percobaan sebelumnya: buka lagi pembayaran yang sama,
+      // supaya link custom tidak dianggap "sudah dipakai" oleh pesananmu sendiri.
+      const attemptKey = JSON.stringify([
+        payload,
+        readyPhotos.map((photo) => photo.id),
+        voice?.name ?? null,
+        signature,
+      ]);
       const form = new FormData();
       form.set("payload", JSON.stringify(payload));
       for (const photo of readyPhotos) {
@@ -564,30 +586,35 @@ export function EditorWorkspace({
         form.append("signature", signatureBlob, "signature.png");
       }
 
-      const response = await fetch("/api/checkout", { method: "POST", body: form });
-      const result: unknown = await response.json();
-      if (!response.ok) {
-        const message =
-          result && typeof result === "object" && "error" in result && typeof result.error === "string"
-            ? result.error
-            : "Checkout belum berhasil. Coba lagi, ya.";
-        throw new Error(message);
-      }
-      const checkoutResult = result as CheckoutResponse;
-      if (
-        typeof checkoutResult.snapToken !== "string" ||
-        typeof checkoutResult.clientKey !== "string" ||
-        typeof checkoutResult.snapUrl !== "string" ||
-        typeof checkoutResult.orderId !== "string"
-      ) {
-        throw new Error("Data pembayaran tidak lengkap. Coba lagi, ya.");
+      let checkoutResult = lastCheckout.current?.key === attemptKey ? lastCheckout.current.result : null;
+      if (!checkoutResult) {
+        const response = await fetch("/api/checkout", { method: "POST", body: form });
+        const result: unknown = await response.json();
+        if (!response.ok) {
+          const message =
+            result && typeof result === "object" && "error" in result && typeof result.error === "string"
+              ? result.error
+              : "Checkout belum berhasil. Coba lagi, ya.";
+          throw new Error(message);
+        }
+        checkoutResult = result as CheckoutResponse;
+        if (
+          typeof checkoutResult.snapToken !== "string" ||
+          typeof checkoutResult.clientKey !== "string" ||
+          typeof checkoutResult.snapUrl !== "string" ||
+          typeof checkoutResult.orderId !== "string"
+        ) {
+          throw new Error("Data pembayaran tidak lengkap. Coba lagi, ya.");
+        }
+        lastCheckout.current = { key: attemptKey, result: checkoutResult };
       }
 
-      const destination = `/selesai?order=${encodeURIComponent(checkoutResult.orderId)}`;
+      const destination = destinationFor(checkoutResult.orderId);
       await openSnap(checkoutResult.snapUrl, checkoutResult.clientKey, checkoutResult.snapToken, {
         onSuccess: () => router.push(destination),
         onPending: () => router.push(destination),
         onError: () => {
+          lastCheckout.current = null;
           setCheckoutBusy(false);
           setCheckoutError("Pembayaran belum selesai. Kamu bisa mencoba lagi.");
         },
@@ -768,6 +795,23 @@ export function EditorWorkspace({
                   Tautan halaman dikirim ke sini setelah pembayaran lunas. Tidak ditampilkan ke penerima.
                 </span>
               </label>
+
+              <label className={`${labelClass} mt-4 block`}>
+                Link custom (opsional)
+                <input
+                  type="text"
+                  maxLength={30}
+                  value={draft.slug}
+                  onChange={(event) => update("slug", cleanSlugInput(event.target.value))}
+                  disabled={draft.planId === "dasar"}
+                  autoCapitalize="none"
+                  placeholder={draft.planId === "dasar" ? "Khusus paket Plus dan Spesial" : "untuk-sekar"}
+                  className={inputClass}
+                />
+                <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
+                  4-30 karakter: huruf kecil, angka, tanda hubung. Kosongkan untuk link acak. Link yang mudah ditebak lebih mudah dibuka orang lain.
+                </span>
+              </label>
             </div>
 
             <label className={`${labelClass} mt-4 block`}>
@@ -789,6 +833,18 @@ export function EditorWorkspace({
                 onChange={(event) => update("q", event.target.value)}
                 placeholder={config.questionPlaceholder}
                 className={inputClass}
+              />
+            </label>
+
+            <label className={`${labelClass} mt-4 block`}>
+              Kata terakhir (opsional)
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={draft.note}
+                onChange={(event) => update("note", event.target.value)}
+                placeholder="Tampil setelah dia menjawab."
+                className={`${inputClass} h-28 py-3`}
               />
             </label>
           </section>
@@ -926,6 +982,7 @@ export function EditorWorkspace({
               photos={previewPhotos}
               letter={draft.letter}
               question={draft.q}
+              closingNote={draft.note}
               dateLabel={draft.dt}
               games={draft.games}
               voice={plan.voiceNote ? voice : null}
@@ -956,6 +1013,7 @@ export function EditorWorkspace({
               photos={previewPhotos}
               letter={draft.letter}
               question={draft.q}
+              closingNote={draft.note}
               dateLabel={draft.dt}
               games={draft.games}
               voice={plan.voiceNote ? voice : null}
