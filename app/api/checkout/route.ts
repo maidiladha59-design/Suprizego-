@@ -135,6 +135,7 @@ export async function POST(request: Request) {
       spotifyUrl: payload.spotifyUrl,
       question: payload.question,
       closingNote: payload.closingNote,
+      boardQuote: payload.boardQuote,
       openAt: payload.openAt,
       dateLabel: payload.dateLabel,
       designId: payload.designId,

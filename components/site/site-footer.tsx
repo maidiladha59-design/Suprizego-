@@ -123,6 +123,12 @@ export function SiteFooter() {
           <p className="text-xs text-cream">{copy.copyright}</p>
           <nav aria-label="Legal" className="flex gap-4 text-xs">
             <Link
+              href="/papan"
+              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
+            >
+              {lang === "id" ? "Papan Abadi" : "Forever Wall"}
+            </Link>
+            <Link
               href="/syarat"
               className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
             >

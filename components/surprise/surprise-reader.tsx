@@ -301,7 +301,7 @@ export function SurpriseReader({
           className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
           {activeStep === "envelope" ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto text-center [justify-content:safe_center]">
               <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">
                 {specialTheme?.openingKicker ?? t("Ada titipan buat…")}
               </span>
@@ -562,7 +562,7 @@ function QuestionStep({
           {t(question)}
         </h2>
         {dateLabel ? (
-          <p className="mt-3 border-t-2 border-dashed border-ink pt-3 text-[11px] font-bold leading-4">
+          <p className="mt-3 border-t-2 border-dashed border-current pt-3 text-[11px] font-bold leading-4">
             {dateLabel}
           </p>
         ) : null}

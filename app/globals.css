@@ -871,7 +871,7 @@
   /* Tanda tangan seolah ditulis dari kiri ke kanan */
   .sg-signature { animation: sg-sign-in 1.3s ease-out both; }
   .sg-shine::after { animation: sg-shine 2.6s ease-in-out infinite; }
-  .sg-env { filter: drop-shadow(0 0 12px #ffc93c); }
+  [data-mode="night"] .sg-env { filter: drop-shadow(0 0 12px #ffc93c); }
 }
 
 @keyframes sg-sign-in {
@@ -1163,4 +1163,12 @@
 @keyframes sg-logo-spark {
   0%, 100% { opacity: 0.35; scale: 0.6; rotate: 0deg; }
   50% { opacity: 1; scale: 1.1; rotate: 45deg; }
+}
+
+/* Kotak berlatar terang selalu berteks gelap, juga di tema gelap (Lebaran, Halloween, dll.) dan mode malam.
+   Ditaruh di layer components supaya kelas text-* tetap bisa menimpa. */
+@layer components {
+  [data-reader-screen] :where(.bg-paper, .bg-cream, .bg-white, .bg-lime, .bg-sun, .bg-candy, .bg-pink, .bg-tangerine) {
+    color: #111111;
+  }
 }

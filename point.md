@@ -1,10 +1,10 @@
 # SuprizeGo — Poin Diskusi (point.md)
-Terakhir diperbarui: 15 Desember 2026 (Revisi 33)
+Terakhir diperbarui: 15 Desember 2026 (Revisi 28)
 Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta "lanjutkan".
 
 ## Proyek
 - SuprizeGo (https://suprizego.vercel.app): web kejutan interaktif berbayar. Next.js, Tailwind v4, Supabase, Midtrans. Referensi proposigo.app, jangan identik.
-- Paket (sejak revisi 33): Dasar Rp5.000 (3 hari), Plus Rp10.000 (14 hari), Spesial Rp15.000 (30 hari), Hemat Rp30.000 (90 hari, coret Rp45.000). Tidak ada paket selamanya.
+- Paket: Dasar Rp5.000 (3 hari), Plus Rp10.000 (14 hari), Spesial Rp15.000 (90 hari). Tidak ada paket selamanya.
 
 ## Riwayat (ringkas)
 - Revisi 1–5: tombol "Nggak", animasi dan warna, logo amplop, 4 game, kartu unduhan.
@@ -175,31 +175,9 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Cincin disko PartyLogo kini bulat (globals.css). Pivot tutup amplop diperbarui (transform-origin 32px 15px).
 - Paket: SuprizeGo-revisi-32.zip (kumulatif).
 
-## Revisi 33 (15 Desember 2026), dari SuprizeGo-7.zip (posisi revisi 28)
-- Error build Vercel (TS2741 openAt hilang di CheckoutPayload): editor-workspace.tsx di repo adalah versi lama tanpa kapsul waktu (tertimpa paket revisi 31 yang dibuat dari basis lama). Diganti versi revisi 28 yang punya openAt, plus perubahan revisi 31 (header editor pakai <Logo mark />; butuh Logo.tsx revisi 32).
-- Paket jadi 4: Dasar 5k/3 hari, Plus 10k/14 hari, Spesial 15k/30 hari (ID internal tetap "abadi"), Hemat 30k/90 hari (ID baru "hemat", coret 45k, "Hemat 33%", fitur sama dengan Spesial: 6 game, Edisi Spesial, ucapan bareng 100).
-- File: lib/pricing.ts, lib/plans.ts, lib/wishes.ts, lib/supabase/database.types.ts, app/p/[slug]/page.tsx (Edisi Spesial untuk abadi+hemat), components/landing/pricing-section.tsx (4 kolom), components/editor/plan-section.tsx (2 kolom), app/syarat/page.tsx, lib/site-en.ts, lib/site-en-2.ts, lib/cs-bot.ts, components/editor/editor-workspace.tsx, README.md. Paket: SuprizeGo-revisi-33.zip.
-- Halaman Spesial yang sudah dibayar tetap aktif sesuai tanggal habis yang tersimpan (tidak dihitung ulang). Order Spesial yang belum lunas tetap Rp15.000 tapi aktif 30 hari.
-- Cek tipe terbatas (node_modules tidak ada); jalankan npm run build di komputer sebelum push.
-- Sisa lama: jawaban bot CS masih menyebut kapsul waktu, link custom, ucapan bareng "segera hadir" padahal sudah ada sejak revisi 22/26.
-
-## Revisi 34 (15 Desember 2026)
-- Build Vercel lolos TypeScript tapi gagal prerender /icon: "Only intrinsic elements are supported inside <svg>" (Satori menolak komponen React di dalam svg; <Logo mark /> memakainya).
-- Perbaikan: lib/og-mark.tsx (lambang digambar dengan elemen svg biasa), dipakai app/icon.tsx dan app/opengraph-image.tsx. Layar lain tetap pakai <Logo />.
-- Catatan: app/opengraph-image.tsx diambil dari versi revisi 28 (hanya baris logo yang diganti); kalau kamu mengubahnya sendiri, ganti baris <Logo ... /> dengan {ogMark(132)} saja.
-- Paket: SuprizeGo-revisi-34.zip (3 file + lib/og-mark.tsx + point.md).
-
-## Revisi 35 (15 Desember 2026)
-- Notifikasi pop-up (toast) diperkecil, tidak dihapus: components/ui/toast.tsx kini satu pil kecil di tengah atas (satu baris, hanya judul), tidak bisa disentuh sehingga tidak menutupi tombol, maksimal 2,5 detik, satu notifikasi sekaligus (yang baru menggantikan yang lama). Teks keterangan tidak ditampilkan lagi.
-- Paket: SuprizeGo-revisi-35.zip (toast.tsx + point.md).
-
-## Revisi 36 (15 Desember 2026)
-- Kartu harga di landing dibuat selengkap dan semenarik referensi: nama paket 4xl, harga 5xl (HP), bullet bintang ✦ (SVG), daftar benefit lengkap tiap paket (Dasar kini memuat "Hingga 8 foto"), lencana "Paling laris" di Plus, coret Rp45.000 + "Hemat 33%" + "Hemat Rp15.000 dibanding 3× Spesial" di Hemat, tombol pilih lebih tinggi. Ukuran mengikuti skala proposigo.app (padding 28px, teks 15px, jarak antarbaris 12px).
-- Header lebih tinggi (min 72px) dengan tombol lebih besar.
-- File: lib/plans.ts, lib/site-en.ts, components/landing/pricing-section.tsx, components/site/site-header.tsx. Paket: SuprizeGo-revisi-36.zip (pasang setelah revisi 33). Belum dilihat di browser.
-- Skala ukuran bagian lain (hero, momen, langkah, FAQ) belum diubah; menunggu bagian mana yang terasa berbeda dari proposigo.app.
-
-## Revisi 37 (15 Desember 2026)
-- Halaman bikin (components/editor/plan-section.tsx): kartu paket kini sama gayanya dengan landing (nama 3xl, harga 4xl, coret + stiker diskon, lencana, daftar benefit lengkap dengan bullet ✦, tanda "Dipilih"); 1 kolom di HP, 2 kolom di layar lebar.
-- Paket Hemat (lib/plans.ts): benefit dilengkapi (6 permainan, voice note, Spotify, link custom, desain eksklusif, ucapan bareng 100, kapsul ≤ 90 hari, hemat Rp15.000 dibanding 3× Spesial, sekitar Rp333 per hari).
-- File: lib/plans.ts, lib/site-en.ts, components/editor/plan-section.tsx. Paket: SuprizeGo-revisi-37.zip (setelah revisi 36). Belum dilihat di browser.
+## Revisi 33 (15 Desember 2026)
+- Teks tertutup warna: kotak berlatar terang di halaman kejutan kini selalu berteks gelap (tema Lebaran, Halloween, Tahun Baru, Pahlawan, mode malam). Garis putus di kartu pertanyaan terlihat di mode malam.
+- Amplop: bayangan hitam kembali di siang hari (cahaya kuning hanya mode malam). Layar amplop bisa digulir bila nama panjang.
+- Paket Hemat: daftar fitur dobel dirapikan.
+- Papan Abadi (/papan): paket Spesial dan Hemat. Pengirim isi kutipan (maks 160) di editor, penerima menyetujui di bawah halaman kejutan. Disimpan di Blob db/papan/, tanpa nama/foto. Belum ada moderasi: hapus file di Vercel Blob bila perlu.
+- Belum: npm run build dan uji browser.

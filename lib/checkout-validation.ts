@@ -191,6 +191,10 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     moment,
     customSlug: customSlug || null,
     closingNote: optionalText(source.closingNote, 500, "Kata terakhir"),
+    boardQuote:
+      source.planId === "abadi" || source.planId === "hemat"
+        ? optionalText(source.boardQuote, 160, "Kutipan Papan Abadi")
+        : null,
     recipientName: requiredText(source.recipientName, 40, "Nama penerima"),
     senderName: requiredText(source.senderName, 40, "Namamu"),
     senderEmail: readEmail(source.senderEmail),

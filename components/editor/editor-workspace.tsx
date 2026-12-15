@@ -52,6 +52,7 @@ type Draft = {
   song: MusicMood;
   sp: string;
   letter: string;
+  board?: string;
   planId: PlanId;
   games: Game[];
 };
@@ -217,7 +218,7 @@ export function EditorWorkspace({
             rn: typeof stored.rn === "string" ? stored.rn : "",
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
-            note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "", openAt: typeof stored.openAt === "string" ? stored.openAt : "",
+            note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "", board: typeof stored.board === "string" ? stored.board.slice(0, 160) : "", openAt: typeof stored.openAt === "string" ? stored.openAt : "",
             slug: typeof stored.slug === "string" ? cleanSlugInput(stored.slug) : "",
             story: normalizeStory(stored.story),
             reasons: Array.isArray(stored.reasons)
@@ -549,6 +550,7 @@ export function EditorWorkspace({
         dateLabel: draft.dt || null,
         question: draft.q.trim() || null,
         closingNote: draft.note.trim() || null,
+        boardQuote: plan.id === "abadi" || plan.id === "hemat" ? draft.board?.trim() || null : null,
         openAt: draft.openAt || null,
         customSlug: plan.id === "dasar" ? null : draft.slug || null,
         story: draft.story,
@@ -807,7 +809,7 @@ export function EditorWorkspace({
                   onChange={(event) => update("slug", cleanSlugInput(event.target.value))}
                   disabled={draft.planId === "dasar"}
                   autoCapitalize="none"
-                  placeholder={draft.planId === "dasar" ? "Khusus paket Plus dan Spesial" : "untuk-sekar"}
+                  placeholder={draft.planId === "dasar" ? "Khusus paket Plus, Spesial, dan Hemat" : "untuk-sekar"}
                   className={inputClass}
                 />
                 <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
@@ -849,6 +851,23 @@ export function EditorWorkspace({
                 className={`${inputClass} h-28 py-3`}
               />
             </label>
+
+            {draft.planId === "abadi" || draft.planId === "hemat" ? (
+              <label className={`${labelClass} mt-4 block`}>
+                Kutipan untuk Papan Abadi (opsional)
+                <textarea
+                  rows={2}
+                  maxLength={160}
+                  value={draft.board ?? ""}
+                  onChange={(event) => update("board", event.target.value)}
+                  placeholder="Satu kalimat yang boleh dibaca semua orang."
+                  className={`${inputClass} h-20 py-3`}
+                />
+                <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
+                  Dengan mengisi, kamu setuju kalimat ini tampil publik. Baru dipajang setelah penerima juga setuju. Jangan tulis nama lengkap atau nomor HP.
+                </span>
+              </label>
+            ) : null}
 
             <label className={`${labelClass} mt-4 block`}>
               Kapsul waktu: baru bisa dibuka tanggal (opsional)

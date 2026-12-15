@@ -5,6 +5,7 @@ import { SurpriseView } from "@/components/surprise/surprise-view";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { getSurprisePageState } from "@/lib/surprise-pages";
 import { listWishes } from "@/lib/wishes";
+import { BoardConsent } from "@/components/surprise/board-consent";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export default async function PublicSurprisePage({ params }: PageProps) {
         </p>
       ) : null}
       <SurpriseView page={state.page} contactEmail={CONTACT_EMAIL} />
+      {state.page.boardQuote ? <BoardConsent slug={slug} quote={state.page.boardQuote} /> : null}
       {wishes.length > 0 ? (
         <section className="mx-auto max-w-md p-5 text-ink">
           <h2 className="font-display text-xl uppercase">Ucapan dari teman</h2>

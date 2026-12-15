@@ -125,6 +125,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       musicMood: normalizeMusicMood(data.musicMood),
       question: readNullableText(data.question, 80),
       closingNote: readNullableText(data.closingNote, 500),
+      boardQuote: row.paket === "abadi" || row.paket === "hemat" ? readNullableText(data.boardQuote, 160) : null,
       dateLabel: readNullableText(data.dateLabel, 10),
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,

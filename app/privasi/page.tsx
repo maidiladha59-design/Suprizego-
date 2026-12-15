@@ -52,7 +52,7 @@ const sections: LegalSection[] = [
   {
     heading: "Berapa lama data disimpan",
     paragraphs: [
-      "Halaman dapat dibuka selama masa aktif paketnya. Setelah masa aktif berakhir, halaman tidak lagi bisa dibuka. Kamu dapat meminta penghapusan datamu kapan saja lewat kontak di bawah.",
+      "Halaman dapat dibuka selama masa aktif paketnya. Setelah masa aktif berakhir, halaman tidak lagi bisa dibuka. Kamu dapat meminta penghapusan datamu kapan saja lewat kontak di bawah. Kutipan di Papan Abadi (hanya dipajang jika pengirim dan penerima setuju) tetap tampil setelah halaman berakhir, tanpa nama dan foto, sampai diminta diturunkan.",
     ],
   },
   {
