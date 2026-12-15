@@ -146,7 +146,7 @@ function PreviewPhone({
   };
 
   return (
-    <div className="mx-auto w-[340px] max-w-full" aria-label="Pratinjau halaman kejutan">
+    <div className="sg-preview-phone mx-auto w-[340px] max-w-full" aria-label="Pratinjau halaman kejutan">
       <SurpriseReader key={resetKey} page={page} embedded />
     </div>
   );

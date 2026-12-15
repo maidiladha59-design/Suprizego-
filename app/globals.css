@@ -1321,3 +1321,13 @@ div:has(> [data-reader-screen][data-grow]) {
   border-color: #fff4e0;
   box-shadow: 4px 4px 0 #fff4e0;
 }
+
+/* Pratinjau di editor: bingkai lebih tinggi supaya isi tidak terpotong. */
+.sg-preview-phone > div {
+  height: 740px;
+}
+@media (min-width: 1024px) {
+  .sg-preview-phone > div {
+    height: max(640px, min(740px, calc(100svh - 9rem)));
+  }
+}

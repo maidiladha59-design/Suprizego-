@@ -197,3 +197,7 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Balik kartu ("Yang aku suka dari kamu"): kartu muncul satu per satu; kartu berikutnya tampil setelah kartu sebelumnya dibalik (components/surprise/reader-steps.tsx, ReasonsStep), otomatis menggulir ke kartu baru.
 - Bingkai pembaca dibuat lebih tinggi/vertikal (min-height max(700px, 100svh - 5.5rem)) dan ikut memanjang bila isi lebih panjang, jadi bagian bawah tidak terpotong (menggantikan tinggi tetap di revisi 43). Pratinjau editor (embedded, 640px) tidak diubah.
 - File: app/globals.css, components/surprise/reader-steps.tsx, point.md.
+
+## Revisi 45 (15 Desember 2026)
+- Pratinjau editor dibuat lebih tinggi: 740px di HP, di desktop menyesuaikan tinggi layar (min 640px, maks 740px). Kelas sg-preview-phone di PreviewPhone (editor-workspace.tsx) + aturan di akhir globals.css. Demo beranda tidak berubah.
+- File: app/globals.css, components/editor/editor-workspace.tsx, point.md.
