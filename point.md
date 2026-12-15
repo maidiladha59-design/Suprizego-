@@ -181,3 +181,4 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Paket Hemat: daftar fitur dobel dirapikan.
 - Papan Abadi (/papan): paket Spesial dan Hemat. Pengirim isi kutipan (maks 160) di editor, penerima menyetujui di bawah halaman kejutan. Disimpan di Blob db/papan/, tanpa nama/foto. Belum ada moderasi: hapus file di Vercel Blob bila perlu.
 - Belum: npm run build dan uji browser.
+- Revisi 34: halaman pembaca (/p, /contoh) kini lebar penuh (maks 440px) dan tinggi mengikuti isi, tanpa gulir dalam kotak; amplop lebih besar. Pratinjau editor tetap ukuran HP tetap.

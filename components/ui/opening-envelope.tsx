@@ -77,7 +77,7 @@ export function OpeningEnvelope({
         onClick={open}
         disabled={phase !== "idle"}
         aria-label="Ketuk amplop untuk membuka"
-        className={`group relative mx-auto block w-full max-w-[288px] rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}
+        className={`sg-env-btn group relative mx-auto block w-full max-w-[288px] rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}
       >
         <span
           className={`block transition-transform duration-200 ${

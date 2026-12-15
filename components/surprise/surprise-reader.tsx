@@ -230,7 +230,7 @@ export function SurpriseReader({
 
   const screen = (
     <div
-      className={`relative h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[38px] border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
       data-theme={page.specialDay ?? undefined}
       style={specialDayStyle}
       onClickCapture={(event) => {
@@ -239,9 +239,10 @@ export function SurpriseReader({
     >
       <div
         data-reader-screen
+        data-grow={embedded ? undefined : "true"}
         data-reader-step={activeStep}
         data-mode={mode}
-        className={`relative flex h-full flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${patterned ? "special-day-pattern" : ""}`}
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${patterned ? "special-day-pattern" : ""}`}
         data-pattern={patterned ? specialTheme?.pattern : undefined}
         style={{
           "--reader-screen": screenBackground,

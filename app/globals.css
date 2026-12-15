@@ -1172,3 +1172,10 @@
     color: #111111;
   }
 }
+
+/* Halaman pembaca penuh (bukan pratinjau): tinggi mengikuti isi, tanpa gulir di dalam kotak.
+   Gulirnya memakai gulir halaman biasa, seperti proposigo.app. */
+[data-grow] .sg-stage { flex: 1 0 auto; }
+[data-grow] .sg-stage .no-scrollbar { overflow: visible; flex: 1 0 auto; }
+[data-grow] .sg-env-btn { max-width: 380px; }
+[data-grow] .sg-stage h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
