@@ -20,6 +20,9 @@ Terakhir diperbarui: 16 Desember 2026
 | Garis bayangan Chat Malam jadi putih | Gelembung, tombol, kotak di layar malam bergaris dan berbayang putih; kartu pilihan Chat Malam bergaris putih | app/globals.css, surprise-reader.tsx, editor-workspace.tsx |
 | Pilihan desain bermotif | Kartu desain bermotif + pilihan "Pola latar" (Otomatis, Bola-bola, Sinar, Garis miring, Kotak, Bintang, Hati), tersimpan di halaman | lib/motifs.ts, types.ts, checkout.ts, checkout-validation.ts, surprise-pages.ts, api/checkout/route.ts, editor-workspace.tsx |
 
+## Revision 63
+Build Vercel Revision 62 gagal: `motif` belum ada di tipe SurprisePage. Diperbaiki di lib/types.ts.
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 

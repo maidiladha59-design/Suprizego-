@@ -24,6 +24,7 @@ export type SurprisePage = {
   openAt?: string | null;
   dateLabel?: string | null;
   designId?: string | null;
+  motif?: string;
   specialDay?: SpecialDayId | null;
   voiceUrl?: string | null;
   /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
