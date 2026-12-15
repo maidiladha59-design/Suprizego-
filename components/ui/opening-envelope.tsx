@@ -35,7 +35,7 @@ type OpeningEnvelopeProps = {
 export function OpeningEnvelope({
   onTap,
   onOpened,
-  idleCaption = "(ketuk amplopnya)",
+  idleCaption = "Ketuk amplopnya",
   captionClassName = "mt-6 text-base font-bold",
   floatClassName = "animate-float-soft",
   className = "",
@@ -89,94 +89,24 @@ export function OpeningEnvelope({
               : ""
           }`}
         >
-          <svg
-            viewBox="0 0 280 240"
-            aria-hidden="true"
-            data-phase={phase}
-            className="sg-env h-auto w-full overflow-visible drop-shadow-[6px_6px_0_#111]"
-          >
-            <path
-              className="sg-env__flap-open"
-              d="M20 106 140 30 260 106"
-              fill="var(--special-accent-soft, #B6F22E)"
-              stroke="#111"
-              strokeWidth="5"
-              strokeLinejoin="round"
-            />
-            <rect
-              x="16"
-              y="96"
-              width="248"
-              height="132"
-              rx="12"
-              fill="var(--special-accent, #FF6A3D)"
-              stroke="#111"
-              strokeWidth="5"
-            />
+          <svg viewBox="0 0 280 252" aria-hidden="true" data-phase={phase} className="sg-env h-auto w-full overflow-visible">
+            <ellipse cx="140" cy="242" rx="104" ry="7" fill="#111" opacity="0.16" />
+            <path className="sg-env__flap-open" d="M18 102 129 33Q140 26 151 33L262 102Z" fill="var(--special-accent-soft, #B6F22E)" stroke="#111" strokeWidth="3.5" strokeLinejoin="round" />
+            <rect x="18" y="96" width="244" height="132" rx="14" fill="var(--special-accent, #FF6A3D)" stroke="#111" strokeWidth="3.5" />
             <g className="sg-env__card">
-              <rect
-                x="44"
-                y="112"
-                width="192"
-                height="112"
-                rx="8"
-                fill="var(--special-surface, #FFF4E0)"
-                stroke="#111"
-                strokeWidth="4"
-              />
-              <path
-                transform="translate(0 22)"
-                d="m140 136-10-10a6 6 0 0 1 8-9l2 2 2-2a6 6 0 0 1 8 9Z"
-                fill="var(--special-accent, #FF8FB8)"
-                stroke="#111"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M70 176h140M90 190h100"
-                stroke="#111"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
+              <rect x="40" y="108" width="200" height="114" rx="10" fill="var(--special-surface, #FFF4E0)" stroke="#111" strokeWidth="3" />
+              <rect x="49" y="117" width="182" height="96" rx="5" fill="none" stroke="#111" strokeOpacity="0.2" strokeWidth="1.5" />
+              <path d="M140 148C128 140 126 134 130 130C134 126 139 128 140 132C141 128 146 126 150 130C154 134 152 140 140 148Z" fill="var(--special-accent, #FF8FB8)" stroke="#111" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M82 166h116M100 180h80" stroke="#111" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />
             </g>
-            <path
-              d="M16 108 140 190 264 108V216Q264 228 252 228H28Q16 228 16 216Z"
-              fill="var(--special-accent, #FF6A3D)"
-              stroke="#111"
-              strokeWidth="5"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M20 221 105 163M260 221 175 163"
-              stroke="#111"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
+            <path d="M18 106 140 184 262 106V214Q262 228 248 228H32Q18 228 18 214Z" fill="var(--special-accent, #FF6A3D)" stroke="#111" strokeWidth="3.5" strokeLinejoin="round" />
+            <path d="M23 223 112 166M257 223 168 166" stroke="#111" strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round" />
             <g className="sg-env__flap">
-              <path
-                d="M20 106 140 186 260 106"
-                fill="var(--special-accent-soft, #B6F22E)"
-                stroke="#111"
-                strokeWidth="5"
-                strokeLinejoin="round"
-              />
+              <path d="M19 101Q18 97 30 97H250Q262 97 261 101L151 179Q140 187 129 179Z" fill="var(--special-accent-soft, #B6F22E)" stroke="#111" strokeWidth="3.5" strokeLinejoin="round" />
               <g className="sg-env__seal">
-                <circle
-                  cx="140"
-                  cy="186"
-                  r="24"
-                  fill="var(--special-surface, #FFF4E0)"
-                  stroke="#111"
-                  strokeWidth="4"
-                />
-                <path
-                  transform="translate(0 60)"
-                  d="m140 136-10-10a6 6 0 0 1 8-9l2 2 2-2a6 6 0 0 1 8 9Z"
-                  fill="var(--special-accent, #FF8FB8)"
-                  stroke="#111"
-                  strokeWidth="2.5"
-                  strokeLinejoin="round"
-                />
+                <circle cx="140" cy="180" r="25" fill="#E5484D" stroke="#111" strokeWidth="3.5" />
+                <circle cx="140" cy="180" r="18" fill="none" stroke="#FFF4E0" strokeOpacity="0.55" strokeWidth="1.5" />
+                <path d="M140 190C128 182 126 176 130 172C134 168 139 170 140 174C141 170 146 168 150 172C154 176 152 182 140 190Z" fill="#FFF4E0" />
               </g>
             </g>
           </svg>

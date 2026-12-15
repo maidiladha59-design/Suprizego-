@@ -320,10 +320,12 @@ export function SurpriseReader({
         >
           {activeStep === "envelope" ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">
+              <span className="rounded-full border-2 border-current px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">
                 {specialTheme?.openingKicker ?? t("Ada titipan buat…")}
               </span>
-              <h1 className="mt-5 max-w-full break-words font-display text-5xl uppercase leading-[0.95] tracking-[-0.03em]">
+              <h1
+                className={`mt-4 max-w-full break-words font-display uppercase leading-none tracking-[-0.03em] ${recipient.length > 14 ? "text-2xl" : recipient.length > 8 ? "text-4xl" : "text-5xl"}`}
+              >
                 {recipient}
               </h1>
               {specialTheme ? (
@@ -349,7 +351,7 @@ export function SurpriseReader({
               ) : null}
               <OpeningEnvelope
                 className={specialTheme ? "mt-5" : "mt-7"}
-                captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
+                captionClassName={`${specialTheme ? "mt-4" : "mt-7"} sg-env-caption`}
                 idleCaption={t("Ketuk amplopnya")}
                 onTap={tapEnvelope}
                 onOpened={next}
