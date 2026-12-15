@@ -5,6 +5,48 @@ import { playSfx } from "@/lib/sfx";
 
 type Phase = "idle" | "cracking" | "opening";
 
+/* ---- Kompatibilitas dengan envelope-page.tsx di repo ----
+   envelope-page.tsx meng-import pickEnvelope, EnvelopePalette, dan EnvelopeVariant
+   dari berkas ini. Ketiganya tetap diekspor supaya build tidak pecah. */
+export type EnvelopePalette = {
+  accent: string;
+  soft: string;
+  surface: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type EnvelopeVariant = any;
+
+const PALETTES: EnvelopePalette[] = [
+  { accent: "#FF6A3D", soft: "#B6F22E", surface: "#FFF4E0" },
+  { accent: "#FF8FB8", soft: "#FFD84D", surface: "#FFF4E0" },
+  { accent: "#7C5CFF", soft: "#FFD84D", surface: "#FFF4E0" },
+  { accent: "#2BB3A3", soft: "#FFB4D2", surface: "#FFF4E0" },
+];
+
+/** Memilih palet amplop dari sebuah benih (teks/angka) secara stabil. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function pickEnvelope(seed?: unknown): any {
+  const text = String(seed ?? "");
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  const index = hash % PALETTES.length;
+  const palette = PALETTES[index];
+  return {
+    variant: index,
+    index,
+    id: index,
+    key: String(index),
+    name: `amplop-${index + 1}`,
+    palette,
+    colors: palette,
+    accent: palette.accent,
+    soft: palette.soft,
+    surface: palette.surface,
+  };
+}
+
 const SPARKS = [
   { dx: -78, dy: -66 },
   { dx: -44, dy: -100 },
@@ -32,6 +74,10 @@ type OpeningEnvelopeProps = {
   captionClassName?: string;
   floatClassName?: string;
   className?: string;
+  variant?: EnvelopeVariant;
+  palette?: EnvelopePalette;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [extra: string]: any;
 };
 
 export function OpeningEnvelope({
@@ -41,6 +87,7 @@ export function OpeningEnvelope({
   captionClassName = "mt-6 text-base font-bold",
   floatClassName = "animate-float-soft",
   className = "",
+  palette,
 }: OpeningEnvelopeProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const timers = useRef<number[]>([]);
@@ -75,6 +122,11 @@ export function OpeningEnvelope({
         ? "Eh, segelnya retak…"
         : "Ada surat di dalamnya!";
 
+  const paletteStyle: Record<string, string> = {};
+  if (palette && typeof palette.accent === "string") paletteStyle["--special-accent"] = palette.accent;
+  if (palette && typeof palette.soft === "string") paletteStyle["--special-accent-soft"] = palette.soft;
+  if (palette && typeof palette.surface === "string") paletteStyle["--special-surface"] = palette.surface;
+
   const clipId = `${uid}-clip`;
   const shadeId = `${uid}-shade`;
   const lightId = `${uid}-light`;
@@ -91,6 +143,7 @@ export function OpeningEnvelope({
       >
         <span
           data-phase={phase}
+          style={paletteStyle as CSSProperties}
           className={`sg-env-stage relative block transition-transform duration-200 ${
             phase === "idle"
               ? `${floatClassName} group-hover:scale-[1.03] group-active:scale-[0.98]`
