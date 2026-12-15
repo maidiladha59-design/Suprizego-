@@ -20,6 +20,18 @@ type ChromeCopy = {
   contact: string;
   copyright: string;
   languageLabel: string;
+  ctaShort: string;
+  menu: string;
+  navMoments: string;
+  navHow: string;
+  navPricing: string;
+  navBoard: string;
+  navFaq: string;
+  legalHeading: string;
+  legalNavLabel: string;
+  board: string;
+  terms: string;
+  privacy: string;
   momentLabels: Record<MomentId, string>;
 };
 
@@ -41,6 +53,18 @@ export const CHROME_COPY: Record<Language, ChromeCopy> = {
     contact: "Hubungi kami",
     copyright: "© 2026 SuprizeGo · dibuat dengan sepenuh hati",
     languageLabel: "Pilihan bahasa",
+    ctaShort: "Bikin",
+    menu: "Menu",
+    navMoments: "Momen",
+    navHow: "Cara kerja",
+    navPricing: "Harga",
+    navBoard: "Papan Abadi",
+    navFaq: "FAQ",
+    legalHeading: "INFORMASI",
+    legalNavLabel: "Informasi dan kebijakan",
+    board: "Papan Abadi",
+    terms: "Syarat & Ketentuan",
+    privacy: "Kebijakan Privasi",
     momentLabels: {
       pengakuan: "Pengakuan",
       "ulang-tahun": "Ulang Tahun",
@@ -66,6 +90,18 @@ export const CHROME_COPY: Record<Language, ChromeCopy> = {
     contact: "Contact us",
     copyright: "© 2026 SuprizeGo · made with all our heart",
     languageLabel: "Language",
+    ctaShort: "Create",
+    menu: "Menu",
+    navMoments: "Moments",
+    navHow: "How it works",
+    navPricing: "Pricing",
+    navBoard: "Forever Wall",
+    navFaq: "FAQ",
+    legalHeading: "INFORMATION",
+    legalNavLabel: "Information and policies",
+    board: "Forever Wall",
+    terms: "Terms of Service",
+    privacy: "Privacy Policy",
     momentLabels: {
       pengakuan: "Confession",
       "ulang-tahun": "Birthday",

@@ -13,7 +13,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-24 border-t-4 border-ink bg-ink text-cream">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 md:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex">
             <Brand tone="cream" size="lg" />
@@ -96,12 +96,25 @@ export function SiteFooter() {
                 {copy.specialDays}
               </Link>
             </li>
+          </ul>
+        </nav>
+
+        <nav aria-label={copy.legalNavLabel}>
+          <h2 className="font-display text-lg uppercase text-lime">{copy.legalHeading}</h2>
+          <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link
-                href="/#momen"
-                className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
-              >
-                {copy.momentsHeading}
+              <Link href="/papan" className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none">
+                {copy.board}
+              </Link>
+            </li>
+            <li>
+              <Link href="/syarat" className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none">
+                {copy.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href="/privasi" className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none">
+                {copy.privacy}
               </Link>
             </li>
             {CONTACT_EMAIL ? (
@@ -119,28 +132,8 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t-2 border-cream/20">
-        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse items-center gap-3 px-4 py-4 md:flex-row md:justify-between">
+        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse items-center gap-3 px-4 py-4 pb-24 md:flex-row md:justify-between md:pb-4">
           <p className="text-xs text-cream">{copy.copyright}</p>
-          <nav aria-label="Legal" className="flex gap-4 text-xs">
-            <Link
-              href="/papan"
-              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
-            >
-              {lang === "id" ? "Papan Abadi" : "Forever Wall"}
-            </Link>
-            <Link
-              href="/syarat"
-              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
-            >
-              {lang === "id" ? "Syarat & Ketentuan" : "Terms"}
-            </Link>
-            <Link
-              href="/privasi"
-              className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
-            >
-              {lang === "id" ? "Kebijakan Privasi" : "Privacy"}
-            </Link>
-          </nav>
 
           <div
             role="group"

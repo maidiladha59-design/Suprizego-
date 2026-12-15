@@ -182,3 +182,5 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Papan Abadi (/papan): paket Spesial dan Hemat. Pengirim isi kutipan (maks 160) di editor, penerima menyetujui di bawah halaman kejutan. Disimpan di Blob db/papan/, tanpa nama/foto. Belum ada moderasi: hapus file di Vercel Blob bila perlu.
 - Belum: npm run build dan uji browser.
 - Revisi 34: halaman pembaca (/p, /contoh) kini lebar penuh (maks 440px) dan tinggi mengikuti isi, tanpa gulir dalam kotak; amplop lebih besar. Pratinjau editor tetap ukuran HP tetap.
+- Revisi 35: navbar baru (menu tautan + tombol menu di HP), footer 4 kolom (kolom INFORMASI berisi Papan Abadi, Syarat, Privasi, Hubungi kami), Syarat & Privasi diperluas (daftar isi, 17 pasal/15 pasal), halaman /papan dilengkapi (filter, cara masuk, aturan, FAQ). Dokumen hukum perlu ditinjau ahli hukum sebelum dipakai resmi.
+- Revisi 36: gelembung chat awal satu warna hijau tua (#166534), teks krem.
