@@ -39,8 +39,8 @@ export function pickEnvelope(
   const usable = PALETTE_IDS.filter((id) => ENVELOPE_PALETTES[id].body.toLowerCase() !== avoid);
   const list = usable.length ? usable : PALETTE_IDS;
   return {
-    palette: list[hash % list.length],
-    variant: VARIANTS[Math.floor(hash / 7) % VARIANTS.length],
+    palette: list[hash % list.length] ?? "jeruk",
+    variant: VARIANTS[Math.floor(hash / 7) % VARIANTS.length] ?? "klasik",
   };
 }
 
