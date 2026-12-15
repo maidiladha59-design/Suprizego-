@@ -1516,12 +1516,13 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
 }
 
 /* =====================================================================
-   Revisi 54: tinggi bingkai pink TETAP (sama dengan halaman amplop).
-   Tidak memanjang otomatis mengikuti isi/respon, dan tidak bisa digulir
-   dengan jari. Gulir lewat kode (chat turun ke pesan terbaru) tetap jalan.
-   Menggantikan aturan "tinggi mengikuti isi" dari Revisi 51.
-   (Tempel di PALING BAWAH app/globals.css)
+   Revisi 55: bingkai pink tinggi TETAP (tidak memanjang oleh respon),
+   isi digulir DI DALAM bingkai (tidak terpotong), dan semua garis
+   bayangan tombol/kotak di bingkai berwarna hitam di semua tema.
+   Menggantikan blok Revisi 54. (Tempel di PALING BAWAH app/globals.css)
    ===================================================================== */
+
+/* 1) Tinggi bingkai tetap = tinggi halaman amplop. */
 div[data-reader-frame="full"] {
   height: max(600px, calc(100svh - 11rem)) !important;
   min-height: 0 !important;
@@ -1543,22 +1544,44 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   }
 }
 
-/* Isi dikunci di dalam bingkai: tidak menambah tinggi, tidak bisa digulir. */
+/* 2) Layar dan panggung mengisi bingkai persis, tidak ikut membesar. */
 [data-reader-screen] {
   min-height: 0 !important;
   flex: 1 1 0 !important;
   overflow: hidden !important;
 }
-[data-reader-screen] .sg-stage,
-[data-reader-screen] .sg-stage .no-scrollbar,
-[data-reader-screen] [data-envelope-page] {
+[data-reader-screen] .sg-stage {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
 }
-[data-reader-screen] .overflow-y-auto,
-[data-reader-screen] .overflow-auto,
-[data-reader-screen] .overflow-y-scroll {
-  overflow: hidden !important;
+
+/* 3) Isi halaman digulir di dalam bingkai (bar gulir disembunyikan). */
+[data-reader-screen] .sg-stage .no-scrollbar {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1rem;
+}
+/* Halaman amplop tidak perlu gulir; biarkan cahaya dan percikan keluar dari amplop. */
+[data-reader-screen][data-reader-step="envelope"] .sg-stage .no-scrollbar,
+[data-reader-screen] [data-envelope-page] {
+  overflow: visible !important;
+  padding-bottom: 0;
+}
+[data-reader-screen] [data-envelope-page] {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+
+/* 4) Semua garis bayangan tombol/kotak di dalam bingkai: HITAM, di semua tema. */
+[data-reader-frame] [class*="shadow-["],
+[data-demo-screen] [class*="shadow-["] {
+  --tw-shadow-color: #111111 !important;
+}
+.special-day-theme:is([data-theme="lebaran"], [data-theme="halloween"], [data-theme="tahun-baru"], [data-theme="pahlawan"]) :is(.sg-bubble, [data-reader-step="greeting"] .reader-surface) {
+  box-shadow: 4px 4px 0 #111111;
 }
