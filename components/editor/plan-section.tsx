@@ -29,9 +29,10 @@ export function PlanSection({
         Paket menentukan batas isi dan fitur yang tampil di pratinjau.
       </p>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {PLANS.map((option) => {
           const selected = option.id === plan.id;
+          const features = option.features.filter((item) => item.availability === "ready");
           return (
             <button
               key={option.id}
@@ -39,34 +40,49 @@ export function PlanSection({
               data-plan-option={option.id}
               aria-pressed={selected}
               onClick={() => onSelect(option.id)}
-              className={`min-w-0 rounded-2xl border-4 border-ink p-4 text-left transition focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${
+              className={`relative flex min-w-0 flex-col rounded-2xl border-4 border-ink p-6 text-left transition focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink ${
                 selected
                   ? "-translate-y-1 bg-lime shadow-[6px_6px_0_0_#111]"
-                  : "bg-paper hover:-translate-y-0.5"
+                  : "bg-paper shadow-[4px_4px_0_0_#111] hover:-translate-y-0.5"
               }`}
             >
+              {option.badge && option.badge !== option.tagline ? (
+                <span className="sticker absolute -top-4 right-4 z-10 rotate-[-4deg] bg-candy px-3 py-1.5 text-xs text-ink">
+                  {option.badge}
+                </span>
+              ) : null}
               <span className="flex items-start justify-between gap-2">
-                <span className="font-display text-xl uppercase leading-6">{option.name}</span>
+                <span className="font-display text-3xl uppercase leading-9">{option.name}</span>
                 {selected ? (
-                  <span className="rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[9px] font-bold uppercase leading-3">
+                  <span className="rounded-full border-2 border-ink bg-white px-2.5 py-1 text-[10px] font-bold uppercase leading-3">
                     Dipilih
                   </span>
                 ) : null}
               </span>
-              <span className="mt-3 flex flex-wrap items-baseline gap-2 font-display text-2xl leading-6">
+              <span className="mt-0.5 block text-sm font-bold leading-5">{option.tagline}</span>
+              <span className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-display text-4xl leading-10">
                 {option.priceBefore ? (
-                  <s className="text-sm text-ink-soft">{formatRupiah(option.priceBefore)}</s>
+                  <s className="text-lg text-ink-soft">{formatRupiah(option.priceBefore)}</s>
                 ) : null}
                 {formatRupiah(option.price)}
+                {option.discount ? (
+                  <span className="sticker rotate-2 bg-tangerine px-2.5 py-1 text-[10px] normal-case leading-4 text-white">
+                    {option.discount}
+                  </span>
+                ) : null}
               </span>
-              <span className="mt-1 block text-[11px] font-bold uppercase leading-4 tracking-[0.04em]">
+              <span className="mt-1 block text-base font-bold normal-case leading-6">
                 {option.activeLabel}
               </span>
-              <span className="mt-3 grid gap-1.5 text-[11px] font-bold leading-4">
-                <span>{option.photoLimit} foto</span>
-                <span>{option.gameLimit} permainan</span>
-                <span>{option.voiceNote ? "Pesan suara tersedia" : "Tanpa pesan suara"}</span>
-                <span>{option.spotify ? "Lagu pilihan Spotify" : "Musik bawaan saja"}</span>
+              <span className="mt-5 grid gap-2.5 text-[14px] font-bold leading-5">
+                {features.map((feature) => (
+                  <span key={feature.label} className="flex items-start gap-2.5">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0">
+                      <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor" />
+                    </svg>
+                    <span className="min-w-0">{feature.label}</span>
+                  </span>
+                ))}
               </span>
             </button>
           );

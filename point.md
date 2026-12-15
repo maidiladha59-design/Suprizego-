@@ -198,3 +198,8 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Header lebih tinggi (min 72px) dengan tombol lebih besar.
 - File: lib/plans.ts, lib/site-en.ts, components/landing/pricing-section.tsx, components/site/site-header.tsx. Paket: SuprizeGo-revisi-36.zip (pasang setelah revisi 33). Belum dilihat di browser.
 - Skala ukuran bagian lain (hero, momen, langkah, FAQ) belum diubah; menunggu bagian mana yang terasa berbeda dari proposigo.app.
+
+## Revisi 37 (15 Desember 2026)
+- Halaman bikin (components/editor/plan-section.tsx): kartu paket kini sama gayanya dengan landing (nama 3xl, harga 4xl, coret + stiker diskon, lencana, daftar benefit lengkap dengan bullet ✦, tanda "Dipilih"); 1 kolom di HP, 2 kolom di layar lebar.
+- Paket Hemat (lib/plans.ts): benefit dilengkapi (6 permainan, voice note, Spotify, link custom, desain eksklusif, ucapan bareng 100, kapsul ≤ 90 hari, hemat Rp15.000 dibanding 3× Spesial, sekitar Rp333 per hari).
+- File: lib/plans.ts, lib/site-en.ts, components/editor/plan-section.tsx. Paket: SuprizeGo-revisi-37.zip (setelah revisi 36). Belum dilihat di browser.

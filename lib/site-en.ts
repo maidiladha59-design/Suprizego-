@@ -248,6 +248,7 @@ export const SITE_EN: Record<string, string> = {
   "Hemat": "Saver",
   "Hemat Rp15.000 dibanding 3× Spesial": "Save Rp15,000 vs 3× Special",
   "Hingga 8 foto": "Up to 8 photos",
+  "Cuma sekitar Rp333 per hari": "Only about Rp333 per day",
   "Paling laris": "Best seller",
   "Paket hemat": "Saver plan",
   "Paling hemat": "Best value",
