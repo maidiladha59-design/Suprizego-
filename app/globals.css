@@ -1331,3 +1331,12 @@ div:has(> [data-reader-screen][data-grow]) {
     height: max(640px, min(740px, calc(100svh - 9rem)));
   }
 }
+
+/* Halaman biasa (bukan hari spesial): kolom chat awal mengikuti warna desain. */
+[data-reader-screen][data-colored] .sg-bubble,
+[data-reader-screen][data-colored][data-reader-step="greeting"] .reader-surface {
+  background-color: var(--day-bubble);
+  color: var(--day-bubble-text);
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+}

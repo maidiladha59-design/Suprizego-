@@ -120,6 +120,19 @@ export function SurpriseReader({
         "--special-pattern-line": specialTheme.patternLine,
       } as CSSProperties)
     : undefined;
+  // Halaman non-hari-spesial: amplop dan kolom chat awal mengikuti warna desain yang dipilih.
+  const regularChip = night && theme.chip === "#111111" ? "#B6F22E" : theme.chip;
+  const regularFlap =
+    theme.dots.find((color) => color !== regularChip && color !== (night ? "#111111" : theme.screen)) ??
+    "#FFF4E0";
+  const regularStyle = specialTheme
+    ? undefined
+    : ({
+        "--special-accent": regularChip,
+        "--special-accent-soft": regularFlap,
+        "--day-bubble": regularChip,
+        "--day-bubble-text": regularChip === theme.chip ? theme.chipText : "#111111",
+      } as CSSProperties);
   const recipient = page.recipientName.trim() || "Kamu";
   const sender = page.senderName?.trim() || "Pembuat halaman";
   const playableGames = useMemo(
@@ -242,9 +255,11 @@ export function SurpriseReader({
         data-mode={mode}
         className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] text-ink transition-colors duration-500 ${patterned ? "special-day-pattern" : ""}`}
         data-pattern={patterned ? specialTheme?.pattern : undefined}
+        data-colored={specialTheme ? undefined : "true"}
         style={{
           "--reader-screen": screenBackground,
           ...specialDayStyle,
+          ...regularStyle,
           backgroundColor: screenBackground,
           color: screenText,
         } as CSSProperties}

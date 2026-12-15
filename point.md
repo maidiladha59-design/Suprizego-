@@ -209,3 +209,7 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 ## Revisi 47 (15 Desember 2026)
 - Tombol kontak melayang (DemoFloatingContact di beranda, ReaderContact di halaman kejutan) dicopot karena menimpa tombol chat CS. Kontak pengelola ada di footer (kolom Informasi), Syarat, Privasi, dan tombol email di chat CS. File reader-contact.tsx dan demo-floating-contact.tsx masih ada, tidak dipakai.
 - File: components/landing/hero-demo.tsx, components/surprise/surprise-reader.tsx, point.md.
+
+## Revisi 48 (15 Desember 2026)
+- Halaman biasa (bikin dan contoh, semua momen): warna amplop dan kolom chat awal/cerita mengikuti warna desain terpilih (chip + titik desain), lewat variabel --special-accent, --special-accent-soft, --day-bubble di surprise-reader.tsx dan aturan [data-colored] di globals.css. Hari spesial tetap memakai warna hari spesialnya.
+- File: components/surprise/surprise-reader.tsx, app/globals.css, point.md.
