@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "22px" }}>
-            <Logo animated={false} size={132} />
+            <Logo mark size={132} />
             <div
               style={{
                 display: "flex",

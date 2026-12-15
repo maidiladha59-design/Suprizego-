@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/Logo";
 import { PartyLogo } from "@/components/ui/party-logo";
 import { ResetIcon } from "@/components/ui/icons";
 import {
@@ -62,22 +63,7 @@ export function DemoQuestionScreen({
 }
 
 function DemoHeartMascot() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 56 56"
-      className="block size-40"
-    >
-      <rect x="4" y="6" width="44" height="44" rx="11" fill="#111111" />
-      <rect x="1.5" y="1.5" width="44" height="44" rx="11" fill="#B6F22E" stroke="#111111" strokeWidth="3" />
-      <rect x="12" y="20" width="24" height="18" rx="3" fill="#FFF4E0" stroke="#111111" strokeWidth="2.5" />
-      <path d="m12.8 22.2 9.1 6.2M35.2 22.2l-9.1 6.2" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round" />
-      <path d="M12.5 20.5 24 25.5 35.5 20.5Z" fill="#FF8FB8" stroke="#111111" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M20 31c-5-3-5-8 0-5 5-3 5 2 0 5ZM28 31c-5-3-5-8 0-5 5-3 5 2 0 5Z" fill="#FF8FB8" stroke="#111111" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M21 33.2c1.6 2.1 4.4 2.1 6 0" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
+  return <Logo size={160} animated={false} love />;
 }
 
 export function DemoAnswerScreen({ onRestart }: { onRestart: () => void }) {

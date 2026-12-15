@@ -150,7 +150,7 @@
 
 .sg-logo__flap {
   transform-box: view-box;
-  transform-origin: 24px 20px;
+  transform-origin: 32px 15px;
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1026,7 +1026,7 @@
   inset: -2px;
   z-index: 1;
   border: 4px solid #ff8fb8;
-  border-radius: 24%;
+  border-radius: 50%;
   opacity: 0;
 }
 .sg-pl__ring--2 { border-color: #b6f22e; }
@@ -1148,3 +1148,19 @@
 .sg-env[data-phase="cracking"] { animation: sg-env-wiggle 300ms ease-in-out; }
 .sg-env[data-phase="cracking"] .sg-env__seal { animation: sg-env-seal 300ms ease-in-out both; }
 .sg-env__spark { animation: sg-env-spark 480ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both; }
+
+/* ---- Logo baru: hati menyembul + kilau ---- */
+.sg-logo__pop, .sg-logo__spark { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-logo--animated .sg-logo__pop { animation: sg-logo-pop 2.2s ease-in-out infinite; }
+  .sg-logo--animated .sg-logo__spark { animation: sg-logo-spark 1.8s ease-in-out infinite; }
+  .sg-logo--animated .sg-logo__spark--2 { animation-delay: 0.7s; }
+}
+@keyframes sg-logo-pop {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -1.6px; scale: 1.08; }
+}
+@keyframes sg-logo-spark {
+  0%, 100% { opacity: 0.35; scale: 0.6; rotate: 0deg; }
+  50% { opacity: 1; scale: 1.1; rotate: 45deg; }
+}

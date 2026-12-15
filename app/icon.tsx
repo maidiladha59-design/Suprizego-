@@ -21,7 +21,7 @@ export default function Icon() {
           justifyContent: "center",
         }}
       >
-        <Logo animated={false} size={160} />
+        <Logo mark size={160} />
       </div>
     ),
     size,
