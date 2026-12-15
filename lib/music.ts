@@ -245,9 +245,9 @@ function buildOffline(mood: PlayingMood) {
   const duration = mood === "manis" ? 16 * (60 / 96) : 12 * (60 / 84);
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * SAMPLE_RATE), SAMPLE_RATE);
   const master = ctx.createGain();
-  master.gain.value = 2.2;
+  master.gain.value = 3.4;
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -14;
+  compressor.threshold.value = -12;
   compressor.knee.value = 12;
   compressor.ratio.value = 4;
   compressor.attack.value = 0.004;
@@ -276,6 +276,23 @@ function emit() {
 function getContext() {
   audioContext ??= new AudioContext();
   return audioContext;
+}
+
+/** Jalur keluaran musik: diperkeras lalu dibatasi supaya tidak pecah. */
+let musicBus: GainNode | null = null;
+function getMusicBus(ctx: AudioContext) {
+  if (musicBus) return musicBus;
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -8;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 14;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.2;
+  musicBus = ctx.createGain();
+  musicBus.gain.value = 1.7;
+  musicBus.connect(limiter);
+  limiter.connect(ctx.destination);
+  return musicBus;
 }
 
 export function subscribeMusicPreview(listener: (mood: MusicMood | null) => void) {
@@ -354,7 +371,7 @@ export async function toggleMusicPreview(mood: MusicMood): Promise<MusicMood | n
   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
   gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.25);
   source.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getMusicBus(ctx));
   source.start();
 
   activeSource = source;

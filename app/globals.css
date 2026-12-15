@@ -1427,3 +1427,90 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   overflow: visible;
 }
 [data-grow] [data-envelope-page] { flex: 1 0 auto; padding-block: 0.5rem; }
+
+/* =====================================================================
+   Revisi 52: amplop utuh tanpa garis hitam di dalam, cahaya berwarna,
+   bayangan/tepi 3D selalu hitam. (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+
+/* Bayangan 3D amplop SELALU hitam (siang maupun malam), tanpa cahaya warna lain di bayangannya. */
+.sg-env,
+[data-mode="night"] .sg-env { filter: drop-shadow(6px 6px 0 #111); }
+
+/* Cahaya berwarna di belakang amplop mengikuti warna desain / hari spesial. */
+.sg-env-glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--special-accent-soft, #B6F22E) 90%, transparent) 0%,
+    color-mix(in srgb, var(--special-accent, #FF6A3D) 50%, transparent) 46%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  opacity: 0.85;
+}
+
+/* Sinar cahaya berputar, muncul saat segel retak dan amplop terbuka. */
+.sg-env-rays {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--special-accent-soft, #B6F22E) 70%, #fff) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 12%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 12%, transparent 72%);
+}
+
+.sg-env__glint { opacity: 0.9; }
+.sg-env:not([data-phase="idle"]) .sg-env__glint { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-env-glow { animation: sg-env-glow 2.6s ease-in-out infinite; }
+  .sg-env__glint { animation: sg-env-glint 3.4s ease-in-out infinite; }
+  .sg-env-stage[data-phase="cracking"] .sg-env-glow { animation: sg-env-glow-pop 300ms ease-out both; }
+  .sg-env-stage[data-phase="opening"] .sg-env-glow { animation: sg-env-glow-burst 720ms ease-out both; }
+  .sg-env-stage[data-phase="cracking"] .sg-env-rays,
+  .sg-env-stage[data-phase="opening"] .sg-env-rays { animation: sg-env-rays 1000ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-env__glint { display: none; }
+}
+
+@keyframes sg-env-glow {
+  0%, 100% { opacity: 0.6; scale: 0.94; }
+  50% { opacity: 1; scale: 1.06; }
+}
+@keyframes sg-env-glow-pop {
+  from { opacity: 0.85; scale: 1; }
+  to { opacity: 1; scale: 1.12; }
+}
+@keyframes sg-env-glow-burst {
+  0% { opacity: 1; scale: 1.12; }
+  45% { opacity: 1; scale: 1.5; }
+  100% { opacity: 0.7; scale: 1.25; }
+}
+@keyframes sg-env-glint {
+  0%, 55% { transform: translateX(-60px); }
+  100% { transform: translateX(380px); }
+}
+@keyframes sg-env-rays {
+  0% { opacity: 0; rotate: 0deg; scale: 0.5; }
+  25% { opacity: 0.95; }
+  100% { opacity: 0.35; rotate: 50deg; scale: 1.15; }
+}
