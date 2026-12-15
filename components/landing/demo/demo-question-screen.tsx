@@ -1,6 +1,6 @@
 "use client";
 
-import { Logo } from "@/components/Logo";
+import { PartyLogo } from "@/components/ui/party-logo";
 import { ResetIcon } from "@/components/ui/icons";
 import {
   getNegativeLabel,
@@ -28,8 +28,8 @@ export function DemoQuestionScreen({
       data-demo-screen="question"
       className="demo-rise flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-6 text-center text-current"
     >
-      <div className="demo-float">
-        <Logo size={128} animated={false} />
+      <div className="pt-6">
+        <PartyLogo mode="love" size={120} />
       </div>
       <div className="mt-4 w-full max-w-[296px] rounded-[20px] border-4 border-ink bg-paper p-5 text-center text-ink shadow-[5px_5px_0_0_#111]">
         <h2 className="font-display text-3xl leading-tight">Mau jadi pacarku?</h2>
@@ -87,8 +87,10 @@ export function DemoAnswerScreen({ onRestart }: { onRestart: () => void }) {
       className="demo-rise relative flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-6 text-center text-current"
     >
       <DemoConfetti />
-      <div className="demo-float relative">
-        <DemoHeartMascot />
+      <div className="pt-8">
+        <PartyLogo mode="party" size={160}>
+          <DemoHeartMascot />
+        </PartyLogo>
       </div>
       <div className="relative mt-4 w-full max-w-[296px] rounded-[20px] border-4 border-ink bg-paper p-5 text-center text-ink shadow-[5px_5px_0_0_#111]">
         <h2 className="font-display text-3xl leading-tight">Jawaban Sekar masuk</h2>

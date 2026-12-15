@@ -685,7 +685,7 @@
 }
 
 .sg-env__card {
-  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1) 360ms;
+  transition: transform 700ms cubic-bezier(0.34, 1.3, 0.5, 1) 380ms;
 }
 
 .sg-env__seal {
@@ -720,46 +720,17 @@
 }
 
 @keyframes sg-env-wiggle {
-  0%, 100% { transform: rotate(0); }
-  30% { transform: rotate(-1.5deg) scale(1.02); }
-  70% { transform: rotate(1.5deg) scale(1.02); }
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-3deg) scale(1.03); }
+  40% { transform: rotate(3deg) scale(1.04); }
+  60% { transform: rotate(-2deg) scale(1.03); }
+  80% { transform: rotate(2deg) scale(1.02); }
 }
 
 @keyframes sg-env-seal {
   0% { transform: scale(1); }
-  55% { transform: scale(1.14); }
-  100% { transform: scale(1.04); }
-}
-
-.sg-env-caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 3px solid #111;
-  border-radius: 999px;
-  background: #fff4e0;
-  color: #111;
-  box-shadow: 0 4px 0 #111;
-  padding: 10px 20px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.sg-env-caption::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #e5484d;
-  animation: sg-env-dot 1.4s ease-in-out infinite;
-}
-
-@keyframes sg-env-dot {
-  50% { opacity: 0.25; transform: scale(0.7); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sg-env-caption::before { animation: none; }
+  60% { transform: scale(1.28) rotate(-8deg); }
+  100% { transform: scale(1.1) rotate(6deg); }
 }
 
 @keyframes sg-env-spark {
@@ -1008,3 +979,172 @@
   0%, 100% { transform: translateY(0) rotate(-9deg); }
   50% { transform: translateY(-10px) rotate(9deg) scale(1.08); }
 }
+
+/* ---- Logo pesta: joget, hati, konfeti, kilau, not musik ---- */
+.sg-pl { transform-style: flat; }
+.sg-pl__body { position: relative; z-index: 2; display: inline-flex; transform-origin: 50% 100%; }
+.sg-pl__decor { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+.sg-pl__heart {
+  position: absolute;
+  left: var(--x);
+  top: 6%;
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  opacity: 0;
+}
+.sg-pl__piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4px 0 0 -4px;
+  border: 2px solid #111;
+  opacity: 0;
+}
+.sg-pl__sparkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  opacity: 0;
+}
+.sg-pl__note {
+  position: absolute;
+  left: var(--x);
+  top: 30%;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+.sg-pl__ring {
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  border: 4px solid #ff8fb8;
+  border-radius: 24%;
+  opacity: 0;
+}
+.sg-pl__ring--2 { border-color: #b6f22e; }
+
+.sg-heart-eye { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Mode love: goyang manis + detak jantung + hati naik */
+  .sg-pl--love .sg-pl__body {
+    animation: sg-love-sway 1.8s ease-in-out infinite, sg-heartbeat 1.2s ease-in-out infinite;
+  }
+  .sg-pl--love .sg-pl__heart,
+  .sg-pl--party .sg-pl__heart { animation: sg-heart-rise var(--dur) ease-out var(--delay) infinite; }
+  .sg-pl--love .sg-heart-eye,
+  .sg-pl--party .sg-heart-eye { animation: sg-heartbeat 0.8s ease-in-out infinite; }
+
+  /* Mode party: joget penuh */
+  .sg-pl--party .sg-pl__body {
+    animation: sg-dance-move 1.6s ease-in-out infinite, sg-dance-tilt 1.6s ease-in-out infinite;
+  }
+  .sg-pl--party .sg-pl__ring { animation: sg-ring 1.8s ease-out infinite; }
+  .sg-pl--party .sg-pl__ring--2 { animation-delay: 0.9s; }
+  .sg-pl--party .sg-pl__piece { animation: sg-burst 3.2s cubic-bezier(0.1, 0.8, 0.3, 1) var(--delay) infinite; }
+  .sg-pl--party .sg-pl__sparkle { animation: sg-twinkle 1.5s ease-in-out var(--delay) infinite; }
+  .sg-pl--party .sg-pl__note { animation: sg-note-rise var(--dur) ease-out var(--delay) infinite; }
+
+  /* Mode tenang */
+  .sg-pl--calm .sg-pl__body { animation: sg-calm-sway 3.4s ease-in-out infinite; }
+  .sg-pl--calm .sg-pl__heart { animation: sg-heart-rise var(--dur) ease-out var(--delay) infinite; }
+
+  /* Teks bergelombang + kartu kenyal di layar jawaban */
+  .sg-wave { animation: sg-wave 1.5s ease-in-out infinite; }
+  .sg-jelly { animation: pop-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both, sg-jelly 2.6s ease-in-out 0.6s infinite; }
+  .sg-corner-heart { animation: sg-heartbeat 1s ease-in-out infinite, sg-corner-tilt 2s ease-in-out infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-pl__decor, .sg-pl__ring { display: none; }
+  .sg-corner-heart { display: none; }
+  .sg-logo__expression--love { opacity: 1 !important; }
+}
+
+@keyframes sg-love-sway {
+  0%, 100% { rotate: -7deg; translate: 0 0; }
+  50% { rotate: 7deg; translate: 0 -8px; }
+}
+@keyframes sg-heartbeat {
+  0%, 45%, 100% { scale: 1; }
+  10% { scale: 1.16; }
+  20% { scale: 1; }
+  30% { scale: 1.1; }
+}
+@keyframes sg-heart-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  14% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -112px) scale(1.15) rotate(var(--rot)); }
+}
+@keyframes sg-dance-move {
+  0%, 100% { translate: -7px 0; scale: 1 1; }
+  12% { translate: -3px 6px; scale: 1.12 0.86; }
+  30% { translate: 7px -18px; scale: 0.93 1.12; }
+  50% { translate: 7px 0; scale: 1 1; }
+  62% { translate: 3px 6px; scale: 1.12 0.86; }
+  80% { translate: -7px -18px; scale: 0.93 1.12; }
+}
+@keyframes sg-dance-tilt {
+  0%, 100% { rotate: -13deg; }
+  50% { rotate: 13deg; }
+}
+@keyframes sg-ring {
+  0% { opacity: 0.9; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes sg-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  4% { opacity: 1; }
+  38% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); }
+  62% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 30px)) scale(0.8) rotate(var(--rot)); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 30px)) scale(0.8) rotate(var(--rot)); }
+}
+@keyframes sg-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(90deg); }
+}
+@keyframes sg-note-rise {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-12deg); }
+  15% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * 0.5), -48px) rotate(12deg); }
+  100% { opacity: 0; transform: translate(var(--dx), -100px) rotate(-12deg); }
+}
+@keyframes sg-calm-sway {
+  0%, 100% { rotate: -3deg; translate: 0 0; }
+  50% { rotate: 3deg; translate: 0 -6px; }
+}
+@keyframes sg-wave {
+  0%, 55%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 0 -6px; rotate: -3deg; }
+}
+@keyframes sg-jelly {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  25% { rotate: -1.4deg; scale: 1.025; }
+  75% { rotate: 1.4deg; scale: 1.025; }
+}
+@keyframes sg-corner-tilt {
+  0%, 100% { rotate: -14deg; }
+  50% { rotate: 14deg; }
+}
+
+/* ---- Amplop pembuka: lebih cepat ---- */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-9px) rotate(-1.4deg); }
+}
+.animate-float-soft { animation: float-soft 3.2s ease-in-out infinite; }
+.demo-float { animation: demo-float 2800ms ease-in-out infinite; }
+.sg-env__flap { transition: transform 150ms ease-in, opacity 0ms linear 150ms; }
+.sg-env__flap-open { transition: transform 180ms ease-out 130ms, opacity 0ms linear 130ms; }
+.sg-env__card { transition: transform 480ms cubic-bezier(0.34, 1.3, 0.5, 1) 250ms; }
+.sg-env[data-phase="cracking"] { animation: sg-env-wiggle 300ms ease-in-out; }
+.sg-env[data-phase="cracking"] .sg-env__seal { animation: sg-env-seal 300ms ease-in-out both; }
+.sg-env__spark { animation: sg-env-spark 480ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both; }

@@ -12,6 +12,7 @@ import {
 import { SiteHeader } from "@/components/site/site-header";
 import { PhotoReader } from "@/components/editor/photo-reader";
 import { OpeningEnvelope } from "@/components/ui/opening-envelope";
+import { PartyLogo } from "@/components/ui/party-logo";
 import {
   ArrowRightIcon,
   DownloadIcon,
@@ -52,7 +53,6 @@ import { useToast } from "@/components/ui/toast";
 import { ReaderContact } from "./reader-contact";
 import {
   Ambient,
-  AnimatedLogo,
   GreetingStep,
   LetterStep,
   ReasonsStep,
@@ -62,7 +62,7 @@ import {
 import { useFlowController } from "./use-flow-controller";
 import { ReactionScreens } from "./reaction-screens";
 import { useLanguage } from "@/components/i18n/language-provider";
-import { playSfx, type Sfx } from "@/lib/sfx";
+import { playSfx } from "@/lib/sfx";
 
 type SurpriseReaderProps = {
   page: SurprisePage;
@@ -78,21 +78,6 @@ type SurpriseReaderProps = {
 
 const actionClass =
   "inline-flex h-[59px] w-full max-w-[230px] items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-lime px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] text-ink shadow-[6px_6px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime active:translate-x-1 active:translate-y-1 active:shadow-none";
-
-function SpotifyPlayer({ url }: { url: string }) {
-  const match = url.match(/spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
-  if (!match) return null;
-  return (
-    <iframe
-      title="Spotify"
-      src={`https://open.spotify.com/embed/${match[1]}/${match[2]}`}
-      height={80}
-      allow="encrypted-media"
-      loading="lazy"
-      className="mb-3 w-full shrink-0 rounded-xl border-0"
-    />
-  );
-}
 
 export function SurpriseReader({
   page,
@@ -249,10 +234,7 @@ export function SurpriseReader({
       data-theme={page.specialDay ?? undefined}
       style={specialDayStyle}
       onClickCapture={(event) => {
-        if ((event.target as Element).closest("button:not([data-answer]):not([data-sfx])")) {
-          const game = (event.target as Element).closest<HTMLElement>("[data-game]");
-          playSfx((game?.dataset.game as Sfx | undefined) ?? "tap");
-        }
+        if ((event.target as Element).closest("button:not([data-answer])")) playSfx("tap");
       }}
     >
       <div
@@ -320,12 +302,10 @@ export function SurpriseReader({
         >
           {activeStep === "envelope" ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <span className="rounded-full border-2 border-current px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">
+              <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">
                 {specialTheme?.openingKicker ?? t("Ada titipan buat…")}
               </span>
-              <h1
-                className={`mt-4 max-w-full break-words font-display uppercase leading-none tracking-[-0.03em] ${recipient.length > 14 ? "text-2xl" : recipient.length > 8 ? "text-4xl" : "text-5xl"}`}
-              >
+              <h1 className="mt-5 max-w-full break-words font-display text-5xl uppercase leading-[0.95] tracking-[-0.03em]">
                 {recipient}
               </h1>
               {specialTheme ? (
@@ -351,7 +331,7 @@ export function SurpriseReader({
               ) : null}
               <OpeningEnvelope
                 className={specialTheme ? "mt-5" : "mt-7"}
-                captionClassName={`${specialTheme ? "mt-4" : "mt-7"} sg-env-caption`}
+                captionClassName={`${specialTheme ? "mt-4" : "mt-6"} inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em]`}
                 idleCaption={t("Ketuk amplopnya")}
                 onTap={tapEnvelope}
                 onOpened={next}
@@ -451,8 +431,6 @@ export function SurpriseReader({
             />
           ) : null}
 
-          {activeStep === "closing" && page.spotifyUrl ? <SpotifyPlayer url={page.spotifyUrl} /> : null}
-
           {activeStep === "closing" ? (
             <ClosingStep
               recipient={recipient}
@@ -548,6 +526,9 @@ function getAnswerLabel(
   return specialDay ? "Simpan dulu" : SECONDARY[moment];
 }
 
+const answerBase =
+  "inline-flex h-[59px] w-full items-center justify-center rounded-2xl border-4 border-ink px-4 font-display text-[13px] uppercase leading-5 tracking-[0.01em] shadow-[6px_6px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink active:translate-x-1 active:translate-y-1 active:shadow-none";
+
 function QuestionStep({
   moment,
   specialDay,
@@ -572,8 +553,8 @@ function QuestionStep({
       {moment === "ulang-tahun" ? (
         <BirthdayCandles />
       ) : (
-        <div className="mt-5">
-          <AnimatedLogo size={80} />
+        <div className="mt-7">
+          <PartyLogo mode="love" size={84} />
         </div>
       )}
       <div className="reader-surface mt-4 w-full rounded-2xl border-4 border-ink px-4 py-5 text-center shadow-[6px_6px_0_0_#111]">
@@ -585,12 +566,12 @@ function QuestionStep({
             {dateLabel}
           </p>
         ) : null}
-        <div className="mt-5 w-full space-y-3">
+        <div className="mt-5 w-full space-y-4">
           <button
             type="button"
             data-answer
             onClick={() => onAnswer(0, "yes")}
-            className={`${actionClass} max-w-none`}
+            className={`${answerBase} bg-lime text-ink`}
           >
             {t(specialDay ? "Aku ingat" : AFFIRMATIVE[moment])}
           </button>
@@ -598,9 +579,7 @@ function QuestionStep({
             type="button"
             data-answer
             onClick={() => onAnswer(0, negativeMode ? "no" : "later")}
-            className={`flex min-h-11 w-full items-center justify-center rounded-xl border-[3px] border-ink px-4 font-display text-xs uppercase shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-              negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"
-            }`}
+            className={`${answerBase} ${negativeMode ? "bg-[#e11d48] text-white" : "bg-paper text-ink"}`}
           >
             {t(specialDay ? "Simpan dulu" : negativeMode ? "Nggak" : SECONDARY[moment])}
           </button>
