@@ -15,13 +15,13 @@ export type ToastInput = {
   title: string;
   text?: string;
   icon?: SgIconName;
-  /** Lama tampil dalam milidetik (bawaan 5000). */
+  /** Lama tampil dalam milidetik (maksimal 2500 supaya tidak lama menutupi halaman). */
   duration?: number;
 };
 
 type Toast = ToastInput & { id: number; leaving?: boolean };
 
-const MAX_VISIBLE = 3;
+const MAX_DURATION = 2500;
 const LEAVE_MS = 260;
 
 const ToastContext = createContext<{ push: (toast: ToastInput) => void }>({
@@ -32,24 +32,27 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
+/**
+ * Notifikasi kecil: satu pil di tengah atas, satu baris teks, tidak bisa disentuh
+ * (tidak menghalangi tombol di bawahnya), hilang cepat. Notifikasi baru menggantikan yang lama.
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [toast, setToast] = useState<Toast | null>(null);
   const counter = useRef(0);
+  const timers = useRef<number[]>([]);
 
-  const dismiss = useCallback((id: number) => {
-    setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
-    window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), LEAVE_MS);
+  const push = useCallback((input: ToastInput) => {
+    timers.current.forEach((timer: number) => window.clearTimeout(timer));
+    timers.current = [];
+    counter.current += 1;
+    const id = counter.current;
+    setToast({ ...input, id });
+    const life = Math.min(input.duration ?? MAX_DURATION, MAX_DURATION);
+    timers.current.push(
+      window.setTimeout(() => setToast((current: Toast | null) => (current?.id === id ? { ...current, leaving: true } : current)), life),
+      window.setTimeout(() => setToast((current: Toast | null) => (current?.id === id ? null : current)), life + LEAVE_MS),
+    );
   }, []);
-
-  const push = useCallback(
-    (input: ToastInput) => {
-      counter.current += 1;
-      const id = counter.current;
-      setToasts((list) => [...list.slice(-(MAX_VISIBLE - 1)), { ...input, id }]);
-      window.setTimeout(() => dismiss(id), input.duration ?? 5000);
-    },
-    [dismiss],
-  );
 
   const value = useMemo(() => ({ push }), [push]);
 
@@ -59,33 +62,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex flex-col items-center gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:items-start sm:p-5"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3 pt-[max(0.5rem,env(safe-area-inset-top))]"
       >
-        {toasts.map((toast) => (
+        {toast ? (
           <div
             key={toast.id}
             data-leaving={toast.leaving ? "true" : undefined}
-            className="sg-toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3 text-ink shadow-[4px_4px_0_0_#111]"
+            className="sg-toast flex max-w-[min(20rem,calc(100vw-1.5rem))] items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-1 pr-3.5 pl-1.5 text-ink shadow-[2px_2px_0_0_#111]"
           >
-            <span className="sg-toast-icon grid size-11 shrink-0 place-items-center rounded-xl border-[3px] border-ink bg-sun">
-              <SgIcon name={toast.icon ?? "star"} className="size-7" />
+            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun">
+              <SgIcon name={toast.icon ?? "star"} className="size-4" />
             </span>
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className="font-display text-xs uppercase leading-4">{toast.title}</p>
-              {toast.text ? (
-                <p className="mt-0.5 text-[12px] font-bold leading-4 text-ink-soft">{toast.text}</p>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              onClick={() => dismiss(toast.id)}
-              aria-label="Tutup notifikasi"
-              className="grid size-7 shrink-0 place-items-center rounded-lg border-2 border-ink bg-white font-display text-sm leading-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              ×
-            </button>
+            <p className="min-w-0 truncate text-[11px] font-bold leading-4">
+              <span className="font-display uppercase">{toast.title}</span>
+            </p>
           </div>
-        ))}
+        ) : null}
       </div>
     </ToastContext.Provider>
   );

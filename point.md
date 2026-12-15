@@ -188,3 +188,7 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Perbaikan: lib/og-mark.tsx (lambang digambar dengan elemen svg biasa), dipakai app/icon.tsx dan app/opengraph-image.tsx. Layar lain tetap pakai <Logo />.
 - Catatan: app/opengraph-image.tsx diambil dari versi revisi 28 (hanya baris logo yang diganti); kalau kamu mengubahnya sendiri, ganti baris <Logo ... /> dengan {ogMark(132)} saja.
 - Paket: SuprizeGo-revisi-34.zip (3 file + lib/og-mark.tsx + point.md).
+
+## Revisi 35 (15 Desember 2026)
+- Notifikasi pop-up (toast) diperkecil, tidak dihapus: components/ui/toast.tsx kini satu pil kecil di tengah atas (satu baris, hanya judul), tidak bisa disentuh sehingga tidak menutupi tombol, maksimal 2,5 detik, satu notifikasi sekaligus (yang baru menggantikan yang lama). Teks keterangan tidak ditampilkan lagi.
+- Paket: SuprizeGo-revisi-35.zip (toast.tsx + point.md).
