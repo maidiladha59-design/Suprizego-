@@ -182,3 +182,9 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 - Halaman Spesial yang sudah dibayar tetap aktif sesuai tanggal habis yang tersimpan (tidak dihitung ulang). Order Spesial yang belum lunas tetap Rp15.000 tapi aktif 30 hari.
 - Cek tipe terbatas (node_modules tidak ada); jalankan npm run build di komputer sebelum push.
 - Sisa lama: jawaban bot CS masih menyebut kapsul waktu, link custom, ucapan bareng "segera hadir" padahal sudah ada sejak revisi 22/26.
+
+## Revisi 34 (15 Desember 2026)
+- Build Vercel lolos TypeScript tapi gagal prerender /icon: "Only intrinsic elements are supported inside <svg>" (Satori menolak komponen React di dalam svg; <Logo mark /> memakainya).
+- Perbaikan: lib/og-mark.tsx (lambang digambar dengan elemen svg biasa), dipakai app/icon.tsx dan app/opengraph-image.tsx. Layar lain tetap pakai <Logo />.
+- Catatan: app/opengraph-image.tsx diambil dari versi revisi 28 (hanya baris logo yang diganti); kalau kamu mengubahnya sendiri, ganti baris <Logo ... /> dengan {ogMark(132)} saja.
+- Paket: SuprizeGo-revisi-34.zip (3 file + lib/og-mark.tsx + point.md).

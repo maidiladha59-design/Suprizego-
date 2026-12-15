@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { Logo } from "@/components/Logo";
+import { ogMark } from "@/lib/og-mark";
 
 export const size = {
   width: 192,
@@ -21,7 +21,7 @@ export default function Icon() {
           justifyContent: "center",
         }}
       >
-        <Logo mark size={160} />
+        {ogMark(176)}
       </div>
     ),
     size,

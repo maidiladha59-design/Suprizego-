@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { Logo } from "@/components/Logo";
+import { ogMark } from "@/lib/og-mark";
 
 export const size = {
   width: 1200,
@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "22px" }}>
-            <Logo mark size={132} />
+            {ogMark(132)}
             <div
               style={{
                 display: "flex",
