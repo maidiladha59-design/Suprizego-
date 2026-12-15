@@ -201,3 +201,7 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 ## Revisi 45 (15 Desember 2026)
 - Pratinjau editor dibuat lebih tinggi: 740px di HP, di desktop menyesuaikan tinggi layar (min 640px, maks 740px). Kelas sg-preview-phone di PreviewPhone (editor-workspace.tsx) + aturan di akhir globals.css. Demo beranda tidak berubah.
 - File: app/globals.css, components/editor/editor-workspace.tsx, point.md.
+
+## Revisi 46 (15 Desember 2026)
+- Kontak pengelola: Muhammad Aidil Adha, maidiladha59@gmail.com (lib/contact.ts, jadi bawaan bila env NEXT_PUBLIC_CONTACT_EMAIL kosong; env tetap menimpa). Tampil di footer (kolom Informasi), Syarat, Privasi; tombol email di chat CS dan kontak melayang di demo kini aktif otomatis.
+- File: lib/contact.ts, components/site/site-footer.tsx, app/syarat/page.tsx, app/privasi/page.tsx, point.md.

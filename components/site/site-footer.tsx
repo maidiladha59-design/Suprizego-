@@ -5,7 +5,7 @@ import { Brand } from "@/components/brand";
 import { useLanguage } from "@/components/i18n/language-provider";
 import { CHROME_COPY } from "@/lib/i18n";
 import { MOMENTS } from "@/lib/moments";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_NAME } from "@/lib/contact";
 
 export function SiteFooter() {
   const { lang, setLang } = useLanguage();
@@ -119,12 +119,14 @@ export function SiteFooter() {
               </Link>
             </li>
             {CONTACT_EMAIL ? (
-              <li>
+              <li className="pt-1">
+                <p className="font-bold text-lime">{lang === "en" ? "Manager" : "Pengelola"}</p>
+                <p className="mt-0.5">{CONTACT_NAME}</p>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="transition-colors hover:text-lime focus-visible:text-lime focus-visible:outline-none"
+                  className="break-all underline-offset-2 transition-colors hover:text-lime hover:underline focus-visible:text-lime focus-visible:outline-none"
                 >
-                  {copy.contact}
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             ) : null}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/site/legal-page";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_NAME } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Syarat dan Ketentuan",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const contact = CONTACT_EMAIL
-  ? `Pertanyaan, keluhan, atau laporan pelanggaran dapat dikirim ke ${CONTACT_EMAIL}. Sertakan tautan halaman atau nomor pesanan agar kami dapat menindaklanjutinya dengan cepat.`
+  ? `Pengelola SuprizeGo: ${CONTACT_NAME}. Pertanyaan, keluhan, atau laporan pelanggaran dapat dikirim ke ${CONTACT_EMAIL}. Sertakan tautan halaman atau nomor pesanan agar kami dapat menindaklanjutinya dengan cepat.`
   : "Pertanyaan, keluhan, atau laporan pelanggaran dapat disampaikan lewat kontak yang tertera di situs SuprizeGo. Sertakan tautan halaman atau nomor pesanan agar kami dapat menindaklanjutinya dengan cepat.";
 
 const sections: LegalSection[] = [
