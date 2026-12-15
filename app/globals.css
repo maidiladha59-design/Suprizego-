@@ -1514,3 +1514,51 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   25% { opacity: 0.95; }
   100% { opacity: 0.35; rotate: 50deg; scale: 1.15; }
 }
+
+/* =====================================================================
+   Revisi 54: tinggi bingkai pink TETAP (sama dengan halaman amplop).
+   Tidak memanjang otomatis mengikuti isi/respon, dan tidak bisa digulir
+   dengan jari. Gulir lewat kode (chat turun ke pesan terbaru) tetap jalan.
+   Menggantikan aturan "tinggi mengikuti isi" dari Revisi 51.
+   (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+div[data-reader-frame="full"] {
+  height: max(600px, calc(100svh - 11rem)) !important;
+  min-height: 0 !important;
+}
+div[data-reader-frame="embedded"],
+div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+  height: 640px !important;
+  min-height: 0 !important;
+}
+.sg-preview-phone > div[data-reader-frame="embedded"],
+.sg-preview-phone > div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+  height: 740px !important;
+  min-height: 0 !important;
+}
+@media (min-width: 1024px) {
+  .sg-preview-phone > div[data-reader-frame="embedded"],
+  .sg-preview-phone > div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
+    height: max(640px, min(740px, calc(100svh - 9rem))) !important;
+  }
+}
+
+/* Isi dikunci di dalam bingkai: tidak menambah tinggi, tidak bisa digulir. */
+[data-reader-screen] {
+  min-height: 0 !important;
+  flex: 1 1 0 !important;
+  overflow: hidden !important;
+}
+[data-reader-screen] .sg-stage,
+[data-reader-screen] .sg-stage .no-scrollbar,
+[data-reader-screen] [data-envelope-page] {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+[data-reader-screen] .overflow-y-auto,
+[data-reader-screen] .overflow-auto,
+[data-reader-screen] .overflow-y-scroll {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
