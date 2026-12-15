@@ -192,3 +192,9 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 ## Revisi 35 (15 Desember 2026)
 - Notifikasi pop-up (toast) diperkecil, tidak dihapus: components/ui/toast.tsx kini satu pil kecil di tengah atas (satu baris, hanya judul), tidak bisa disentuh sehingga tidak menutupi tombol, maksimal 2,5 detik, satu notifikasi sekaligus (yang baru menggantikan yang lama). Teks keterangan tidak ditampilkan lagi.
 - Paket: SuprizeGo-revisi-35.zip (toast.tsx + point.md).
+
+## Revisi 36 (15 Desember 2026)
+- Kartu harga di landing dibuat selengkap dan semenarik referensi: nama paket 4xl, harga 5xl (HP), bullet bintang ✦ (SVG), daftar benefit lengkap tiap paket (Dasar kini memuat "Hingga 8 foto"), lencana "Paling laris" di Plus, coret Rp45.000 + "Hemat 33%" + "Hemat Rp15.000 dibanding 3× Spesial" di Hemat, tombol pilih lebih tinggi. Ukuran mengikuti skala proposigo.app (padding 28px, teks 15px, jarak antarbaris 12px).
+- Header lebih tinggi (min 72px) dengan tombol lebih besar.
+- File: lib/plans.ts, lib/site-en.ts, components/landing/pricing-section.tsx, components/site/site-header.tsx. Paket: SuprizeGo-revisi-36.zip (pasang setelah revisi 33). Belum dilihat di browser.
+- Skala ukuran bagian lain (hero, momen, langkah, FAQ) belum diubah; menunggu bagian mana yang terasa berbeda dari proposigo.app.

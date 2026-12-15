@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PLANS, formatRupiah } from "@/lib/plans";
 
 const CARD_BASE =
-  "relative flex flex-col rounded-card border-4 border-ink p-6 text-ink shadow-hard-lg transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[10px_10px_0_0_#111] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-hard-lg";
+  "relative flex flex-col rounded-card border-4 border-ink p-7 text-ink lg:p-6 shadow-hard-lg transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[10px_10px_0_0_#111] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-hard-lg";
 
 export function PricingSection() {
   return (
@@ -34,10 +34,10 @@ export function PricingSection() {
                 </span>
               ) : null}
 
-              <h3 className="font-display text-3xl uppercase leading-9">{plan.name}</h3>
-              <p className="text-sm font-bold leading-5">{plan.tagline}</p>
+              <h3 className="mt-1 font-display text-4xl uppercase leading-10">{plan.name}</h3>
+              <p className="text-base font-bold leading-6">{plan.tagline}</p>
 
-              <p className="mt-4 flex flex-wrap items-baseline gap-x-2 font-display text-4xl leading-10">
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-2 font-display text-5xl leading-[3rem] lg:text-4xl lg:leading-10">
                 {plan.priceBefore ? (
                   <s className="text-xl text-ink-soft">{formatRupiah(plan.priceBefore)}</s>
                 ) : null}
@@ -52,15 +52,17 @@ export function PricingSection() {
                 ) : null}
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold normal-case leading-5">
+                <span className="mt-1 text-base font-bold normal-case leading-6">
                   {plan.activeLabel.toLowerCase()}
                 </span>
               </div>
 
-              <ul className="mt-5 flex-1 space-y-2 text-sm font-bold leading-5">
+              <ul className="mt-6 flex-1 space-y-3 text-[15px] font-bold leading-6">
                 {plan.features.filter((item) => item.availability === "ready").map((feature) => (
-                  <li key={feature.label} className="flex items-start gap-2">
-                    <span aria-hidden="true">+</span>
+                  <li key={feature.label} className="flex items-start gap-3">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-1 size-4 shrink-0">
+                      <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor" />
+                    </svg>
                     <span className="min-w-0">
                       {feature.label}
                       {feature.availability === "soon" ? (
@@ -73,10 +75,10 @@ export function PricingSection() {
                 ))}
               </ul>
 
-              <div className="mt-auto pt-6">
+              <div className="mt-auto pt-8">
                 <Link
                   href={`/buat?paket=${plan.id}`}
-                  className={`nb-btn w-full px-6 py-[0.85rem] text-base text-ink shadow-[6px_6px_0_0_#111] ${
+                  className={`nb-btn w-full px-6 py-4 text-lg text-ink shadow-[6px_6px_0_0_#111] ${
                     plan.highlight ? "bg-lime" : "bg-cream"
                   }`}
                 >

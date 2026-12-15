@@ -38,6 +38,7 @@ export const PLANS: readonly Plan[] = [
     features: [
       { label: "Semua desain", availability: "ready" },
       { label: "Musik bawaan", availability: "ready" },
+      { label: "Hingga 8 foto", availability: "ready" },
       { label: "Main Berdua (2 permainan)", availability: "ready" },
       { label: "Simpan jadi gambar", availability: "ready" },
       { label: "Kartu QR", availability: "ready" },
@@ -67,7 +68,7 @@ export const PLANS: readonly Plan[] = [
       { label: "Aktif 14 hari", availability: "ready" },
     ],
     highlight: true,
-    badge: "Pilihan fleksibel",
+    badge: "Paling laris",
   },
   {
     id: "abadi",
@@ -98,7 +99,7 @@ export const PLANS: readonly Plan[] = [
     features: [
       { label: "Semua isi Spesial", availability: "ready" },
       { label: "Aktif 90 hari", availability: "ready" },
-      { label: "Lebih murah dari 3× paket Spesial", availability: "ready" },
+      { label: "Hemat Rp15.000 dibanding 3× Spesial", availability: "ready" },
     ],
     highlight: false,
     badge: "Paket hemat",
