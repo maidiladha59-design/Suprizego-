@@ -205,3 +205,7 @@ Cara melanjutkan di akun lain: unggah file ini + zip proyek terbaru, lalu minta 
 ## Revisi 46 (15 Desember 2026)
 - Kontak pengelola: Muhammad Aidil Adha, maidiladha59@gmail.com (lib/contact.ts, jadi bawaan bila env NEXT_PUBLIC_CONTACT_EMAIL kosong; env tetap menimpa). Tampil di footer (kolom Informasi), Syarat, Privasi; tombol email di chat CS dan kontak melayang di demo kini aktif otomatis.
 - File: lib/contact.ts, components/site/site-footer.tsx, app/syarat/page.tsx, app/privasi/page.tsx, point.md.
+
+## Revisi 47 (15 Desember 2026)
+- Tombol kontak melayang (DemoFloatingContact di beranda, ReaderContact di halaman kejutan) dicopot karena menimpa tombol chat CS. Kontak pengelola ada di footer (kolom Informasi), Syarat, Privasi, dan tombol email di chat CS. File reader-contact.tsx dan demo-floating-contact.tsx masih ada, tidak dipakai.
+- File: components/landing/hero-demo.tsx, components/surprise/surprise-reader.tsx, point.md.

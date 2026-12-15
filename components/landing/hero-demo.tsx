@@ -5,13 +5,12 @@ import { ArrowDownIcon } from "@/components/ui/icons";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
 import type { DemoActivity, DemoActivityKind, DemoTheme } from "@/lib/demo-flow";
 import { getExample } from "@/lib/examples";
-import { DemoFloatingContact } from "./demo/demo-floating-contact";
 import { DemoSenderPanel } from "./demo/demo-sender-panel";
 import { DemoThemeControls } from "./demo/demo-controls";
 
 const EXAMPLE = getExample("pengakuan")!;
 
-export function HeroDemo({ contactEmail }: { contactEmail: string }) {
+export function HeroDemo(_props: { contactEmail?: string }) {
   const [theme, setTheme] = useState<DemoTheme>("pink");
   const [runId, setRunId] = useState(0);
   const [activities, setActivities] = useState<DemoActivity[]>([]);
@@ -60,7 +59,6 @@ export function HeroDemo({ contactEmail }: { contactEmail: string }) {
       </div>
 
       <DemoSenderPanel activities={activities} />
-      <DemoFloatingContact contactEmail={contactEmail} />
     </>
   );
 }

@@ -50,7 +50,6 @@ import { FlowMusicButton, FlowProgress } from "./flow-progress";
 import { MainBerduaPlayer } from "./main-berdua-player";
 import { SgIcon } from "@/components/ui/sg-icons";
 import { useToast } from "@/components/ui/toast";
-import { ReaderContact } from "./reader-contact";
 import {
   Ambient,
   GreetingStep,
@@ -81,7 +80,6 @@ const actionClass =
 
 export function SurpriseReader({
   page,
-  contactEmail,
   embedded = false,
   mode: controlledMode,
   onModeChange,
@@ -489,7 +487,6 @@ export function SurpriseReader({
           {t(readerLabel)} · {t("dibuat dengan SuprizeGo")}
         </p>
       </div>
-      {contactEmail ? <ReaderContact contactEmail={contactEmail} /> : null}
     </div>
   );
 }
