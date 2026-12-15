@@ -1712,3 +1712,69 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
   66.67% { content: "✦ KATA MUTIARA ✦\A\A Bahagia itu sederhana: ada kamu, ada cerita."; }
   83.33% { content: "✦ KATA MUTIARA ✦\A\A Menyayangi bukan sekadar kata, tapi hadir saat dibutuhkan."; }
 }
+
+/* =====================================================================
+   Revisi 59: (a) pratinjau di halaman Bikin tidak lagi melebar keluar layar
+   (navbar jadi mengecil/terpotong), (b) latar bermotif untuk semua tema
+   biasa: sinar, bola-bola kecil, garis, kotak, tidak lagi polos.
+   (Tempel di PALING BAWAH app/globals.css)
+   ===================================================================== */
+
+/* (a) Bingkai pratinjau mengikuti lebar kolomnya; bayangan 10px diberi ruang sendiri. */
+.sg-preview-phone {
+  box-sizing: border-box;
+  padding-right: 10px;
+}
+.sg-preview-phone > div[data-reader-frame="embedded"] {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+/* Jaring pengaman: halaman tidak boleh melebar ke samping (tanpa merusak header lengket). */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* (b) Latar bermotif untuk tema biasa. Warna layar dibaca dari warna latar tema. */
+[data-reader-screen][data-colored] {
+  --sg-pat: color-mix(in srgb, #111111 14%, transparent);
+  background-position: center;
+  /* cadangan untuk semua tema: bola-bola kecil */
+  background-image: radial-gradient(var(--sg-pat) 1.6px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+/* Pink: sinar (garis memancar) */
+[data-reader-screen][data-colored][style*="background-color: rgb(255, 143, 184)"] {
+  background-image: repeating-conic-gradient(from 0deg, var(--sg-pat) 0deg 5deg, transparent 5deg 30deg);
+  background-size: 96px 96px;
+}
+/* Hijau lime: bola-bola kecil yang lebih rapat */
+[data-reader-screen][data-colored][style*="background-color: rgb(182, 242, 46)"] {
+  background-image:
+    radial-gradient(var(--sg-pat) 2px, transparent 2.2px),
+    radial-gradient(var(--sg-pat) 2px, transparent 2.2px);
+  background-position: 0 0, 11px 11px;
+  background-size: 22px 22px;
+}
+/* Oranye: garis miring */
+[data-reader-screen][data-colored][style*="background-color: rgb(255, 106, 61)"] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 16px, var(--sg-pat) 16px 19px, transparent 19px 36px);
+  background-size: 36px 36px;
+}
+/* Krem: kotak-kotak halus */
+[data-reader-screen][data-colored][style*="background-color: rgb(255, 244, 224)"] {
+  background-image:
+    linear-gradient(var(--sg-pat) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sg-pat) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+/* Gelap: bola-bola krem tipis seperti bintang */
+[data-reader-screen][data-colored][style*="background-color: rgb(17, 17, 17)"] {
+  --sg-pat: color-mix(in srgb, #fff4e0 16%, transparent);
+  background-image:
+    radial-gradient(var(--sg-pat) 1.5px, transparent 1.8px),
+    radial-gradient(var(--sg-pat) 1px, transparent 1.3px);
+  background-position: 0 0, 14px 17px;
+  background-size: 28px 34px;
+}
