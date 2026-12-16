@@ -13,7 +13,7 @@ export type PreviewPhoto = {
 const TILTS = [0, -5, 6];
 
 const buttonClass =
-  "h-[42px] whitespace-nowrap rounded-xl border-[3px] border-ink px-3 font-display text-[0.85rem] uppercase tracking-[0.01em] shadow-[4px_4px_0_0_#111] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-[3px] border-ink px-3 font-display text-[0.85rem] uppercase tracking-[0.01em] shadow-[4px_4px_0_0_#111] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function PhotoReader({
   photos,

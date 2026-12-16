@@ -114,7 +114,7 @@ export function SignaturePad({
         onPointerUp={finish}
         onPointerCancel={finish}
       />
-      <button type="button" onClick={clear} className="mt-1 min-h-8 text-[11px] font-bold underline">
+      <button type="button" onClick={clear} className="sg-link-btn mt-1 min-h-8 text-[11px] font-bold underline">
         {clearLabel}
       </button>
     </div>

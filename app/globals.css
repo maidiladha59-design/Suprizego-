@@ -1982,3 +1982,24 @@ div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
   border-color: #fff !important;
   box-shadow: 10px 10px 0 0 #111, 10px 10px 0 4px #fff !important;
 }
+
+/* Revision 70 (dipulihkan di Revision 71): di Chat Malam, bayangan dan garis kecepatan amplop maskot berwarna putih supaya terlihat di latar hitam. */
+[data-mode="night"] .sg-logo__shadow { fill: #fff; }
+[data-mode="night"] .sg-logo__speed { stroke: #fff; }
+
+/* Revision 73: di Chat Malam, kartu kenangan dan tombol tautan di halaman terakhir ikut bergaris dan berbayang putih. */
+[data-reader-screen][data-night] .sg-memory-card {
+  border-color: #fff !important;
+  box-shadow: 6px 6px 0 0 #fff !important;
+}
+[data-reader-screen][data-night] .sg-night-outline {
+  border-color: #fff !important;
+  box-shadow: 5px 5px 0 0 #fff !important;
+}
+/* Tombol bergaya tautan (garis bawah) tidak boleh dikotaki, supaya tulisannya tidak menempel ke garis. */
+[data-reader-screen][data-night] .sg-link-btn {
+  border: 0 !important;
+  border-bottom: 2px solid currentColor !important;
+  box-shadow: none !important;
+  padding: 0 2px !important;
+}

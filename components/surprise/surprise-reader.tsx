@@ -798,13 +798,13 @@ function ClosingStep({
             src={card.url}
             alt={t("Kartu kenangan untuk {recipient}", { recipient })}
             draggable={false}
-            className="aspect-[9/16] w-full rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"
+            className="sg-memory-card aspect-[9/16] w-full rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"
           />
         ) : (
           <div
             role="status"
             aria-busy={!cardError}
-            className="grid aspect-[9/16] w-full place-items-center rounded-lg border-4 border-ink bg-paper/70 p-4 text-[11px] font-bold shadow-[6px_6px_0_0_#111]"
+            className="sg-memory-card grid aspect-[9/16] w-full place-items-center rounded-lg border-4 border-ink bg-paper/70 p-4 text-[11px] font-bold shadow-[6px_6px_0_0_#111]"
           >
             {cardError ? t("Kartu belum bisa dibuat. Coba browser terbaru, ya.") : t("Menyiapkan kartu…")}
           </div>
@@ -831,7 +831,7 @@ function ClosingStep({
           <DownloadIcon className="size-4" />
           {t("Simpan jadi gambar")}
         </button>
-        <Link href={isExample ? "/buat" : "/"} className={`${actionClass} max-w-none`}>
+        <Link href={isExample ? "/buat" : "/"} className={`${actionClass} sg-night-outline max-w-none`}>
           {isExample ? t("Bikin versimu") : t("Bikin juga buat dia")}
           <ArrowRightIcon className="size-4" />
         </Link>
@@ -839,7 +839,7 @@ function ClosingStep({
         <button
           type="button"
           onClick={onRestart}
-          className="inline-flex min-h-9 items-center gap-1.5 border-b-2 border-current text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="sg-link-btn inline-flex min-h-9 items-center gap-1.5 border-b-2 border-current text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           <PlayIcon className="size-3" /> {t("Ulangi dari awal")}
         </button>
