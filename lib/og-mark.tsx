@@ -52,3 +52,52 @@ export function ogFavicon(size: number, rounded = true) {
     </svg>
   );
 }
+
+/** Maskot Si Amplop untuk gambar share: amplop lime berwajah (satu mata mengedip), tutup pink berhati, garis kecepatan. */
+export function ogMascot(size: number) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 22h10M-1 30h13M2 38h9" fill="none" stroke="#111111" strokeWidth="2.8" strokeLinecap="round" />
+      <g transform="translate(6 -1) rotate(-9 32 32)">
+        <rect x="8" y="16" width="54" height="38" rx="6" fill="#111111" />
+        <rect x="5" y="13" width="54" height="38" rx="6" fill="#B6F22E" stroke="#111111" strokeWidth="3" />
+        <circle cx="17" cy="43" r="3.4" fill="#FFB3D1" />
+        <circle cx="47" cy="43" r="3.4" fill="#FFB3D1" />
+        <circle cx="22" cy="39" r="2.8" fill="#111111" />
+        <path d="M37 39q3.2-3.6 6.4 0" fill="none" stroke="#111111" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M26.5 44.5q5.5 5.5 11 0" fill="none" stroke="#111111" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M5.8 14.6 32 30 58.2 14.6Z" fill="#FF8FB8" stroke="#111111" strokeWidth="3" strokeLinejoin="round" />
+        <path
+          transform="translate(32 21.6) scale(1.2)"
+          d="M0 3.4C-4.4 .7-3.9-3.3-1.7-3.3-.6-3.3 0-2.6 0-2.2 0-2.6.6-3.3 1.7-3.3 3.9-3.3 4.4 .7 0 3.4Z"
+          fill="#FF4D8D"
+          stroke="#111111"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+      </g>
+      <path transform="translate(63 8)" d="M0-5 1.5-1.5 5 0 1.5 1.5 0 5-1.5 1.5-5 0-1.5-1.5Z" fill="#FFCA3A" stroke="#111111" strokeWidth="1.2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const SPARKLE_D = "M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z";
+const HEART_OG_D = "M12 21C3 14 3 7.5 7.5 6 10 5.2 12 7 12 8.5 12 7 14 5.2 16.5 6 21 7.5 21 14 12 21Z";
+
+/** Bintang kecil berwarna untuk confetti. */
+export function ogSparkle(size: number, fill: string) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d={SPARKLE_D} fill={fill} stroke="#111111" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Hati kecil berwarna untuk confetti. */
+export function ogHeart(size: number, fill: string) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d={HEART_OG_D} fill={fill} stroke="#111111" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}

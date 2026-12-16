@@ -81,6 +81,11 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 |---|---|---|
 | Chat Malam: garis bayangan gambar kenangan (kartu kenangan) tidak tampak, ubah putih | Kartu kenangan kini bergaris putih dan bayangan putih 6px saat malam. Sekalian: tombol "Bikin juga buat dia" (tautan) ikut bergaris dan berbayang putih; tombol bergaya tautan ("Hapus tanda tangan", "Ulangi dari awal") tidak lagi dikotaki sehingga tulisannya tidak menempel ke garis | components/surprise/surprise-reader.tsx, components/surprise/signature-pad.tsx, app/globals.css |
 
+## Revision 74
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Gambar share link (WhatsApp dll) dibagusin: ada warna lain dan maskot | Desain baru 1200x630: maskot Si Amplop berwajah (mata mengedip) besar di atas panggung lingkaran kuning, hati pink dan bintang melayang, stiker oranye "ADA KEJUTAN BUAT KAMU!", confetti warna-warni (pink, kuning, biru langit, oranye), "BERCERITA." berwarna pink, tombol hitam berbayangan oranye. Tulisan utama tetap sama | app/opengraph-image.tsx, lib/og-mark.tsx |
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 
