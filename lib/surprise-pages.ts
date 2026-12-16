@@ -1,4 +1,5 @@
 import { normalizeMotif } from "@/lib/motifs";
+import { normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import "server-only";
 
 import { cache } from "react";
@@ -130,6 +131,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       dateLabel: readNullableText(data.dateLabel, 10),
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
       motif: normalizeMotif(data.motif),
+      envelopeColor: normalizeEnvelopeColor(data.envelopeColor),
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,
       voiceUrl,
       signatureUrl,

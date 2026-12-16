@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brand } from "@/components/brand";
-import { ArrowRightIcon, CheckIcon, DownloadIcon, SparkleIcon } from "@/components/ui/icons";
+import { QrShareCard } from "@/components/editor/qr-share-card";
+import { ArrowRightIcon, CheckIcon, SparkleIcon } from "@/components/ui/icons";
 import { formatRupiah } from "@/lib/pricing";
 import type { PaymentResult } from "@/lib/payment-result";
 
@@ -96,30 +96,7 @@ export function PaymentResultView({
                   : ""}
             </p>
 
-            {qrDataUrl ? (
-              <figure className="mx-auto mt-7 w-full max-w-[280px] rounded-2xl border-4 border-ink bg-lime p-4 shadow-[6px_6px_0_0_#111]">
-                <div className="rounded-xl border-2 border-ink bg-white p-2">
-                  <Image
-                    src={qrDataUrl}
-                    alt="Kode QR tautan kejutan"
-                    width={240}
-                    height={240}
-                    unoptimized
-                    className="h-auto w-full"
-                  />
-                </div>
-                <figcaption className="mt-3 text-center font-display text-sm uppercase leading-5">
-                  Pindai untuk membuka
-                </figcaption>
-                <a
-                  href={qrDataUrl}
-                  download="suprizego-qr.png"
-                  className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border-2 border-ink bg-white text-[11px] font-bold uppercase leading-4"
-                >
-                  <DownloadIcon className="size-4" /> Unduh QR
-                </a>
-              </figure>
-            ) : null}
+            {qrDataUrl ? <QrShareCard qrDataUrl={qrDataUrl} pageUrl={result.pageUrl} /> : null}
 
             <dl className="mt-7 grid gap-3 rounded-xl border-[3px] border-ink bg-paper p-4 text-xs font-bold leading-5 sm:grid-cols-3">
               <div>

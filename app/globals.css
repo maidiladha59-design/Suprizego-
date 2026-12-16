@@ -1976,3 +1976,7 @@ body {
   .sg-cs-anim .sg-cs-ping { animation: sg-cs-ping 1.8s ease-out infinite; }
   .sg-cs-online-dot { animation: sg-cs-dot-pulse 1.8s ease-out infinite; }
 }
+
+/* Revision 70: di Chat Malam, bayangan dan garis kecepatan amplop maskot berwarna putih supaya terlihat di latar hitam. */
+[data-mode="night"] .sg-logo__shadow { fill: #fff; }
+[data-mode="night"] .sg-logo__speed { stroke: #fff; }

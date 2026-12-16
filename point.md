@@ -3,7 +3,7 @@ Terakhir diperbarui: 16 Desember 2026
 
 ## Konteks
 - SuprizeGo: web kejutan digital (Next.js 16 + Tailwind 4, Vercel), domain suprizego.us.ci, repo lokal C:\Users\User\Documents\Suprize...
-- Riwayat Revision 52-60 ada di Riwayat-Percakapan-Revision-60.md. Basis pekerjaan ini: SuprizeGo-13.zip.
+- Riwayat Revision 52-60 ada di Riwayat-Percakapan-Revision-60.md; Revision 66-69 ada di Riwayat-Percakapan-Revision-69.md. Basis pekerjaan ini: SuprizeGo-13.zip.
 - Preferensi: semua poin diskusi dicatat di point.md.
 
 ## Revision 61
@@ -58,6 +58,13 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 | Permintaan | Yang dikerjakan | Berkas |
 |---|---|---|
 | Maskot chat CS beranimasi dan ada keterangan Online | Maskot Si Amplop bergoyang pelan, mata berkedip, hati berdenyut, titik hijau online berdenyut (di header chat dan tombol CS mengambang). Header chat kini menulis "● Online · balasan otomatis" dengan titik hijau berdenyut. Animasi mati bila "kurangi gerakan" | components/landing/cs-avatar.tsx, components/landing/cs-chat.tsx, app/globals.css, lib/site-en.ts |
+
+## Revision 70
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Chat Malam: garis bayangan maskot amplop (Hai, Sekar!) jadi putih | Bayangan keras dan garis kecepatan maskot berwarna putih saat mode malam | components/Logo.tsx, app/globals.css |
+| Bagikan tautan lewat QR/barcode | Ternyata QR sudah ada di halaman setelah bayar (/selesai). Ditingkatkan jadi "Bagikan lewat QR": kartu QR siap kirim (gambar 1080x1350, latar lime), tombol Bagikan kartu QR (menu share HP), Unduh kartu QR, dan Unduh QR polos. Memakai paket qrcode yang sudah ada | components/editor/qr-share-card.tsx (baru), components/editor/payment-result-view.tsx |
+| Tambah pilihan warna amplop, banyak warna | 30 pilihan (Otomatis + 29 warna) di editor, bagian desain, tiap pilihan menampilkan contoh amplop mini. Tersimpan di data halaman (tanpa perubahan database), dipakai pada amplop yang diketuk penerima. Hari Spesial tetap memakai warna tema | lib/envelope-colors.ts (baru), lib/types.ts, lib/checkout.ts, lib/checkout-validation.ts, lib/surprise-pages.ts, app/api/checkout/route.ts, components/editor/editor-workspace.tsx, components/surprise/surprise-reader.tsx |
 
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.

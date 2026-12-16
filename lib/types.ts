@@ -25,6 +25,7 @@ export type SurprisePage = {
   dateLabel?: string | null;
   designId?: string | null;
   motif?: string;
+  envelopeColor?: string;
   specialDay?: SpecialDayId | null;
   voiceUrl?: string | null;
   /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
@@ -55,6 +56,7 @@ export type StoredSurpriseData = {
   dateLabel: string | null;
   designId: string;
   motif?: string;
+  envelopeColor?: string;
   specialDay: SpecialDayId | null;
   voicePath: string | null;
   voiceDuration: number | null;

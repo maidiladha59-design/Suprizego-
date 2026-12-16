@@ -1,6 +1,7 @@
 "use client";
 
 import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
+import { ENVELOPE_COLORS, normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LetterSection, MAX_LETTER_LENGTH } from "@/components/editor/letter-section";
@@ -40,6 +41,7 @@ import {
 type Draft = {
   design: string;
   motif?: string;
+  envelopeColor?: string;
   specialDay: SpecialDayId | null;
   sn: string;
   em: string;
@@ -85,6 +87,7 @@ function PreviewPhone({
   moment,
   designId,
   motif,
+  envelopeColor,
   specialDay,
   recipient,
   sender,
@@ -105,6 +108,7 @@ function PreviewPhone({
   moment: Moment;
   designId: string;
   motif: string;
+  envelopeColor?: string;
   specialDay: SpecialDayId | null;
   recipient: string;
   sender: string;
@@ -142,6 +146,7 @@ function PreviewPhone({
     dateLabel: dateLabel.trim() || null,
     designId,
     motif,
+    envelopeColor,
     specialDay,
     voiceUrl: voice?.url ?? null,
     signatureUrl: signature,
@@ -215,6 +220,7 @@ export function EditorWorkspace({
               ? String(stored.design)
               : baseDraft.design,
             motif: normalizeMotif(stored.motif),
+            envelopeColor: normalizeEnvelopeColor(stored.envelopeColor),
             specialDay:
               isSpecialDayId(stored.specialDay) && stored.specialDay === activeSpecialDay?.day.id
                 ? stored.specialDay
@@ -563,6 +569,7 @@ export function EditorWorkspace({
         reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
         designId: design.id,
         motif: normalizeMotif(draft.motif),
+        envelopeColor: normalizeEnvelopeColor(draft.envelopeColor),
         specialDay: draft.specialDay,
         planId: plan.id,
         musicMood: draft.song,
@@ -778,6 +785,31 @@ export function EditorWorkspace({
             {draft.specialDay ? (
               <p className="mt-2 text-xs font-bold">Saat Hari Spesial dipilih, pola mengikuti tema hari itu.</p>
             ) : null}
+
+            <p className="mt-6 text-xs font-bold uppercase">Warna amplop ({ENVELOPE_COLORS.length} pilihan)</p>
+            <div role="group" aria-label="Warna amplop" className="mt-2 grid grid-cols-4 gap-2 p-1.5">
+              {ENVELOPE_COLORS.map((color) => {
+                const selected = color.id === normalizeEnvelopeColor(draft.envelopeColor);
+                return (
+                  <button
+                    key={color.id || "auto"}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`Warna amplop ${color.name}`}
+                    onClick={() => update("envelopeColor", color.id)}
+                    className={`flex flex-col items-center gap-1 rounded-xl border-[3px] border-ink bg-paper p-1.5 text-[10px] font-bold leading-tight transition ${selected ? "-translate-y-0.5 shadow-[4px_4px_0_0_#111]" : ""}`}
+                  >
+                    <svg viewBox="0 0 56 40" aria-hidden="true" className="h-8 w-full">
+                      <rect x="3" y="5" width="50" height="32" rx="5" fill={color.accent} stroke="#111" strokeWidth="3" />
+                      <path d="M4.5 6.5 28 24 51.5 6.5Z" fill={color.soft} stroke="#111" strokeWidth="3" strokeLinejoin="round" />
+                      <circle cx="28" cy="24" r="4.5" fill={color.surface} stroke="#111" strokeWidth="2.5" />
+                    </svg>
+                    <span>{color.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs font-bold">Warna ini dipakai pada amplop yang diketuk penerima. Hari Spesial memakai warna temanya sendiri.</p>
           </section>
 
           <SpecialDaySection
@@ -1041,6 +1073,7 @@ export function EditorWorkspace({
               moment={moment}
               designId={design.id}
               motif={normalizeMotif(draft.motif)}
+              envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}
@@ -1073,6 +1106,7 @@ export function EditorWorkspace({
               moment={moment}
               designId={design.id}
               motif={normalizeMotif(draft.motif)}
+              envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}

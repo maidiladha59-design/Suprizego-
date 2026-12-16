@@ -12,6 +12,7 @@ import {
 import { SiteHeader } from "@/components/site/site-header";
 import { PhotoReader } from "@/components/editor/photo-reader";
 import { EnvelopePage } from "@/components/ui/envelope-page";
+import { getEnvelopeColor } from "@/lib/envelope-colors";
 import { PartyLogo } from "@/components/ui/party-logo";
 import {
   ArrowRightIcon,
@@ -330,6 +331,7 @@ export function SurpriseReader({
               seed={`${recipient}|${page.moment}|${page.specialDay ?? ""}`}
               screenColor={screenBackground}
               themed={Boolean(specialTheme)}
+              palette={specialTheme ? undefined : getEnvelopeColor(page.envelopeColor)}
               idleCaption={t("Ketuk amplopnya")}
               onTap={tapEnvelope}
               onOpened={next}
