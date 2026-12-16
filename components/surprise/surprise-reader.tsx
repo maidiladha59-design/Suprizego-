@@ -244,7 +244,7 @@ export function SurpriseReader({
 
   const screen = (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "min-h-[640px] w-[340px] max-w-[calc(100vw-1.5rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "min-h-[640px] w-[340px] max-w-[calc(100vw-2.75rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
       data-theme={page.specialDay ?? undefined}
       data-reader-frame={embedded ? "embedded" : "full"}
       style={specialDayStyle}

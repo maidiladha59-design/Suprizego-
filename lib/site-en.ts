@@ -242,6 +242,7 @@ export const SITE_EN: Record<string, string> = {
   "Kenangan lebih lama": "Longer-lasting memories",
   "Semua isi Plus": "Everything in Plus",
   "Desain eksklusif bertanda khusus": "Exclusive designs with a special mark",
+  "Online · balasan otomatis": "Online · automatic replies",
   "Dasar": "Basic",
   "Plus": "Plus",
   "Spesial": "Special",

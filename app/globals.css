@@ -1909,3 +1909,70 @@ body {
   .sg-admin-card, .sg-admin-mascot, .sg-admin-word, .sg-admin-heart { animation: none; }
   .sg-admin-heart { display: none; }
 }
+
+/* Revision 68: tulisan SUPRIZEGO bergaya cat tebal dengan tetesan yang mengalir ke bawah. */
+.sg-paint-word {
+  -webkit-text-stroke: 0.04em currentColor;
+  filter: url(#sg-paint);
+}
+.sg-paint-drip {
+  position: absolute;
+  top: 76%;
+  width: 0.22em;
+  height: var(--len, 0.4em);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% calc(100% - 0.085em), currentColor 0.08em, transparent 0.1em),
+    linear-gradient(currentColor, currentColor) 50% 0 / 0.07em 100% no-repeat;
+}
+@keyframes sg-drip {
+  0%, 12% { height: 0.24em; }
+  55%, 85% { height: var(--len, 0.4em); }
+  100% { height: 0.24em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sg-paint-drip { animation: sg-drip 6s ease-in-out infinite; }
+}
+
+/* Revision 69: maskot CS beranimasi + keterangan Online. */
+.sg-cs-online-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid #111;
+  background: #2bd96b;
+}
+@keyframes sg-cs-bob {
+  0%, 100% { translate: 0 0; rotate: -3deg; }
+  50% { translate: 0 -3px; rotate: 3deg; }
+}
+@keyframes sg-cs-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes sg-cs-heart {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+@keyframes sg-cs-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes sg-cs-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(43 217 107 / 0.7); }
+  70% { box-shadow: 0 0 0 6px rgb(43 217 107 / 0); }
+}
+.sg-cs-anim .sg-cs-eye,
+.sg-cs-anim .sg-cs-heart,
+.sg-cs-anim .sg-cs-ping { transform-box: fill-box; transform-origin: center; }
+.sg-cs-ping { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-cs-bob { animation: sg-cs-bob 2.6s ease-in-out infinite; }
+  .sg-cs-anim .sg-cs-eye { animation: sg-cs-blink 4s ease-in-out infinite; }
+  .sg-cs-anim .sg-cs-heart { animation: sg-cs-heart 1.4s ease-in-out infinite; }
+  .sg-cs-anim .sg-cs-ping { animation: sg-cs-ping 1.8s ease-out infinite; }
+  .sg-cs-online-dot { animation: sg-cs-dot-pulse 1.8s ease-out infinite; }
+}

@@ -52,7 +52,7 @@ export function EnvelopePage({
   return (
     <div
       data-envelope-page
-      className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto text-center [justify-content:safe_center]"
+      className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-1 pb-2 text-center [justify-content:safe_center]"
     >
       <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">{kicker}</span>
       <h1 className="mt-5 max-w-full break-words font-display text-5xl uppercase leading-[0.95] tracking-[-0.03em]">

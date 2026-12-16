@@ -29,9 +29,9 @@ export function CsChat() {
       href="/bantuan"
       prefetch
       aria-label="Buka halaman Customer Service"
-      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 size-16 overflow-hidden rounded-full border-4 border-ink bg-white p-0 text-ink shadow-hard-md transition-transform hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      className="sg-cs-bob fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 size-16 overflow-hidden rounded-full border-4 border-ink bg-white p-0 text-ink shadow-hard-md transition-transform hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
-      <CsAvatar className="size-full" />
+      <CsAvatar animated className="size-full" />
     </Link>
   );
 }
@@ -136,10 +136,15 @@ export function CsChatPanel() {
         <button type="button" onClick={reset} aria-label="Mulai obrolan baru" className={ROUND_BUTTON}>
           <ArrowLeftIcon className="size-5" />
         </button>
-        <CsAvatar className="size-11 shrink-0 rounded-full border-[3px] border-ink" />
+        <span className="sg-cs-bob relative inline-block shrink-0">
+          <CsAvatar animated className="size-11 rounded-full border-[3px] border-ink" />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg uppercase leading-6">CS SuprizeGo</p>
-          <p className="text-xs font-bold text-ink-soft">Si Amplop · balasan otomatis</p>
+          <p className="flex items-center gap-1.5 text-xs font-bold text-ink-soft">
+            <span aria-hidden="true" className="sg-cs-online-dot" />
+            <span>Online · balasan otomatis</span>
+          </p>
         </div>
         <Link href="/" aria-label="Tutup chat dan kembali ke beranda" className={ROUND_BUTTON}>
           <CloseIcon className="size-5" />

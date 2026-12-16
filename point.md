@@ -38,10 +38,26 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 ### Keputusan ukuran foto (Revision 66)
 - Dipilih: hasil foto tersimpan maks 1 MB lewat kompresi otomatis di browser (target sekitar 300 KB, sisi terpanjang 1600 px). Batas foto asli tetap 10 MB. Tidak ada perubahan kode.
 
-## Revision 67
+## Revision 66 (lanjutan: Kontak Admin)
 | Permintaan | Yang dikerjakan | Berkas |
 |---|---|---|
 | "Pengelola" di footer diganti tombol Kontak Admin; saat diklik baru muncul nama dan email, plus kata-kata beranimasi berulang dan maskot | Tombol lime "Kontak Admin" membuka kartu: maskot Si Amplop (naik-turun berulang, hati melayang), nama pengelola, kalimat ajakan yang tiap katanya melompat bergantian terus-menerus, dan email (mailto). Animasi mati otomatis bila perangkat memakai "kurangi gerakan" | components/site/site-footer.tsx, app/globals.css |
+
+## Revision 67
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Garis bayangan di dasbor utama kepotong sedikit | Bingkai demo di beranda dipersempit sedikit di HP (sisa 22px tiap sisi) agar bayangan 10px tidak terpotong tepi layar; kotak "Biarkan linknya bercerita" diberi jarak kanan 8px agar bayangannya utuh; area gulir amplop diberi ruang bawah dan samping kecil agar bayangan amplop tidak terpotong | components/surprise/surprise-reader.tsx, components/landing/hero.tsx, components/ui/envelope-page.tsx |
+
+## Revision 68
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Tulisan SUPRIZEGO di navbar lebih tebal, bergaya cat tumpah/mengalir | Huruf ditebalkan (outline 0.04em) dan sedikit diperbesar, tepi dibuat kasar seperti dicat tangan (filter SVG), 7 tetesan cat di bawah huruf S, U, I, Z, E, G, O yang memanjang-memendek berulang (mati bila "kurangi gerakan"). Berlaku juga di footer karena memakai komponen Brand yang sama | components/brand.tsx, app/globals.css |
+| Logo web di hasil pencarian/tab diperbagus warnanya | Ikon baru: latar lime penuh, amplop pink besar bertutup krem, segel kuning, garis hitam tebal supaya jelas di ukuran kecil. Ditambah ikon layar utama iPhone (apple-icon). Gambar share (opengraph) tidak diubah | lib/og-mark.tsx, app/icon.tsx, app/apple-icon.tsx |
+
+## Revision 69
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Maskot chat CS beranimasi dan ada keterangan Online | Maskot Si Amplop bergoyang pelan, mata berkedip, hati berdenyut, titik hijau online berdenyut (di header chat dan tombol CS mengambang). Header chat kini menulis "● Online · balasan otomatis" dengan titik hijau berdenyut. Animasi mati bila "kurangi gerakan" | components/landing/cs-avatar.tsx, components/landing/cs-chat.tsx, app/globals.css, lib/site-en.ts |
 
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.

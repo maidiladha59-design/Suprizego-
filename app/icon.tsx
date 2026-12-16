@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { ogMark } from "@/lib/og-mark";
+import { ogFavicon } from "@/lib/og-mark";
 
 export const size = {
   width: 192,
@@ -21,7 +21,7 @@ export default function Icon() {
           justifyContent: "center",
         }}
       >
-        {ogMark(176)}
+        {ogFavicon(192)}
       </div>
     ),
     size,

@@ -1,10 +1,19 @@
 import { useId } from "react";
 
 /** Maskot CS "Si Amplop": amplop ramah dengan headset, warna senada palet SuprizeGo. */
-export function CsAvatar({ className = "", online = true }: { className?: string; online?: boolean }) {
+export function CsAvatar({
+  className = "",
+  online = true,
+  animated = false,
+}: {
+  className?: string;
+  online?: boolean;
+  /** Mata berkedip, hati berdenyut, titik online berdenyut. */
+  animated?: boolean;
+}) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={`${className} ${animated ? "sg-cs-anim" : ""}`}>
       <defs>
         <linearGradient id={`${id}-bg`} x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#FF8FB8" />
@@ -27,8 +36,8 @@ export function CsAvatar({ className = "", online = true }: { className?: string
       <rect x="15" y="24" width="34" height="27" rx="5" fill="#FFF4E0" stroke="#111" strokeWidth="3" />
       <path d="M16.5 26.5 32 39l15.5-12.5" fill={`url(#${id}-flap)`} stroke="#111" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       {/* wajah */}
-      <circle cx="26" cy="43" r="1.9" fill="#111" />
-      <circle cx="38" cy="43" r="1.9" fill="#111" />
+      <circle className="sg-cs-eye" cx="26" cy="43" r="1.9" fill="#111" />
+      <circle className="sg-cs-eye" cx="38" cy="43" r="1.9" fill="#111" />
       <path d="M28.5 46.5a4.5 4.5 0 0 0 7 0" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" />
       <circle cx="22.5" cy="46" r="2.2" fill="#FF8FB8" />
       <circle cx="41.5" cy="46" r="2.2" fill="#FF8FB8" />
@@ -36,8 +45,13 @@ export function CsAvatar({ className = "", online = true }: { className?: string
       <path d="M52 41c0 6-6 9-12 9" fill="none" stroke="#111" strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="39" cy="50" r="2.2" fill="#111" />
       {/* hati */}
-      <path d="m32 17-5-5a3.6 3.6 0 0 1 5-5.2 3.6 3.6 0 0 1 5 5.2Z" fill="#fff" stroke="#111" strokeWidth="2.5" strokeLinejoin="round" />
-      {online ? <circle cx="55" cy="55" r="5" fill="#2BD96B" stroke="#111" strokeWidth="2.5" /> : null}
+      <path className="sg-cs-heart" d="m32 17-5-5a3.6 3.6 0 0 1 5-5.2 3.6 3.6 0 0 1 5 5.2Z" fill="#fff" stroke="#111" strokeWidth="2.5" strokeLinejoin="round" />
+      {online ? (
+        <>
+          <circle className="sg-cs-ping" cx="55" cy="55" r="5" fill="#2BD96B" />
+          <circle cx="55" cy="55" r="5" fill="#2BD96B" stroke="#111" strokeWidth="2.5" />
+        </>
+      ) : null}
     </svg>
   );
 }
