@@ -1984,8 +1984,10 @@ div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
 }
 
 /* Revision 70 (dipulihkan di Revision 71): di Chat Malam, bayangan dan garis kecepatan amplop maskot berwarna putih supaya terlihat di latar hitam. */
-[data-mode="night"] .sg-logo__shadow { fill: #fff; }
-[data-mode="night"] .sg-logo__speed { stroke: #fff; }
+[data-mode="night"] .sg-logo__shadow,
+[data-night] .sg-logo__shadow { fill: #fff !important; }
+[data-mode="night"] .sg-logo__speed,
+[data-night] .sg-logo__speed { stroke: #fff !important; }
 
 /* Revision 73: di Chat Malam, kartu kenangan dan tombol tautan di halaman terakhir ikut bergaris dan berbayang putih. */
 [data-reader-screen][data-night] .sg-memory-card {

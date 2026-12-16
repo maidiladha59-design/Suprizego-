@@ -91,7 +91,7 @@ export function PhotoReader({
         })}
       </div>
 
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div className="relative z-20 mt-9 flex flex-wrap justify-center gap-3">
         {photos.length > 1 && (
           <button type="button" onClick={showNextPhoto} className={`${buttonClass} bg-paper text-ink`}>
             Foto lain

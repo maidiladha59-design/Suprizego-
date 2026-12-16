@@ -86,6 +86,12 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 |---|---|---|
 | Gambar share link (WhatsApp dll) dibagusin: ada warna lain dan maskot | Desain baru 1200x630: maskot Si Amplop berwajah (mata mengedip) besar di atas panggung lingkaran kuning, hati pink dan bintang melayang, stiker oranye "ADA KEJUTAN BUAT KAMU!", confetti warna-warni (pink, kuning, biru langit, oranye), "BERCERITA." berwarna pink, tombol hitam berbayangan oranye. Tulisan utama tetap sama | app/opengraph-image.tsx, lib/og-mark.tsx |
 
+## Revision 75
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Tombol Lanjut di halaman foto tertutup sedikit | Penyebab: tumpukan kartu foto (miring, z-index 10) menimpa bagian atas tombol. Wadah tombol kini relative z-20 dan jaraknya ditambah (mt-9) | components/editor/photo-reader.tsx |
+| Chat Malam: garis bayangan maskot putih | Aturan putih diperkuat (!important, berlaku untuk data-mode night maupun data-night) dan disertakan lagi bersama Logo.tsx supaya pasti ikut tertimpa | app/globals.css, components/Logo.tsx |
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 
