@@ -31,9 +31,9 @@ const VIEW_BOX = "-2 -7 72 72";
 function GoEnvelope({ variant, children }: { variant: "mark" | "mascot"; children?: ReactNode }) {
   return (
     <g className="sg-logo__mascot">
-      <path className="sg-logo__speed" d="M1 22h10M-1 30h13M2 38h9" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M1 22h10M-1 30h13M2 38h9" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
       <g transform="translate(6 -1) rotate(-9 32 32)">
-        <rect className="sg-logo__shadow" x="8" y="16" width="54" height="38" rx="6" fill={INK} />
+        <rect x="8" y="16" width="54" height="38" rx="6" fill={INK} />
         <rect x="5" y="13" width="54" height="38" rx="6" fill="#B6F22E" stroke={INK} strokeWidth="3" />
         {variant === "mark" ? (
           <>

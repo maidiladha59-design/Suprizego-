@@ -62,9 +62,14 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 ## Revision 70
 | Permintaan | Yang dikerjakan | Berkas |
 |---|---|---|
-| Chat Malam: garis bayangan maskot amplop (Hai, Sekar!) jadi putih | Bayangan keras dan garis kecepatan maskot berwarna putih saat mode malam | components/Logo.tsx, app/globals.css |
+| Chat Malam: garis bayangan maskot amplop (Hai, Sekar!) jadi putih | DIBATALKAN di Revision 71: ternyata salah sasaran, maskot dikembalikan seperti semula | components/Logo.tsx, app/globals.css |
 | Bagikan tautan lewat QR/barcode | Ternyata QR sudah ada di halaman setelah bayar (/selesai). Ditingkatkan jadi "Bagikan lewat QR": kartu QR siap kirim (gambar 1080x1350, latar lime), tombol Bagikan kartu QR (menu share HP), Unduh kartu QR, dan Unduh QR polos. Memakai paket qrcode yang sudah ada | components/editor/qr-share-card.tsx (baru), components/editor/payment-result-view.tsx |
 | Tambah pilihan warna amplop, banyak warna | 30 pilihan (Otomatis + 29 warna) di editor, bagian desain, tiap pilihan menampilkan contoh amplop mini. Tersimpan di data halaman (tanpa perubahan database), dipakai pada amplop yang diketuk penerima. Hari Spesial tetap memakai warna tema | lib/envelope-colors.ts (baru), lib/types.ts, lib/checkout.ts, lib/checkout-validation.ts, lib/surprise-pages.ts, app/api/checkout/route.ts, components/editor/editor-workspace.tsx, components/surprise/surprise-reader.tsx |
+
+## Revision 71
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Chat Malam: garis bayangan bingkai luar (persegi 4 sisi) tidak tampak, sedangkan siang tampak | Koreksi atas Revision 70 (maskot) yang salah sasaran; perubahan maskot itu dikembalikan. Bingkai luar saat malam kini bergaris putih 6px dan bayangan hitam 10px berpinggir putih, sehingga terpisah dari layar hitam dan terlihat di latar lime | app/globals.css, components/Logo.tsx |
 
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.

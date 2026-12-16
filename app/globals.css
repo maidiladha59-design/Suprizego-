@@ -1977,6 +1977,8 @@ body {
   .sg-cs-online-dot { animation: sg-cs-dot-pulse 1.8s ease-out infinite; }
 }
 
-/* Revision 70: di Chat Malam, bayangan dan garis kecepatan amplop maskot berwarna putih supaya terlihat di latar hitam. */
-[data-mode="night"] .sg-logo__shadow { fill: #fff; }
-[data-mode="night"] .sg-logo__speed { stroke: #fff; }
+/* Revision 71: di Chat Malam, bingkai luar punya garis putih dan garis bayangan putih supaya tidak menyatu dengan layar hitam. */
+div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
+  border-color: #fff !important;
+  box-shadow: 10px 10px 0 0 #111, 10px 10px 0 4px #fff !important;
+}
