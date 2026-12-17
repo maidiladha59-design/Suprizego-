@@ -863,7 +863,7 @@ export function EditorWorkspace({
                   className={inputClass}
                 />
                 <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
-                  Tautan halaman dikirim ke sini setelah pembayaran lunas. Tidak ditampilkan ke penerima.
+                  Tautan halaman dikirim ke sini setelah pembayaran lunas, plus kabar saat penerima membukanya. Tidak ditampilkan ke penerima.
                 </span>
               </label>
 

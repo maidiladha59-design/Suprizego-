@@ -2,6 +2,7 @@ import "server-only";
 
 import { CheckoutError, parseCheckoutPayload } from "./checkout-validation";
 import { isValidEditToken } from "./edit-token";
+import { sendOpenedNotification } from "./email/opened-notification";
 import { isBlobPath, signBlob } from "./media";
 import { isMomentId, type MomentId } from "./moments";
 import type { MusicMood } from "./music";
@@ -36,7 +37,8 @@ export type EditablePage = {
   moment: MomentId;
   plan: { id: string; name: string; spotify: boolean; capsuleDays: number; boardQuote: boolean };
   values: EditValues;
-  photoUrls: (string | null)[];
+  photos: { id: string; url: string | null }[];
+  voice: { url: string; duration: number } | null;
 };
 
 export type EditFailure = "invalid" | "unpaid" | "expired" | "locked" | "plan" | "unavailable";
@@ -69,7 +71,7 @@ function text(value: unknown, max: number) {
   return typeof value === "string" ? value.slice(0, max) : "";
 }
 
-async function loadRow(slug: string, token: unknown): Promise<{ failure: EditFailure } | { row: Row }> {
+export async function loadRow(slug: string, token: unknown): Promise<{ failure: EditFailure } | { row: Row }> {
   if (!SLUG_PATTERN.test(slug)) return { failure: "invalid" };
   const supabase = getSupabaseAdmin();
   if (!supabase) return { failure: "unavailable" };
@@ -114,6 +116,12 @@ export async function loadEditablePage(slug: string, token: unknown): Promise<Ed
   const story = (typeof data.story === "string" ? data.story.split("\n\n") : []).slice(0, 5);
   while (story.length < 3) story.push("");
 
+  const voicePath =
+    typeof data.voicePath === "string" && data.voicePath.startsWith(`${row.id}/`) && !data.voicePath.includes("..")
+      ? data.voicePath
+      : null;
+  const voiceUrl = voicePath && isBlobPath(voicePath) ? await signBlob(voicePath, THUMB_TTL_SECONDS).catch(() => null) : null;
+
   return {
     status: "ok",
     page: {
@@ -126,7 +134,8 @@ export async function loadEditablePage(slug: string, token: unknown): Promise<Ed
         capsuleDays: plan.capsuleDays,
         boardQuote: plan.id === "abadi" || plan.id === "hemat",
       },
-      photoUrls,
+      photos: photoPaths.map((path, index) => ({ id: path.slice(path.lastIndexOf("/") + 1), url: photoUrls[index] ?? null })),
+      voice: voiceUrl ? { url: voiceUrl, duration: typeof data.voiceDuration === "number" ? data.voiceDuration : 0 } : null,
       values: {
         recipientName: text(data.recipientName, 40),
         senderName: text(data.senderName, 40),
@@ -236,7 +245,10 @@ export async function applyEdit(slug: string, token: unknown, input: unknown): P
   }
 }
 
-/** Dipanggil saat penerima mengetuk amplop. Setelah ini halaman terkunci dari edit. */
+/**
+ * Dipanggil saat penerima mengetuk amplop. Waktu pertama dicatat (halaman terkunci dari edit)
+ * dan pengirim diberi tahu lewat email bila ia mengisi alamat emailnya.
+ */
 export async function markPageOpened(slug: string): Promise<void> {
   if (!SLUG_PATTERN.test(slug)) return;
   const supabase = getSupabaseAdmin();
@@ -244,9 +256,10 @@ export async function markPageOpened(slug: string): Promise<void> {
   const { data } = await supabase.from("pages").select("*").eq("slug", slug).maybeSingle();
   const row = data as unknown as Row | null;
   if (!row || row.status !== "active" || row.first_opened_at) return;
-  if (!isPlanId(row.paket) || !getPlan(row.paket).editable) return;
-  await supabase
+  const openedAt = new Date();
+  const { error } = await supabase
     .from("pages")
-    .update({ first_opened_at: new Date().toISOString() } as never)
+    .update({ first_opened_at: openedAt.toISOString() } as never)
     .eq("id", row.id);
+  if (!error) await sendOpenedNotification(row.id, slug, record(row.data), openedAt);
 }

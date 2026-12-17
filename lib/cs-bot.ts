@@ -278,7 +278,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { ubah: 6, salah: 3, tambah: 2 },
     reply: () =>
       reply(
-        `Bisa ✏️ Paket ${names(PLANS.filter((p) => p.editable))} bisa diedit lewat tautan edit rahasia yang muncul di halaman "Kejutanmu siap" setelah bayar. Syaratnya: penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci (isinya sudah dibaca, jadi edit tak berguna lagi). Yang bisa diubah: nama, cerita, kartu kejutan, surat, keterangan foto, desain, pola, warna amplop, musik atau Spotify, dan tanggal kapsul. Belum bisa: ganti foto, voice note, tanda tangan, link custom, atau paket. Paket ${names(PLANS.filter((p) => !p.editable))} tidak mendukung edit, jadi cek pratinjau dengan teliti sebelum bayar ya 🙏`,
+        `Bisa ✏️ Paket ${names(PLANS.filter((p) => p.editable))} bisa diedit lewat tautan edit rahasia yang muncul di halaman "Kejutanmu siap" setelah bayar. Syaratnya: penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci (isinya sudah dibaca, jadi edit tak berguna lagi). Yang bisa diubah: nama, cerita, kartu kejutan, surat, keterangan foto, desain, pola, warna amplop, musik atau Spotify, tanggal kapsul, foto, dan voice note. Belum bisa: ganti tanda tangan, link custom, atau paket. Paket ${names(PLANS.filter((p) => !p.editable))} tidak mendukung edit, jadi cek pratinjau dengan teliti sebelum bayar ya 🙏`,
         { contact: true, suggestions: ["Di mana tautan edit saya?", "Apakah sudah dibuka penerima?"] },
       ),
   },
@@ -355,7 +355,7 @@ const PRODUCT_INTENTS: Intent[] = [
     reply: () =>
       reply(
         pick([
-          "Pilih momen Pengakuan 💘 Penerima akan melihat pertanyaanmu lalu bisa menjawab Mau atau Nggak, dan dua-duanya disambut dengan sopan. Jadi kamu nggak perlu takut kena mental 😆 Saat ini kamu belum dapat notifikasi otomatis soal jawabannya, jadi siapkan hatimu dan tanya langsung ya 🙈",
+          "Pilih momen Pengakuan 💘 Penerima akan melihat pertanyaanmu lalu bisa menjawab Mau atau Nggak, dan dua-duanya disambut dengan sopan. Jadi kamu nggak perlu takut kena mental 😆 Kalau kamu isi email, kamu dikabari saat amplopnya dibuka. Jawabannya belum dikirim otomatis, jadi siapkan hatimu dan tanya langsung ya 🙈",
           "Deg-degan mau nyatain perasaan? 🥹 Momen Pengakuan bantu kamu menyiapkan cerita, foto, dan surat sebelum pertanyaan besarnya muncul. Dia bisa jawab Mau atau Nggak, dan keduanya disambut sopan.",
         ]),
         { link: { href: "/buat/pengakuan", label: "Bikin Pengakuan" } },
@@ -660,7 +660,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { dibaca: 4, terbaca: 4, notifikasi: 4, balas: 3, jawaban: 3, dilihat: 3, tahu: 3, dia: 2 },
     reply: () =>
       reply(
-        "Saat ini belum ada notifikasi otomatis ke pengirim saat penerima membuka atau menjawab 🙈 Jadi cara paling pas: kirim di waktu kamu bisa menunggu, lalu tanya langsung ke dia. Deg-degannya itu bagian dari serunya 😆",
+        "Kalau kamu mengisi email saat membuat halaman, kamu dikabari begitu penerima membuka amplopnya 📬 Jawabannya belum dikirim otomatis, jadi tanya langsung ke dia ya. Deg-degannya itu bagian dari serunya 😆",
       ),
   },
   {

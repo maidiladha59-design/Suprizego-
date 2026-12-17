@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { EditMedia } from "@/components/editor/edit-media";
 import { ENVELOPE_COLORS } from "@/lib/envelope-colors";
 import { EDITOR_CONFIG, MAX_REASONS, MAX_REASON_LENGTH } from "@/lib/editor";
 import { MOTIFS } from "@/lib/motifs";
@@ -33,6 +33,7 @@ function Counter({ value, max }: { value: string; max: number }) {
 export function EditForm({ page, token }: { page: EditablePage; token: string }) {
   const [values, setValues] = useState<EditValues>(page.values);
   const [busy, setBusy] = useState(false);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const config = EDITOR_CONFIG[page.moment];
@@ -82,8 +83,8 @@ export function EditForm({ page, token }: { page: EditablePage; token: string })
       </p>
 
       <div className="mt-6 rounded-xl border-[3px] border-ink bg-sun p-3 text-xs font-bold leading-5">
-        Edit hanya bisa selama penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci. Foto, voice note, dan
-        tanda tangan tidak bisa diganti lewat edit; keterangan foto bisa.
+        Edit hanya bisa selama penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci. Tanda tangan, link
+        custom, dan paket tidak bisa diganti lewat edit.
       </div>
 
       <section className={sectionClass} aria-labelledby="edit-nama">
@@ -144,24 +145,15 @@ export function EditForm({ page, token }: { page: EditablePage; token: string })
         </div>
       </section>
 
-      {page.photoUrls.length > 0 ? (
-        <section className={sectionClass} aria-labelledby="edit-foto">
-          <h2 id="edit-foto" className="font-display text-xl uppercase leading-6">Keterangan foto</h2>
-          {page.photoUrls.map((url, index) => (
-            <div key={index} className="mt-3 flex items-center gap-3">
-              {url ? (
-                <Image src={url} alt={`Foto ${index + 1}`} width={64} height={64} unoptimized className="size-16 shrink-0 rounded-lg border-[3px] border-ink object-cover" />
-              ) : (
-                <span className="grid size-16 shrink-0 place-items-center rounded-lg border-[3px] border-ink bg-paper text-xs font-bold">{index + 1}</span>
-              )}
-              <label className="block min-w-0 flex-1">
-                <span className={labelClass}>Foto {index + 1}</span>
-                <input className={inputClass} value={values.photoCaptions[index] ?? ""} maxLength={60} onChange={(e) => setListItem("photoCaptions", index, e.target.value)} />
-              </label>
-            </div>
-          ))}
-        </section>
-      ) : null}
+      <EditMedia
+        page={page}
+        token={token}
+        captions={values.photoCaptions}
+        onCaptions={(change) => setValues((current) => ({ ...current, photoCaptions: change(current.photoCaptions) }))}
+        onCaption={(index, value) => setListItem("photoCaptions", index, value)}
+        busy={mediaBusy || busy}
+        onBusy={setMediaBusy}
+      />
 
       <section className={sectionClass} aria-labelledby="edit-surat">
         <h2 id="edit-surat" className="font-display text-xl uppercase leading-6">Surat dan penutup</h2>
@@ -282,7 +274,7 @@ export function EditForm({ page, token }: { page: EditablePage; token: string })
         <button
           type="button"
           onClick={() => void save()}
-          disabled={busy}
+          disabled={busy || mediaBusy}
           className="inline-flex h-14 items-center justify-center rounded-2xl border-4 border-ink bg-lime px-4 font-display text-sm uppercase text-ink shadow-[6px_6px_0_0_#111] transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-60"
         >
           {busy ? "Menyimpan..." : "Simpan perubahan"}

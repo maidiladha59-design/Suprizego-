@@ -34,6 +34,17 @@ const specialDayEntries = Object.entries(SPECIAL_DAYS).flatMap(([id, en]) => [
 ]);
 
 export const SITE_EN_3: Record<string, string> = {
+  "Foto dan voice note": "Photos and voice note",
+  "Ganti, tambah, atau hapus foto dan voice note langsung tersimpan. Keterangan foto disimpan lewat tombol Simpan perubahan.": "Replacing, adding, or removing photos and voice note saves right away. Photo captions are saved with the Save changes button.",
+  "Ganti foto": "Replace photo",
+  "Hapus foto": "Remove photo",
+  "Perubahan tersimpan.": "Changes saved.",
+  "Pesan suara saat ini": "Current voice note",
+  "Audio gagal disimpan. Coba lagi, ya.": "Couldn't save the audio. Please try again.",
+  "Foto ini sudah berubah. Muat ulang halaman edit, ya.": "This photo has changed. Please reload the edit page.",
+  "Foto ini masih dibutuhkan permainan di halamanmu. Ganti saja fotonya, jangan dihapus.": "A game on your page still needs this photo. Replace it instead of removing it.",
+  "Berkasnya terlalu besar. Maksimal 4 MB.": "The file is too large. Maximum 4 MB.",
+  "Edit hanya bisa selama penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci. Tanda tangan, link custom, dan paket tidak bisa diganti lewat edit.": "You can only edit while the recipient hasn't opened the page. Once they tap the envelope, the page locks. Signature, custom link, and plan can't be changed by editing.",
   ...Object.fromEntries(specialDayEntries),
   // Tag momen
   "cerita + foto": "story + photos",
@@ -136,7 +147,7 @@ export const SITE_EN_3: Record<string, string> = {
   "Audionya lebih dari 1 menit. Potong dulu, ya.": "The audio is longer than 1 minute. Please trim it first.",
   "Browser ini belum bisa merekam. Coba Chrome atau Safari terbaru, atau unggah audio.": "This browser can't record yet. Try the latest Chrome or Safari, or upload audio.",
   "Durasi audio nggak kebaca. Coba file lain, ya.": "The audio length can't be read. Try another file.",
-  "Filenya lebih dari 5 MB. Pilih yang lebih kecil, ya.": "The file is larger than 5 MB. Please pick a smaller one.",
+  "Filenya lebih dari 1 MB. Pilih yang lebih kecil, ya.": "The file is larger than 1 MB. Please pick a smaller one.",
   "Formatnya harus MP3, M4A, WAV, OGG, atau WebM.": "The format must be MP3, M4A, WAV, OGG, or WebM.",
   "Gagal menghapus audio. Coba lagi, ya.": "Couldn't delete the audio. Please try again.",
   "Izin mikrofon ditolak. Aktifkan lewat ikon di address bar, atau unggah audio.": "Microphone permission was denied. Enable it from the icon in the address bar, or upload audio.",
@@ -145,7 +156,7 @@ export const SITE_EN_3: Record<string, string> = {
   "Mikrofon nggak kedetek. Coba colok mic lain, atau unggah audio.": "No microphone detected. Try plugging in another mic, or upload audio.",
   "Perangkat ini belum bisa merekam audio. Coba unggah file, ya.": "This device can't record audio yet. Try uploading a file.",
   "Rekaman gagal dimulai. Coba lagi, ya.": "The recording couldn't start. Please try again.",
-  "Rekaman lebih dari 5 MB. Coba yang lebih singkat, ya.": "The recording is larger than 5 MB. Try a shorter one.",
+  "Rekaman lebih dari 1 MB. Coba yang lebih singkat, ya.": "The recording is larger than 1 MB. Try a shorter one.",
   "Rekamannya terlalu pendek. Coba lagi, ya.": "The recording is too short. Please try again.",
   // Permainan
   "Isi roda (hadiah atau janji)": "Wheel contents (prizes or promises)",

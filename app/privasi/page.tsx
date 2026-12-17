@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
     paragraphs: ["Dari pengirim, saat membuat halaman:"],
     items: [
       "isi halaman: nama penerima dan pengirim, cerita, surat, alasan, pertanyaan, kata terakhir, foto beserta keterangannya, voice note, tanda tangan gambar tangan, pilihan musik, tema, dan permainan;",
-      "alamat email (jika diisi), hanya untuk mengirim tautan halaman setelah pembayaran lunas dan tidak ditampilkan ke penerima;",
+      "alamat email (jika diisi), untuk mengirim tautan halaman setelah pembayaran lunas serta memberi tahu saat halaman pertama kali dibuka, dan tidak ditampilkan ke penerima;",
       "kutipan Papan Abadi (jika diisi) beserta status persetujuan penerima;",
       "data pesanan: paket, nominal, nomor pesanan, metode dan status pembayaran.",
     ],
@@ -33,6 +33,7 @@ const sections: LegalSection[] = [
     heading: "Data dari penerima dan teman",
     items: [
       "Saat halaman dibuka, kami mencatat tindakan yang diperlukan agar fitur berjalan, misalnya jawaban penerima dan hasil permainan yang dilaporkan ke pengirim.",
+      "Saat penerima pertama kali mengetuk amplop, kami mencatat waktunya dan, bila pengirim mengisi email, memberi tahu pengirim lewat email.",
       "Teman yang menulis ucapan memasukkan nama dan pesan, yang akan tampil di halaman penerima.",
       "Penerima yang menyetujui Papan Abadi memicu kutipan pengirim dipajang publik tanpa nama dan foto.",
     ],
@@ -47,7 +48,7 @@ const sections: LegalSection[] = [
     heading: "Tujuan penggunaan data",
     items: [
       "menampilkan halaman kejutan kepada orang yang memegang tautannya;",
-      "memproses pembayaran, mengaktifkan halaman, dan mengirim email konfirmasi;",
+      "memproses pembayaran, mengaktifkan halaman, serta mengirim email konfirmasi dan kabar halaman dibuka;",
       "menjalankan fitur seperti Kapsul Waktu, ucapan teman, permainan, dan Papan Abadi;",
       "menjaga keamanan, mencegah penyalahgunaan, dan menangani laporan pelanggaran;",
       "membantu kamu lewat layanan pelanggan dan memenuhi kewajiban hukum.",
@@ -132,7 +133,7 @@ export default function PrivacyPage() {
     <LegalPage
       current="/privasi"
       title="Kebijakan Privasi"
-      updated="15 Desember 2026"
+      updated="17 Desember 2026"
       intro="Kami hanya menyimpan data yang dibutuhkan untuk membuat dan menampilkan kejutanmu. Halamanmu tidak muncul di mesin pencari, dan Papan Abadi hanya memajang kutipan bila kamu dan penerima setuju."
       sections={sections}
     />

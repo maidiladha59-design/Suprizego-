@@ -82,7 +82,7 @@ const sections: LegalSection[] = [
   {
     heading: "Ucapan teman",
     paragraphs: [
-      "Halaman dapat menerima ucapan dari teman lewat tautan khusus. Jumlah ucapan dibatasi sesuai paket (Dasar 10, Plus 50, Spesial dan Hemat 100). Ucapan ditulis oleh pihak lain dan tidak dimoderasi sebelum tampil, sehingga isinya menjadi tanggung jawab penulisnya. Laporkan ucapan yang melanggar aturan ke kontak di bawah dan kami akan menindaklanjutinya.",
+      "Halaman dapat menerima ucapan dari teman lewat tautan khusus. Jumlah ucapan dibatasi sesuai paket (Dasar 10, Plus 50, Spesial 100, Hemat 200). Ucapan ditulis oleh pihak lain dan tidak dimoderasi sebelum tampil, sehingga isinya menjadi tanggung jawab penulisnya. Laporkan ucapan yang melanggar aturan ke kontak di bawah dan kami akan menindaklanjutinya.",
     ],
   },
   {

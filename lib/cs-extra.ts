@@ -164,7 +164,7 @@ export const EXTRA_INTENTS: Intent[] = [
     words: { sudahdibuka: 14 },
     reply: () =>
       reply(
-        "Saat ini belum ada notifikasi \"sudah dibuka\" 🙈 Tapi ada petunjuk: untuk paket Plus ke atas, halaman dikunci dari edit begitu penerima mengetuk amplopnya. Jadi kalau tautan editmu bilang \"sudah dibuka penerima\", artinya mereka sudah membukanya 💌 Kalau tautan edit masih bisa dipakai, berarti belum ada yang membuka.",
+        "Bisa tahu 📬 Kalau kamu mengisi email saat membuat halaman, kami kirim kabar begitu penerima pertama kali mengetuk amplopnya. Selain itu, untuk paket Plus ke atas, halaman dikunci dari edit begitu penerima mengetuk amplopnya. Jadi kalau tautan editmu bilang \"sudah dibuka penerima\", artinya mereka sudah membukanya 💌 Kalau tautan edit masih bisa dipakai, berarti belum ada yang membuka.",
         { suggestions: ["Bisa diedit setelah bayar?"] },
       ),
   },

@@ -6,6 +6,7 @@ import {
   AUDIO_ACCEPT,
   MAX_AUDIO_BYTES,
   MAX_AUDIO_SECONDS,
+  RECORDER_BITS_PER_SECOND,
   formatDuration,
   isSupportedAudio,
   pickRecorderMime,
@@ -126,7 +127,7 @@ export function VoiceNoteEditor({ value, plan, onSave, onRemove }: VoiceNoteEdit
     } catch {
       if (!aliveRef.current) return;
       setPhase("idle");
-      setNotice("Audio gagal disimpan di perangkat ini. Coba lagi, ya.");
+      setNotice("Audio gagal disimpan. Coba lagi, ya.");
     }
   }
 
@@ -203,7 +204,10 @@ export function VoiceNoteEditor({ value, plan, onSave, onRemove }: VoiceNoteEdit
     const mime = pickRecorderMime();
     let recorder: MediaRecorder;
     try {
-      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recorder = new MediaRecorder(stream, {
+        ...(mime ? { mimeType: mime } : {}),
+        audioBitsPerSecond: RECORDER_BITS_PER_SECOND,
+      });
     } catch {
       stopTracks();
       setPhase("idle");
@@ -240,7 +244,7 @@ export function VoiceNoteEditor({ value, plan, onSave, onRemove }: VoiceNoteEdit
       }
       if (blob.size > MAX_AUDIO_BYTES) {
         setPhase("idle");
-        setNotice("Rekaman lebih dari 5 MB. Coba yang lebih singkat, ya.");
+        setNotice("Rekaman lebih dari 1 MB. Coba yang lebih singkat, ya.");
         return;
       }
       void save(blob, duration, "Rekaman suara");
@@ -273,7 +277,7 @@ export function VoiceNoteEditor({ value, plan, onSave, onRemove }: VoiceNoteEdit
       return;
     }
     if (file.size > MAX_AUDIO_BYTES) {
-      setNotice("Filenya lebih dari 5 MB. Pilih yang lebih kecil, ya.");
+      setNotice("Filenya lebih dari 1 MB. Pilih yang lebih kecil, ya.");
       return;
     }
 

@@ -1,5 +1,7 @@
 export const MAX_AUDIO_SECONDS = 60;
-export const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+export const MAX_AUDIO_BYTES = 1024 * 1024;
+/** Bitrate rekaman di browser: suara tetap jelas, 1 menit sekitar 250 KB (hemat Vercel Blob). */
+export const RECORDER_BITS_PER_SECOND = 32_000;
 export const AUDIO_ACCEPT =
   ".mp3,.m4a,.wav,.ogg,.webm,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg,audio/webm";
 
@@ -28,7 +30,7 @@ const RECORDER_MIME_CANDIDATES = [
 ];
 
 export function isSupportedAudio(file: File): boolean {
-  return ALLOWED_MIME.has(file.type.toLowerCase()) || ALLOWED_EXT.test(file.name);
+  return ALLOWED_MIME.has(file.type.toLowerCase().split(";")[0]!.trim()) || ALLOWED_EXT.test(file.name);
 }
 
 export function pickRecorderMime(): string | null {

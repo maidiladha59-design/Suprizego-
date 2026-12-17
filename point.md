@@ -1,5 +1,5 @@
 # Poin Diskusi SuprizeGo (lanjutan)
-Terakhir diperbarui: 16 Desember 2026
+Terakhir diperbarui: 17 Desember 2026
 
 ## Konteks
 - SuprizeGo: web kejutan digital (Next.js 16 + Tailwind 4, Vercel), domain suprizego.us.ci, repo lokal C:\Users\User\Documents\Suprize...
@@ -112,3 +112,46 @@ Catatan teknis Revision 76:
 1. Buka /bantuan di HP, ketik: chat harus tetap terlihat.
 2. Bagikan link ke WA dengan tambahan ?v=61 (WA menyimpan pratinjau lama).
 3. Bagikan ke Story: ajakan terlihat, teks tidak bertumpuk.
+
+## Revision 77 (17 Des 2026) - Tahap 1 SELESAI
+Dikerjakan bertahap. Basis: SuprizeGo-14.zip.
+- Tahap 1: terjemahan jawaban bot CS, terjemahan Syarat & Privasi, notifikasi "sudah dibuka". Hasil Zip dulu.
+- Tahap 2 (setelah tahap 1 diterima): edit foto dan voice note.
+
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Jawaban bot berbahasa Inggris | Penjawab Inggris terpisah (topik utama, jokes, gombalan, contoh ucapan), sapaan dan chip Inggris. Ketikan bahasa Indonesia tetap dijawab versi Indonesia. Topiknya lebih ringkas dari bot Indonesia | lib/cs-bot-en.ts, components/landing/cs-chat.tsx |
+| Halaman Syarat & Privasi berbahasa Inggris | Kamus baru; versi Indonesia tetap acuan. Batas ucapan Hemat di Syarat dibetulkan jadi 200 (sesuai lib/plans.ts) | lib/site-en-legal.ts, lib/translate.ts, app/syarat/page.tsx |
+| Notifikasi "sudah dibuka" | Email ke pengirim (Resend) saat amplop pertama kali diketuk, semua paket, hanya bila email diisi. Tautan di email pembayaran memakai ?lihat=1 supaya pengirim yang mengecek tidak dihitung. Privasi, petunjuk kolom email, dan jawaban bot disesuaikan | lib/page-edit.ts, lib/email/opened-notification.ts, lib/email/templates.ts, app/privasi/page.tsx, components/editor/editor-workspace.tsx, lib/cs-bot.ts, lib/cs-extra.ts |
+
+Catatan: butuh env RESEND_API_KEY dan RESEND_FROM_EMAIL. Belum di-build penuh atau dicoba di HP (hanya bot Inggris dan pola terjemahan yang diuji dengan Node).
+
+Cek setelah deploy:
+1. Mode English: chat /bantuan, /syarat, /privasi.
+2. Buat halaman dengan email, buka sebagai penerima (ketuk amplop): email "sudah dibuka" masuk sekali saja.
+3. Klik "Buka halaman" dari email pembayaran: tidak memicu notifikasi.
+
+Berikutnya (Tahap 2): edit foto dan voice note lewat tautan edit (hanya sebelum dibuka penerima).
+
+## Revision 78 (17 Des 2026) - Tahap 2 SELESAI
+Pasang setelah Revision-77.zip.
+- Halaman edit: ganti, tambah, hapus foto (dikompres di HP, batas sesuai paket) dan rekam ulang, unggah, atau hapus voice note (paket Plus ke atas, maks 4 MB). Langsung tersimpan per tindakan. Hanya sebelum dibuka penerima; dicek ulang setelah unggah.
+- Foto tidak bisa dihapus jika masih dibutuhkan permainan. Berkas lama dihapus dari Blob.
+- Tidak bisa: tanda tangan, link custom, paket, urutan foto.
+- Berkas: lib/media-edit.ts, app/api/edit/media/route.ts, components/editor/edit-media.tsx, components/editor/edit-form.tsx, components/editor/voice-note-editor.tsx, lib/page-edit.ts, lib/checkout-validation.ts, lib/cs-bot.ts, lib/cs-bot-en.ts, lib/site-en-3.ts
+- Status: belum di-build dan belum dicoba di HP.
+- Cek setelah deploy: ganti/tambah/hapus foto, rekam suara di HP, lihat halaman (?lihat=1), lalu buka sebagai penerima dan pastikan edit ditolak.
+- Perbaikan tambahan: rekaman suara langsung dari HP bertipe "audio/webm;codecs=opus" sehingga kemungkinan ditolak server (juga saat checkout). Diperbaiki di lib/audio-rules.ts.
+
+## Revision 79 (17 Des 2026) - hemat Vercel Blob
+- Voice note maksimal 1 MB (sebelumnya 5 MB); rekaman di browser diset 32 kbps (1 menit sekitar 250 KB).
+- File gabungan: Revision-79-gabungan.zip (Revision 77 + 78 + 79), basis SuprizeGo-14.zip.
+- Belum ada: penghapusan otomatis foto/suara halaman yang sudah kedaluwarsa (usulan berikutnya).
+
+## Revision 80 (17 Des 2026) - pembersihan otomatis Blob
+- Vercel Cron tiap hari pukul 02.00 WIB (vercel.json, /api/cron/cleanup). Menghapus foto, voice note, tanda tangan: halaman berakhir > 7 hari (kapsul waktu diperhitungkan), halaman tidak pernah dibayar > 7 hari, dan sisa unggahan tanpa data halaman. Data teks, pesanan, dan kutipan Papan Abadi tetap ada.
+- WAJIB: env CRON_SECRET di Vercel, lalu redeploy.
+- Cek tanpa menghapus: /api/cron/cleanup?dry=1 dengan header Authorization: Bearer <CRON_SECRET>.
+- Berkas: lib/cleanup.ts, lib/cleanup-rules.ts, app/api/cron/cleanup/route.ts, vercel.json, .env.example
+- Status: aturan hapus diuji dengan Node (7 kasus); belum di-build dan belum dijalankan di Vercel.
+- File gabungan: Revision-80-gabungan.zip (Revision 77-80), basis SuprizeGo-14.zip.

@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { CsAvatar } from "@/components/landing/cs-avatar";
 import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { FUN_QUESTIONS, QUICK_QUESTIONS, answer, type CsReply } from "@/lib/cs-bot";
+import { FUN_QUESTIONS_EN, GREETING_EN, QUICK_QUESTIONS_EN, answerEn } from "@/lib/cs-bot-en";
 
 type Message = CsReply & { id: number; from: "user" | "cs" };
 
@@ -39,6 +41,7 @@ export function CsChat() {
 /** Isi chat CS, tampil penuh di halaman /bantuan. */
 export function CsChatPanel() {
 
+  const { lang } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
@@ -97,7 +100,8 @@ export function CsChatPanel() {
     setMessages((list) => [...list, { id: nextId.current++, from: "user", text: clean }]);
     setText("");
     setTyping(true);
-    const result = answer(clean, { lastIntent: lastIntent.current, turns: turns.current, userName: userName.current });
+    const reply = lang === "en" ? answerEn : answer;
+    const result = reply(clean, { lastIntent: lastIntent.current, turns: turns.current, userName: userName.current });
     // jeda mengikuti panjang jawaban supaya terasa seperti obrolan
     const delay = Math.min(450 + result.text.length * 6, 1400);
     timer.current = window.setTimeout(() => {
@@ -155,7 +159,7 @@ export function CsChatPanel() {
       </header>
 
       <div ref={logRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-3">
-        {messages.map((m) => (
+        {messages.map((m) => (m.id === 0 && lang === "en" ? { ...m, ...GREETING_EN } : m)).map((m) => (
           <div key={m.id} className={`flex items-end gap-2 ${m.from === "user" ? "justify-end" : "justify-start"}`}>
             {m.from === "cs" ? <CsAvatar online={false} className="size-7 shrink-0 rounded-full border-2 border-ink" /> : null}
             <div
@@ -192,7 +196,7 @@ export function CsChatPanel() {
 
       <div className="border-t-4 border-ink p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         <div className={`gap-2 overflow-x-auto pb-2 ${compact ? "hidden" : "flex"}`}>
-          {[...QUICK_QUESTIONS, ...FUN_QUESTIONS].map((q) => (
+          {(lang === "en" ? [...QUICK_QUESTIONS_EN, ...FUN_QUESTIONS_EN] : [...QUICK_QUESTIONS, ...FUN_QUESTIONS]).map((q) => (
             <button key={q} type="button" onClick={() => send(q)} className="shrink-0 rounded-full border-[3px] border-ink bg-white px-3 py-1.5 text-xs font-bold">
               {q}
             </button>

@@ -35,7 +35,8 @@ export function paymentEmail(input: PaymentEmailInput) {
     "",
     `Pembayaranmu sudah kami terima. Halaman kejutan untuk ${input.recipientName} sekarang aktif (paket ${input.planName}, ${input.activeLabel}).`,
     "",
-    `Tautan halaman: ${input.pageUrl}`,
+    `Tautan untuk dikirim ke penerima: ${input.pageUrl}`,
+    `Mau cek sendiri tanpa dihitung "sudah dibuka"? Pakai: ${input.pageUrl}?lihat=1`,
     "",
     "Tautan ini rahasia. Kirim hanya kepada orang yang dituju, dan simpan email ini karena kami tidak bisa mengirim ulang tautannya.",
     "",
@@ -51,13 +52,32 @@ export function paymentEmail(input: PaymentEmailInput) {
         <p style="margin:0 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Pembayaran diterima</p>
         <h1 style="margin:0 0 14px;font-size:24px;line-height:30px;">Kejutan untuk ${recipient} sudah aktif!</h1>
         <p style="margin:0 0 18px;font-size:15px;line-height:24px;">Hai ${sender}, halaman kejutanmu sudah bisa dibuka. Paket <strong>${plan}</strong> &middot; ${active}.</p>
-        <p style="margin:0 0 22px;"><a href="${url}" style="display:inline-block;background:${LIME};color:${INK};border:3px solid ${INK};border-radius:12px;padding:14px 22px;font-size:15px;font-weight:900;text-decoration:none;text-transform:uppercase;">Buka halaman</a></p>
+        <p style="margin:0 0 22px;"><a href="${url}?lihat=1" style="display:inline-block;background:${LIME};color:${INK};border:3px solid ${INK};border-radius:12px;padding:14px 22px;font-size:15px;font-weight:900;text-decoration:none;text-transform:uppercase;">Buka halaman</a></p>
         <p style="margin:0 0 6px;font-size:12px;line-height:18px;word-break:break-all;color:#4b463d;">${url}</p>
         <p style="margin:16px 0 0;font-size:13px;line-height:20px;border-top:2px dashed ${INK};padding-top:14px;">Tautan ini rahasia. Kirim hanya kepada orang yang dituju, dan simpan email ini karena tautannya tidak bisa dikirim ulang.</p>
         ${contact ? `<p style="margin:10px 0 0;font-size:12px;color:#4b463d;">Butuh bantuan? Balas ke ${contact}.</p>` : ""}
       </td></tr>
     </table>
   </td></tr></table>
+</body></html>`;
+
+  return { subject, html, text };
+}
+
+export function openedEmail(input: { senderName: string; recipientName: string; openedAt: string; pageUrl: string }) {
+  const subject = `${input.recipientName} sudah membuka kejutanmu 💌`;
+  const intro = `${input.recipientName} membuka amplop kejutanmu pada ${input.openedAt}.`;
+  const note = "Halaman ini sekarang tidak bisa diedit lagi.";
+  const text = [`Hai ${input.senderName},`, "", intro, note, "", `Lihat halaman: ${input.pageUrl}`, "", "SuprizeGo"].join("\n");
+  const html = `<!doctype html>
+<html lang="id"><body style="margin:0;background:${PAPER};padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:${INK};">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border:3px solid ${INK};border-radius:20px;padding:24px;">
+    <p style="margin:0 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;">SuprizeGo</p>
+    <h1 style="margin:0 0 14px;font-size:24px;line-height:30px;">Amplopnya sudah dibuka! 💌</h1>
+    <p style="margin:0 0 8px;font-size:15px;line-height:24px;">Hai ${escapeHtml(input.senderName)}, ${escapeHtml(intro)}</p>
+    <p style="margin:0 0 20px;font-size:13px;line-height:20px;">${note}</p>
+    <a href="${escapeHtml(input.pageUrl)}" style="display:inline-block;background:${LIME};color:${INK};border:3px solid ${INK};border-radius:12px;padding:14px 22px;font-size:15px;font-weight:900;text-decoration:none;text-transform:uppercase;">Lihat halaman</a>
+  </div>
 </body></html>`;
 
   return { subject, html, text };

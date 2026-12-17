@@ -228,7 +228,7 @@ function startsWith(bytes: Buffer, text: string) {
   return bytes.subarray(0, text.length).toString("latin1") === text;
 }
 
-async function photoFormat(file: File): Promise<ValidatedUpload> {
+export async function photoFormat(file: File): Promise<ValidatedUpload> {
   if (!isSupportedPhoto(file) || file.size === 0 || file.size > MAX_PHOTO_BYTES) {
     throw new CheckoutError("Foto harus berupa JPG, PNG, atau WebP dan maksimal 10 MB.");
   }
@@ -265,9 +265,9 @@ async function signatureFormat(file: File): Promise<ValidatedUpload> {
   return { contentType: "image/png", extension: "png" };
 }
 
-async function audioFormat(file: File): Promise<ValidatedUpload> {
+export async function audioFormat(file: File): Promise<ValidatedUpload> {
   if (!isSupportedAudio(file) || file.size === 0 || file.size > MAX_AUDIO_BYTES) {
-    throw new CheckoutError("Pesan suara harus berupa MP3, M4A, WAV, OGG, atau WebM dan maksimal 5 MB.");
+    throw new CheckoutError("Pesan suara harus berupa MP3, M4A, WAV, OGG, atau WebM dan maksimal 1 MB.");
   }
   const bytes = await signature(file);
   if (startsWith(bytes, "ID3") || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0)) {
