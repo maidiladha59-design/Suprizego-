@@ -45,7 +45,7 @@ const sections: LegalSection[] = [
   {
     heading: "Pembayaran",
     items: [
-      "Pembayaran dilakukan sekali (bukan langganan) dalam Rupiah lewat Midtrans. Halaman baru aktif setelah pembayaran dikonfirmasi.",
+      "Pembayaran dilakukan sekali (bukan langganan) dalam Rupiah lewat penyedia pembayaran berlisensi. Halaman baru aktif setelah pembayaran dikonfirmasi.",
       "Harga yang berlaku adalah harga yang tampil saat kamu membayar. Harga coret atau potongan hanya berlaku selama ditampilkan.",
       "Kami tidak menyimpan nomor kartu, PIN, atau kredensial pembayaran. Semuanya diproses oleh penyedia pembayaran.",
       "Pesanan yang tidak dibayar sampai batas waktu dari penyedia pembayaran akan kedaluwarsa, dan kamu dapat membuat pesanan baru.",
@@ -114,7 +114,7 @@ const sections: LegalSection[] = [
   {
     heading: "Layanan pihak ketiga",
     paragraphs: [
-      "Layanan memakai penyedia pihak ketiga, antara lain Vercel (hosting dan penyimpanan), Midtrans (pembayaran), Resend (email), dan Spotify (pemutar lagu pilihan pada paket yang mendukung). Syarat masing-masing penyedia berlaku untuk bagian layanan yang mereka jalankan, dan kami tidak bertanggung jawab atas gangguan di sisi mereka.",
+      "Layanan memakai penyedia pihak ketiga, antara lain Vercel (hosting dan penyimpanan), penyedia pembayaran berlisensi, Resend (email), dan Spotify (pemutar lagu pilihan pada paket yang mendukung). Syarat masing-masing penyedia berlaku untuk bagian layanan yang mereka jalankan, dan kami tidak bertanggung jawab atas gangguan di sisi mereka.",
     ],
   },
   {

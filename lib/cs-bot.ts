@@ -1,6 +1,7 @@
 // Penjawab CS tanpa AI: teks dinormalkan (gaul, singkatan, typo), dicocokkan dengan daftar topik,
 // lalu dijawab dengan variasi kalimat. Semua berjalan di browser; pertanyaan tidak dikirim ke mana pun.
 import { CHAT_INTENTS } from "./cs-chat-intents";
+import { EXTRA_INTENTS, EXTRA_PHRASES, detectName } from "./cs-extra";
 import { PHRASES, SLANG } from "./cs-slang";
 import {
   FUN_QUESTIONS,
@@ -205,12 +206,12 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { bayar: 4, transfer: 3, qris: 4, dana: 3, gopay: 3, ovo: 3, shopeepay: 3, midtrans: 4, bank: 2, metode: 2, minimarket: 3, kartu: 3 },
     reply: (ask) => {
       const lead = ask.has("minimarket")
-        ? "Metode yang tersedia ditentukan di layar pembayaran Midtrans. Kalau minimarket muncul di sana, bisa dipakai. "
+        ? "Metode yang tersedia tampil di layar pembayaran. Kalau minimarket muncul di sana, bisa dipakai. "
         : ask.has("qris", "dana", "gopay", "ovo", "shopeepay")
           ? "Biasanya QRIS dan e-wallet tersedia, tapi yang pasti tampil di layar pembayaran ya. "
           : "";
       return reply(
-        `${lead}Alurnya: buat halamanmu, pilih paket, tekan Bayar, lalu selesaikan lewat Midtrans 💳 Biasanya ada QRIS, e-wallet, dan transfer bank (virtual account); metode yang benar-benar tersedia tampil di layar pembayaran. Halaman aktif setelah pembayaran terkonfirmasi, jadi jangan tutup halaman sebelum selesai ya.`,
+        `${lead}Alurnya: buat halamanmu, pilih paket, tekan Bayar, lalu selesaikan di layar pembayaran yang aman 💳 Biasanya ada QRIS, e-wallet, dan transfer bank (virtual account); metode yang benar-benar tersedia tampil di layar pembayaran. Halaman aktif setelah pembayaran terkonfirmasi, jadi jangan tutup halaman sebelum selesai ya.`,
         { suggestions: ["Sudah bayar tapi belum aktif", "Uang bisa kembali?"] },
       );
     },
@@ -221,7 +222,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { pending: 5, bayar: 1 },
     reply: () =>
       reply(
-        "Status pending artinya pembayaranmu belum diterima Midtrans ⏳ Selesaikan dulu sesuai instruksi di layar (bayar ke virtual account/QRIS sebelum batas waktu). Halaman konfirmasi memeriksa status otomatis, jadi biasanya beberapa menit setelah bayar langsung aktif. Kalau sudah bayar tapi tetap pending, kirim bukti bayar ke kami.",
+        "Status pending artinya pembayaranmu belum kami terima ⏳ Selesaikan dulu sesuai instruksi di layar (bayar ke virtual account/QRIS sebelum batas waktu). Halaman konfirmasi memeriksa status otomatis, jadi biasanya beberapa menit setelah bayar langsung aktif. Kalau sudah bayar tapi tetap pending, kirim bukti bayar ke kami.",
         { contact: true, suggestions: ["Sudah bayar tapi belum aktif"] },
       ),
   },
@@ -231,7 +232,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { buat: 3, mulai: 2, langkah: 3, tutorial: 4, pakai: 1, pesan: 1, order: 3, cara: 1, mau: 1 },
     reply: () =>
       reply(
-        "Gampang banget, 5 langkah aja 💌\n1. Pilih momen.\n2. Isi nama, cerita, foto, musik, dan surat (tanda tangan dan kata terakhir opsional).\n3. Cek pratinjaunya, gratis.\n4. Pilih paket, lalu bayar lewat Midtrans.\n5. Kirim tautan atau kartu QR-nya ke penerima.",
+        "Gampang banget, 5 langkah aja 💌\n1. Pilih momen.\n2. Isi nama, cerita, foto, musik, dan surat (tanda tangan dan kata terakhir opsional).\n3. Cek pratinjaunya, gratis.\n4. Pilih paket, lalu bayar lewat layar pembayaran yang aman.\n5. Kirim tautan atau kartu QR-nya ke penerima.",
         { link: { href: "/buat", label: "Mulai bikin" }, suggestions: ["Perlu daftar akun?", "Harga paketnya berapa?"] },
       ),
   },
@@ -274,11 +275,11 @@ const PRODUCT_INTENTS: Intent[] = [
   {
     id: "ubah",
     title: "Bisa diedit setelah bayar?",
-    words: { ubah: 5, salah: 3, tambah: 2 },
+    words: { ubah: 6, salah: 3, tambah: 2 },
     reply: () =>
       reply(
-        "Untuk saat ini halaman yang sudah dibayar belum bisa diedit ✋ Fitur edit ulang sedang disiapkan untuk paket Plus ke atas. Makanya, cek pratinjau dengan teliti sebelum bayar ya (nama, tanggal, dan tulisan). Kalau ada salah fatal setelah bayar, hubungi kami, nanti dicek 🙏",
-        { contact: true, suggestions: ["Fitur apa yang segera hadir?"] },
+        `Bisa ✏️ Paket ${names(PLANS.filter((p) => p.editable))} bisa diedit lewat tautan edit rahasia yang muncul di halaman "Kejutanmu siap" setelah bayar. Syaratnya: penerima belum membuka halaman. Begitu amplopnya diketuk penerima, halaman terkunci (isinya sudah dibaca, jadi edit tak berguna lagi). Yang bisa diubah: nama, cerita, kartu kejutan, surat, keterangan foto, desain, pola, warna amplop, musik atau Spotify, dan tanggal kapsul. Belum bisa: ganti foto, voice note, tanda tangan, link custom, atau paket. Paket ${names(PLANS.filter((p) => !p.editable))} tidak mendukung edit, jadi cek pratinjau dengan teliti sebelum bayar ya 🙏`,
+        { contact: true, suggestions: ["Di mana tautan edit saya?", "Apakah sudah dibuka penerima?"] },
       ),
   },
   {
@@ -297,7 +298,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { foto: 5, lembar: 3, ukuran: 3, kompres: 3, format: 2, banyak: 1, besar: 2 },
     reply: () =>
       reply(
-        `Sampai ${Math.max(...PLANS.map((p) => p.photoLimit))} foto per halaman di semua paket 📸 Maksimal 10 MB per foto, dan foto dari ponselmu diperkecil otomatis supaya halaman ringan dibuka.`,
+        `Jumlah foto per halaman tergantung paket 📸 ${PLANS.map((p) => `${p.name} ${p.photoLimit}`).join(", ")}. Maksimal 10 MB per foto, dan foto dari ponselmu diperkecil otomatis supaya halaman ringan dibuka.`,
       ),
   },
   {
@@ -452,7 +453,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { kapsul: 8, waktu: 1 },
     reply: () =>
       reply(
-        "Kapsul waktu ⏳ Halamanmu dikunci dan baru bisa dibuka pada tanggal yang kamu pilih (mulai pukul 00.00 WIB). Cocok buat kejutan tengah malam ulang tahun! Tanggal buka mulai besok, paling lama 30 hari untuk Dasar dan 90 hari untuk paket lainnya. Masa aktif baru dihitung saat halaman bisa dibuka, jadi nggak terbuang 😉",
+        `Kapsul waktu ⏳ Halamanmu dikunci dan baru bisa dibuka pada tanggal yang kamu pilih (mulai pukul 00.00 WIB). Cocok buat kejutan tengah malam ulang tahun! Tanggal buka mulai besok, paling lama ${PLANS.map((p) => `${p.capsuleDays} hari untuk ${p.name}`).join(", ")}. Masa aktif baru dihitung saat halaman bisa dibuka, jadi nggak terbuang 😉`,
         { suggestions: ["Halamannya aktif berapa lama?"] },
       ),
   },
@@ -562,7 +563,7 @@ const PRODUCT_INTENTS: Intent[] = [
     reply: (ask) =>
       reply(
         ask.has("amankah", "tipu")
-          ? "Wajar banget kalau kamu hati-hati 🙏 Pembayaran lewat Midtrans (kamu nggak memasukkan data kartu di SuprizeGo), kami tidak pernah meminta password atau OTP, dan kontak resmi kami ada di footer. Kalau ragu, coba dulu pratinjaunya yang gratis, bayar baru belakangan."
+          ? "Wajar banget kalau kamu hati-hati 🙏 Pembayaran lewat penyedia pembayaran resmi (kamu nggak memasukkan data kartu di SuprizeGo), kami tidak pernah meminta password atau OTP, dan kontak resmi kami ada di footer. Kalau ragu, coba dulu pratinjaunya yang gratis, bayar baru belakangan."
           : "Aman 🔒 Tautan halaman memakai kode acak panjang dan tidak muncul di Google. Siapa pun yang memegang tautannya bisa membuka, jadi kirim hanya ke orang yang dituju.",
         { link: { href: "/privasi", label: "Baca kebijakan privasi" } },
       ),
@@ -603,7 +604,7 @@ const PRODUCT_INTENTS: Intent[] = [
     words: { hilang: 5, tautan: 2, bukti: 2, dapat: 1 },
     reply: () =>
       reply(
-        "Tenang dulu 😌 Cek halaman konfirmasi setelah bayar atau riwayat chat tempat kamu pernah menyimpan tautannya. Kalau tetap tidak ketemu, kirim bukti bayar ke kami supaya dicek.",
+        "Tenang dulu 😌 Cek halaman konfirmasi setelah bayar (tautan kejutan dan tautan edit ada di sana) atau riwayat chat tempat kamu pernah menyimpan tautannya. Kalau tetap tidak ketemu, kirim bukti bayar ke kami supaya dicek.",
         { contact: true },
       ),
   },
@@ -741,7 +742,7 @@ const EXTRA_SLANG: Record<string, string> = {
   graduation: "wisuda", expired: "aktif", safe: "aman", scam: "amankah", how: "cara", much: "berapa", package: "paket", plan: "paket",
 };
 
-const ALL_INTENTS: Intent[] = [...CHAT_INTENTS, ...PRODUCT_INTENTS];
+const ALL_INTENTS: Intent[] = [...CHAT_INTENTS, ...EXTRA_INTENTS, ...PRODUCT_INTENTS];
 const WORD_MAP: Record<string, string> = { ...SLANG, ...EXTRA_SLANG };
 
 const VOCAB: Set<string> = (() => {
@@ -811,7 +812,7 @@ function resolve(raw: string): string {
 
 export function normalize(input: string): string[] {
   let text = input.toLowerCase();
-  for (const [pattern, replacement] of PHRASES) {
+  for (const [pattern, replacement] of [...EXTRA_PHRASES, ...PHRASES]) {
     text = text.replace(pattern, replacement as string);
   }
   text = text.replace(/([a-z])\1{3,}/g, "$1$1").replace(/[^a-z0-9]+/g, " ").trim();
@@ -844,6 +845,20 @@ export function answer(input: string, ctx: CsContext = {}): CsReply {
       suggestions: QUICK_QUESTIONS.slice(0, 3),
     });
   }
+  const givenName = detectName(input);
+  if (givenName) {
+    return {
+      ...reply(
+        pick([
+          `Salam kenal, ${givenName}! 💌 Nama yang bagus. Ada yang bisa kubantu soal SuprizeGo, atau mau ngobrol santai dulu?`,
+          `Halo ${givenName}! 😄 Senang kenalan. Mau tanya harga, cara bikin, atau minta jokes?`,
+        ]),
+        { suggestions: QUICK_QUESTIONS.slice(0, 3) },
+      ),
+      remember: { userName: givenName },
+      intent: "nama",
+    };
+  }
   const tokenSet = new Set(tokens);
   const ask: Ask = { tokens, raw: input, ctx, has: (...words) => words.some((w) => tokenSet.has(w)) };
 
@@ -860,9 +875,9 @@ export function answer(input: string, ctx: CsContext = {}): CsReply {
   // Pertanyaan lanjutan pendek: "lagi dong", "yang plus?"
   const last = ctx.lastIntent ? ALL_INTENTS.find((i) => i.id === ctx.lastIntent) : undefined;
   if (last && tokens.length <= 3 && (ranked[0]?.score ?? 0) < 6) {
-    if (["lawak", "tebakan", "pantun", "gombal"].includes(last.id) && ask.has("lagi", "lainnya", "next", "lanjut", "oke", "haha")) {
+    if (["lawak", "tebakan", "pantun", "gombal", "cerita", "fakta"].includes(last.id) && ask.has("lagi", "lainnya", "next", "lanjut", "oke", "haha") && (ranked[0]?.intent.id === last.id || (ranked[0]?.score ?? 0) < 3)) {
       ranked = [{ intent: last, score: 20 }, ...ranked.filter((r) => r.intent.id !== last.id)];
-    } else if (ask.has("lagi", "lainnya") && ranked[0]?.intent.chat) {
+    } else if (ask.has("lagi", "lainnya") && tokens.length <= 2 && ranked[0]?.intent.chat) {
       ranked = [{ intent: last, score: 20 }, ...ranked.filter((r) => r.intent.id !== last.id)];
     }
   }

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { editUrl } from "./edit-token";
+import { getPlan, isPlanId } from "./plans";
 import { getPricing } from "./pricing";
 import { getSupabaseAdmin } from "./supabase/server";
 import { isExpired } from "./surprise-pages";
@@ -16,6 +18,8 @@ export type PaymentResult =
       paidAt: string | null;
       activeUntil: string | null;
       moment: MomentId;
+      /** Tautan edit rahasia; null bila paket tidak mendukung edit. */
+      editUrl: string | null;
     }
   | {
       status: "pending" | "failed" | "expired" | "not-found";
@@ -69,5 +73,9 @@ export async function getPaymentResult(orderId: string): Promise<PaymentResult> 
     paidAt: order.paid_at,
     activeUntil: page.active_until,
     moment: moment ?? "pengakuan",
+    editUrl:
+      isPlanId(order.paket) && getPlan(order.paket).editable && !(page as Record<string, unknown>).first_opened_at
+        ? editUrl(page.slug, order.page_id)
+        : null,
   };
 }

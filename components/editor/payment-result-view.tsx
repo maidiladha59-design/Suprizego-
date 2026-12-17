@@ -31,6 +31,7 @@ export function PaymentResultView({
 }) {
   const router = useRouter();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [editCopied, setEditCopied] = useState(false);
 
   useEffect(() => {
     if (result.status !== "pending") return;
@@ -45,6 +46,16 @@ export function PaymentResultView({
       setCopyState("copied");
     } catch {
       setCopyState("error");
+    }
+  }
+
+  async function copyEditLink() {
+    if (result.status !== "active" || !result.editUrl) return;
+    try {
+      await navigator.clipboard.writeText(result.editUrl);
+      setEditCopied(true);
+    } catch {
+      setEditCopied(false);
     }
   }
 
@@ -98,6 +109,31 @@ export function PaymentResultView({
 
             {qrDataUrl ? <QrShareCard qrDataUrl={qrDataUrl} pageUrl={result.pageUrl} /> : null}
 
+            {result.editUrl ? (
+              <div className="mt-7 rounded-xl border-[3px] border-ink bg-sun p-4">
+                <h2 className="font-display text-lg uppercase leading-6">Tautan edit (rahasia)</h2>
+                <p className="mt-2 text-xs font-bold leading-5">
+                  Salah ketik atau mau ganti isi? Edit lewat tautan ini selama penerima belum membuka halaman. Setelah penerima membuka
+                  halaman, edit terkunci. Simpan tautan ini dan jangan kirim ke penerima.
+                </p>
+                <input
+                  readOnly
+                  aria-label="Tautan edit"
+                  value={result.editUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="mt-3 h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 text-xs font-bold leading-4 text-ink"
+                />
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <button type="button" onClick={() => void copyEditLink()} className={`${actionClass} bg-white`}>
+                    {editCopied ? "Tautan edit disalin" : "Salin tautan edit"}
+                  </button>
+                  <a href={result.editUrl} className={`${actionClass} bg-lime`}>
+                    Edit sekarang <ArrowRightIcon className="size-4" />
+                  </a>
+                </div>
+              </div>
+            ) : null}
+
             <dl className="mt-7 grid gap-3 rounded-xl border-[3px] border-ink bg-paper p-4 text-xs font-bold leading-5 sm:grid-cols-3">
               <div>
                 <dt className="text-ink-soft">Paket</dt>
@@ -118,7 +154,7 @@ export function PaymentResultView({
             <p className="mt-4 break-all text-sm font-bold">
               Ajak teman ikut menulis ucapan: {result.pageUrl}/tulis
             </p>
-            <Link href={result.pageUrl} className={`${actionClass} mt-6 w-full bg-ink text-paper`}>
+            <Link href={`${result.pageUrl}?lihat=1`} className={`${actionClass} mt-6 w-full bg-ink text-paper`}>
               Buka halaman kejutan <ArrowRightIcon className="size-4" />
             </Link>
           </section>

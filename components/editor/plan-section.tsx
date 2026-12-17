@@ -100,10 +100,10 @@ export function PlanSection({
           </span>
         </div>
         <p className="mt-3 text-[11px] font-bold leading-4">
-          Pembayaran diproses Midtrans. Harga dihitung ulang di server dan halaman aktif setelah pembayaran terverifikasi.
+          Pembayaran aman dan dikonfirmasi otomatis. Halamanmu langsung aktif begitu pembayaran berhasil.
         </p>
         <p className="mt-2 text-[10px] font-bold leading-4">
-          QRIS, GoPay, ShopeePay, DANA, dan VA bank tersedia sesuai konfigurasi akun Midtrans.
+          Bayar lewat QRIS, GoPay, ShopeePay, DANA, atau transfer bank (virtual account). Pilihan yang tersedia tampil di layar pembayaran.
         </p>
         <button
           type="button"

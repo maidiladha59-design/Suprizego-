@@ -35,6 +35,16 @@ const JOKES = [
   "Dompet kamu sama kejutan punya kesamaan: sama-sama bikin deg-degan pas dibuka 👛💥",
   "Kata kasir: \"Kembaliannya permen ya.\" Kata hatiku: \"Kembaliin dia dong...\" 🥲🍬",
   "Kenapa kejutan selalu menang? Karena lawannya nggak pernah nyangka 🎁😎",
+  "Kenapa jam dinding nggak pernah dapat pacar? Soalnya tiap ditanya \"kapan?\", dia malah muter-muter ⏰😂",
+  "Kata WiFi ke HP: \"Jangan jauh-jauh ya.\" HP jawab: \"Santai, aku kan cuma numpang hidup di kamu.\" 📶🥲",
+  "Apa bedanya kamu dan baterai 1%? Kalau baterai 1% bikin panik, kalau kamu bikin deg-degan 🔋😳",
+  "Kenapa hantu suka ikut ulang tahun? Karena mereka paling jago bikin kejutan 👻🎂",
+  "Aku pernah ditanya, \"Kamu jomblo?\" Kujawab, \"Bukan jomblo, aku cuma amplop yang belum ketemu perangkonya.\" 💌😭",
+  "Kenapa mie instan jago bikin kejutan? Soalnya dalam 3 menit, semua jadi mateng, termasuk perasaan 🍜😆",
+  "Bumi muter, bulan muter, kamu muter di pikiranku. Eh, itu bukan jokes, itu gombal. Kabur! 🏃‍♂️😂",
+  "Kenapa kopi nggak pernah dikhianati? Karena dia setia menemani sampai ampas terakhir ☕😌",
+  "Kata kasur ke bantal: \"Aku kangen.\" Bantal: \"Kita ketemu tiap malam, bestie.\" Kasur: \"Itu yang bikin kangen.\" 🛏️🥹",
+  "Kenapa tukang pos jago romantis? Soalnya tiap hari dia nganter perasaan orang 📮💌",
 ];
 
 const RIDDLES = [
@@ -44,6 +54,11 @@ const RIDDLES = [
   { q: "Kalau amplop dibuka, isinya apa? 🤔", a: "Harapan 💌✨ (atau tagihan, tergantung pengirimnya 😆)" },
   { q: "Benda apa yang kalau dibagi malah makin banyak? 🤔", a: "Kebahagiaan 🥰 (dan kuota, kalau hotspot-an 😂)" },
   { q: "Kenapa angka 0 nggak bisa jadi pacar? 🤔", a: "Soalnya nggak ada nilainya kalau sendirian 😭 (butuh angka lain di depannya!)" },
+  { q: "Apa yang bisa kamu pecahkan tanpa menyentuhnya? 🤔", a: "Rahasia! 🤫 (atau keheningan, tergantung suasana 😆)" },
+  { q: "Apa yang makin ditunggu makin lama? 🤔", a: "Balasan chat dari doi 😭📱" },
+  { q: "Apa yang bisa naik tapi nggak pernah turun? 🤔", a: "Umur! 🎂 Selamat ulang tahun duluan ya 😆" },
+  { q: "Kalau amplop punya hobi, apa hobinya? 🤔", a: "Menyimpan rahasia sambil pura-pura nggak tahu apa-apa 💌🤐" },
+  { q: "Apa yang selalu datang tapi nggak pernah sampai? 🤔", a: "Besok! 📅 (makanya kejutan jangan ditunda)" },
 ];
 
 const PANTUN = [
@@ -53,6 +68,10 @@ const PANTUN = [
   "Makan pisang di atas bukit,\nMakan nasi sambil nonton drama.\nWalau doi nggak peka dan sulit,\nKejutan dari kamu pasti bikin terpana 🥹",
   "Pergi ke pasar beli kelapa,\nJangan lupa beli keladi.\nKalau mau bilang \"aku suka\",\nTulis dulu di surat kejutan ini 💘",
   "Ada ikan bermain di kolam,\nAda kucing tidur di pagar.\nKalau lagi pengen minta maaf diam-diam,\nSuratnya aja yang bicara 🕊️",
+  "Burung camar terbang tinggi,\nHinggap sebentar di atas batu.\nKejutan kecil penuh arti,\nBikin dia tersenyum malu 😊",
+  "Kalau ada sumur di ladang,\nBoleh kita menumpang mandi.\nKalau ada kejutan sayang,\nKirim satu link sepenuh hati 💞",
+  "Bunga mawar di dalam taman,\nDipetik satu buat si dia.\nWisuda tiba penuh kenangan,\nTulis terima kasih sepenuh jiwa 🎓",
+  "Pagi hari makan lontong,\nMinum teh sambil menunggu.\nHari ulang tahun jangan bolong,\nBikin kejutan buat dia yang kamu tuju 🎂",
 ];
 
 const GOMBALAN = [
@@ -62,6 +81,13 @@ const GOMBALAN = [
   "Kamu tahu apa persamaan kamu dan kejutan? Sama-sama bikin aku senyum tanpa alasan 🎁😊",
   "Kamu itu kayak password: susah ditebak, tapi aku pengen ingat terus 🔐❤️",
   "Hati kamu pasti ada segelnya ya? Soalnya aku nggak berani buka sembarangan 💌😳",
+  "Kamu itu kayak kuota malam: nggak banyak yang tahu, tapi bikin hidupku jauh lebih tenang 🌙📶",
+  "Kalau kamu jadi tanggal merah, aku rela libur seumur hidup 📅❤️",
+  "Aku bukan fotografer, tapi aku bisa membayangkan kita berdua di satu frame 📸😳",
+  "Kamu tuh kayak notifikasi pertama pagi hari: bikin hari langsung semangat 📱☀️",
+  "Dunia boleh punya tujuh keajaiban, tapi bagiku kamu yang kedelapan ✨😍",
+  "Kamu kayak lagu favorit: diputar berulang kali pun nggak pernah bosan 🎶🥰",
+  "Boleh pinjam senyummu? Soalnya senyumku habis dipakai mikirin kamu 😊💭",
 ];
 
 const SEBELUM_SARAN = [

@@ -9,10 +9,14 @@ export type CsReply = {
   noDecorate?: boolean;
   /** id topik yang dijawab; dipakai chat untuk memahami pertanyaan lanjutan */
   intent?: string;
+  /** hal yang perlu diingat obrolan ini */
+  remember?: { userName?: string };
 };
 
 export type CsContext = {
   lastIntent?: string;
+  /** nama yang disebut pengguna ("namaku Budi"), dipakai untuk menyapa */
+  userName?: string;
   /** jumlah pertanyaan yang sudah dijawab, dipakai supaya sapaan tidak berulang */
   turns?: number;
 };

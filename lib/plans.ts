@@ -18,6 +18,8 @@ export type Plan = {
   photoLimit: number;
   capsuleDays: number;
   wishLimit: number;
+  /** Bisa diedit lewat tautan edit, selama penerima belum membuka halaman. */
+  editable: boolean;
   gameLimit: number;
   voiceNote: boolean;
   spotify: boolean;
@@ -35,6 +37,7 @@ export const PLANS: readonly Plan[] = [
     photoLimit: 8,
     capsuleDays: 30,
     wishLimit: 10,
+    editable: false,
     gameLimit: 2,
     voiceNote: false,
     spotify: false,
@@ -58,6 +61,7 @@ export const PLANS: readonly Plan[] = [
     photoLimit: 10,
     capsuleDays: 90,
     wishLimit: 50,
+    editable: true,
     gameLimit: 4,
     voiceNote: true,
     spotify: true,
@@ -68,7 +72,7 @@ export const PLANS: readonly Plan[] = [
       { label: "Main Berdua (4 permainan)", availability: "ready" },
       { label: "Voice note ≤ 1 menit", availability: "ready" },
       { label: "Lagu pilihan (Spotify)", availability: "ready" },
-      { label: "Bisa diedit lagi", availability: "soon" },
+      { label: "Bisa diedit sebelum dibuka penerima", availability: "ready" },
       { label: "Link custom", availability: "ready" },
       { label: "Ucapan bareng (50 teman)", availability: "ready" },
       { label: "Kapsul waktu (≤ 90 hari)", availability: "ready" },
@@ -83,6 +87,7 @@ export const PLANS: readonly Plan[] = [
     photoLimit: 12,
     capsuleDays: 90,
     wishLimit: 100,
+    editable: true,
     gameLimit: 6,
     voiceNote: true,
     spotify: true,
@@ -105,6 +110,7 @@ export const PLANS: readonly Plan[] = [
     photoLimit: 15,
     capsuleDays: 180,
     wishLimit: 200,
+    editable: true,
     gameLimit: 6,
     voiceNote: true,
     spotify: true,

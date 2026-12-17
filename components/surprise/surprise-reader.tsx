@@ -96,6 +96,21 @@ export function SurpriseReader({
   const [musicNotice, setMusicNotice] = useState(false);
   const [answer, setAnswer] = useState<"yes" | "later" | "no" | null>(null);
   const [resultChips, setResultChips] = useState<string[]>([]);
+  /** Penerima mengetuk amplop: halaman dikunci dari edit. Pratinjau, contoh, dan tautan ?lihat=1 tidak mengunci. */
+  const markOpened = useCallback(() => {
+    if (embedded || page.isExample || page.slug === "preview") return;
+    if (new URLSearchParams(window.location.search).has("lihat")) return;
+    try {
+      void fetch("/api/opened", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: page.slug }),
+        keepalive: true,
+      }).catch(() => undefined);
+    } catch {
+      /* tidak boleh mengganggu penerima */
+    }
+  }, [embedded, page.isExample, page.slug]);
   const reportResult = useCallback((label: string) => {
     playSfx("win");
     setResultChips((current) => (current.includes(label) ? current : [...current, label].slice(0, 2)));
@@ -334,7 +349,10 @@ export function SurpriseReader({
               palette={specialTheme ? undefined : getEnvelopeColor(page.envelopeColor)}
               idleCaption={t("Ketuk amplopnya")}
               onTap={tapEnvelope}
-              onOpened={next}
+              onOpened={() => {
+                markOpened();
+                next();
+              }}
               extra={
                 specialTheme ? (
                   <>

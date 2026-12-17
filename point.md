@@ -92,6 +92,19 @@ Tambah 35 pola latar (total 42 pilihan), daftar bisa digulir, label dirapikan. B
 | Tombol Lanjut di halaman foto tertutup sedikit | Penyebab: tumpukan kartu foto (miring, z-index 10) menimpa bagian atas tombol. Wadah tombol kini relative z-20 dan jaraknya ditambah (mt-9) | components/editor/photo-reader.tsx |
 | Chat Malam: garis bayangan maskot putih | Aturan putih diperkuat (!important, berlaku untuk data-mode night maupun data-night) dan disertakan lagi bersama Logo.tsx supaya pasti ikut tertimpa | app/globals.css, components/Logo.tsx |
 
+## Revision 76
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Fitur edit setelah bayar; terkunci jika sudah dibuka penerima | Paket Plus, Spesial, Hemat punya tautan edit rahasia (HMAC dari id halaman, tanpa kolom database baru) yang tampil di halaman "Kejutanmu siap". Halaman edit /edit/[slug]?k=token mengubah: nama, tanggal, pertanyaan, kartu cerita, kartu kejutan, keterangan foto, surat, kata terakhir, kutipan Papan Abadi, desain, pola, warna amplop, musik/Spotify, tanggal kapsul. Tidak bisa: ganti foto/voice/tanda tangan/link custom/paket/Hari Spesial. Penguncian: saat penerima mengetuk amplop, /api/opened mencatat first_opened_at (tidak mencatat untuk pratinjau, contoh, dan tautan ?lihat=1). Tombol "Buka halaman kejutan" di halaman selesai kini memakai ?lihat=1. Paket Dasar tidak bisa edit. Kartu Plus: "Bisa diedit sebelum dibuka penerima" (ready) | lib/edit-token.ts, lib/page-edit.ts, app/api/edit/route.ts, app/api/opened/route.ts, app/edit/[slug]/page.tsx, components/editor/edit-form.tsx, lib/plans.ts, lib/payment-result.ts, components/editor/payment-result-view.tsx, components/surprise/surprise-reader.tsx |
+| Kata Indonesia tersisa di mode English | Kamus baru lib/site-en-3.ts (228 entri + pola bulan "Musim 22 Des" jadi "Season: Dec 22"): chat CS, hari spesial (nama dan "Ucapan untuk ..."), tag momen, halaman hasil/edit, QR, pesan editor dan voice note, permainan, Papan Abadi, halaman tidak tersedia, dll. Belum: jawaban bot CS (tetap Indonesia), halaman Privasi/Syarat | lib/site-en-3.ts, lib/translate.ts |
+| Bot CS lebih paham dan seolah AI | Modul lib/cs-extra.ts: topik baru (siapa admin, jam balas, komplain, cicilan/DP, musik tidak bunyi, link dipendekin, gender, cerita, fakta unik, tautan edit, sudah dibuka?, warna amplop, perpanjang), frasa singkatan/gaul baru ("min", "komplen", "dp", dll.), ingatan nama ("namaku Budi" lalu disapa "kak Budi"). Jokes +10, gombalan +7, pantun +4, tebakan +5. Perbaikan: "aku lagi sedih" tidak lagi dianggap "ulangi"; jawaban foto dan kapsul kini per paket (8/10/12/15 foto; kapsul 30/90/90/180 hari); jawaban edit diperbarui | lib/cs-extra.ts, lib/cs-bot.ts, lib/cs-types.ts, lib/cs-chat-intents.ts, components/landing/cs-chat.tsx |
+| Pelanggan tidak perlu tahu Midtrans | Semua teks untuk pelanggan (kartu bayar, bot CS, Syarat, Privasi, terjemahan) kini bilang "layar pembayaran yang aman" / "penyedia pembayaran berlisensi". Kode dan docs internal tetap memakai Midtrans | components/editor/plan-section.tsx, app/privasi/page.tsx, app/syarat/page.tsx, lib/cs-bot.ts, lib/site-en.ts, lib/site-en-2.ts |
+
+Catatan teknis Revision 76:
+- Disarankan isi env EDIT_TOKEN_SECRET di Vercel (nilai acak panjang). Bila kosong, dipakai MIDTRANS_SERVER_KEY lalu BLOB_READ_WRITE_TOKEN; jika kunci itu diganti, semua tautan edit lama tidak berlaku.
+- Data tambahan di baris halaman Blob: first_opened_at, edited_at, edit_count (tanpa migrasi SQL).
+- Edit sebelum dibuka penerima saja; penerima mengetuk amplop = terkunci.
+
 ## Status
 - Kode sudah diubah; BELUM di-build atau dicoba di HP.
 

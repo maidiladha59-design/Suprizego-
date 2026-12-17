@@ -40,7 +40,7 @@ const sections: LegalSection[] = [
   {
     heading: "Data yang tidak kami simpan",
     paragraphs: [
-      "Kami tidak menyimpan nomor kartu, PIN, kata sandi dompet digital, atau data rekening kamu. Pembayaran ditangani oleh Midtrans, dan kami hanya menerima status transaksinya. Kami tidak menjual data pribadi kamu.",
+      "Kami tidak menyimpan nomor kartu, PIN, kata sandi dompet digital, atau data rekening kamu. Pembayaran ditangani oleh penyedia pembayaran berlisensi, dan kami hanya menerima status transaksinya. Kami tidak menjual data pribadi kamu.",
     ],
   },
   {
@@ -72,7 +72,7 @@ const sections: LegalSection[] = [
     ],
     items: [
       "Vercel: hosting, basis data, dan penyimpanan berkas;",
-      "Midtrans: pemrosesan pembayaran;",
+      "Penyedia pembayaran berlisensi: pemrosesan pembayaran;",
       "Resend: pengiriman email konfirmasi dan notifikasi;",
       "Spotify: pemutar lagu pilihan pada paket yang mendukung, yang tunduk pada kebijakan privasi Spotify.",
     ],

@@ -45,6 +45,7 @@ export function CsChatPanel() {
   const nextId = useRef(1);
   const lastIntent = useRef<string | undefined>(undefined);
   const turns = useRef(0);
+  const userName = useRef<string | undefined>(undefined);
   const timer = useRef<number | undefined>(undefined);
   const logRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -96,11 +97,12 @@ export function CsChatPanel() {
     setMessages((list) => [...list, { id: nextId.current++, from: "user", text: clean }]);
     setText("");
     setTyping(true);
-    const result = answer(clean, { lastIntent: lastIntent.current, turns: turns.current });
+    const result = answer(clean, { lastIntent: lastIntent.current, turns: turns.current, userName: userName.current });
     // jeda mengikuti panjang jawaban supaya terasa seperti obrolan
     const delay = Math.min(450 + result.text.length * 6, 1400);
     timer.current = window.setTimeout(() => {
       lastIntent.current = result.intent;
+      if (result.remember?.userName) userName.current = result.remember.userName;
       turns.current += 1;
       setMessages((list) => [...list, { ...result, id: nextId.current++, from: "cs" }]);
       setTyping(false);
@@ -112,6 +114,7 @@ export function CsChatPanel() {
     setTyping(false);
     setMessages([GREETING]);
     lastIntent.current = undefined;
+    userName.current = undefined;
     turns.current = 0;
   }
 
