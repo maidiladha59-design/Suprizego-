@@ -260,7 +260,6 @@ export const SITE_EN_3: Record<string, string> = {
   "Tutup chat dan kembali ke beranda": "Close chat and go back home",
   "Customer Service SuprizeGo": "SuprizeGo Customer Service",
   "Syarat dan ketentuan penggunaan SuprizeGo: layanan, paket dan masa aktif, pembayaran, konten, Papan Abadi, dan batasan tanggung jawab.": "SuprizeGo terms of use: the service, plans and active period, payment, content, the Eternal Board, and limits of liability.",
-  "Buka halaman Customer Service": "Open the Customer Service page",
   "Kebijakan privasi SuprizeGo: data yang kami kumpulkan, tujuan penggunaan, pihak ketiga, masa simpan, keamanan, dan hak kamu atas data pribadi.": "SuprizeGo privacy policy: the data we collect, how we use it, third parties, retention, security, and your rights over your personal data.",
 };
 
