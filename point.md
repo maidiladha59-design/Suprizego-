@@ -163,3 +163,11 @@ Temuan: tangkapan layar user (jokes bot masih Indonesia, daftar isi Privasi camp
 | Sisa teks Indonesia | Ditambah terjemahan: "Sedang mengetik...", label tutup chat, "Customer Service SuprizeGo", deskripsi halaman Privasi dan Syarat | lib/site-en-3.ts |
 | Judul tab browser | Judul tab (mis. "Kebijakan Privasi") ikut diterjemahkan saat English dan dikembalikan saat Indonesia | components/i18n/page-translator.tsx |
 Cek setelah deploy: buka /privasi dan /bantuan dengan mode English, lalu muat ulang paksa (cache). Status: kamus diuji Node; belum di-build penuh.
+
+## Revision 82 (17 Des 2026) - pratinjau editor kepotong di laptop/desktop/tablet landscape
+Penyebab: bingkai pratinjau minimal 640-740px tinggi, ditambah judul dan tombol "Ulangi dari awal", padahal kolomnya lengket (sticky) tanpa batas tinggi. Di layar laptop pendek (tinggi tampilan sekitar 650-800px) bagian bawah bingkai dan tombol keluar dari layar dan tidak bisa dijangkau.
+| Perbaikan | Berkas |
+|---|---|
+| Bingkai tetap 740px (isi tidak terpotong), lalu seluruh pratinjau diperkecil bertahap (zoom 0.93 sampai 0.62) mengikuti tinggi layar sehingga muat bersama judul dan tombol Ulangi | app/globals.css |
+| Kolom pratinjau punya batas tinggi (tinggi layar dikurangi 7rem) dan bisa digulir sendiri bila layar sangat pendek; ruang bawah untuk bayangan | components/editor/editor-workspace.tsx |
+Berlaku mulai lebar 1024px (laptop, desktop, tablet landscape). Di bawah itu pratinjau tetap lewat tombol "Lihat pratinjau". Status: belum dicoba di browser. Cek: buka editor di laptop dengan tinggi jendela berbeda (mis. 650, 800, 1000px), pastikan bingkai utuh dan tombol "Ulangi dari awal" terlihat.

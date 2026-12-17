@@ -1097,7 +1097,7 @@ export function EditorWorkspace({
       </div>
 
       <aside className="hidden lg:block" aria-label="Pratinjau langsung">
-        <div className="sticky top-24">
+        <div className="sg-preview-dock sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain pr-1 pb-3">
           <p className="text-center font-display text-sm uppercase tracking-[0.06em]">
             Pratinjau langsung
           </p>
