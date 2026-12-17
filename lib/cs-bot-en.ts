@@ -2,7 +2,8 @@
 
 import { answer } from "./cs-bot";
 import { pick, type CsContext, type CsReply } from "./cs-types";
-import { PLANS, formatRupiah, type Plan } from "./plans";
+import { getActivePromo } from "./promos";
+import { FREE_PLAN, PLANS, REFERRAL_DISCOUNT, formatRupiah, type Plan } from "./plans";
 
 export const QUICK_QUESTIONS_EN = [
   "How much are the plans?",
@@ -21,7 +22,7 @@ export const GREETING_EN = {
   suggestions: ["How much are the plans?", "Tell me a joke 😆", "Surprise ideas for my partner"],
 };
 
-const NAMES: Record<Plan["id"], string> = { dasar: "Basic", plus: "Plus", abadi: "Special", hemat: "Saver" };
+const NAMES: Record<Plan["id"], string> = { coba: "Free Trial", dasar: "Basic", plus: "Plus", abadi: "Special", hemat: "Saver" };
 const planName = (p: Plan) => NAMES[p.id];
 const list = (items: Plan[]) => items.map(planName).join(", ");
 const price = (p: Plan) => formatRupiah(p.price);
@@ -119,10 +120,14 @@ const TOPICS: Topic[] = [
   },
   {
     id: "free",
-    match: [[/\b(free|promo|discount|coupon|voucher)\b/, 5]],
-    reply: () => ({
-      text: `Filling in your page and previewing it are free; you only pay to activate it. The Saver plan is ${price(PLANS[3]!)} instead of ${formatRupiah(PLANS[3]!.priceBefore!)}. There are no coupon codes right now.`,
-    }),
+    match: [[/\b(free|promo|discount|coupon|voucher|referral|invite code|friend code)\b/, 5]],
+    reply: () => {
+      const promo = getActivePromo();
+      return {
+        text: `Yes 🎁 Your first envelope is free with the ${FREE_PLAN.name} plan: active for 24 hours, up to ${FREE_PLAN.photoLimit} photos, built-in music, and a "Made with SuprizeGo" tag on the recipient's page. You need a working email; it's 1 per email and device. Paid plans start at ${formatRupiah(PLANS[0]!.price)}.${promo ? `\n\n🎉 Right now: extra free envelope for ${promo.name.replace(/^Promo /, "")} (active 48 hours).` : ""}\n\nFriend code: when you receive a surprise, the "Make one for them too" button carries an invite code. Use it for ${formatRupiah(REFERRAL_DISCOUNT)} off a paid plan, or 1 extra free envelope if your free one is already used (once per email). Filling in and previewing a page stay free. The Saver plan is ${formatRupiah(PLANS[3]!.price)} instead of ${formatRupiah(PLANS[3]!.priceBefore!)}.`,
+        link: { href: "/buat?paket=coba", label: "Try a free envelope" },
+      };
+    },
   },
   {
     id: "media",

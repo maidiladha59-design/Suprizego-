@@ -1,6 +1,7 @@
 "use client";
 
-import { PLANS, formatRupiah, type Plan, type PlanId } from "@/lib/plans";
+import { useActivePromo } from "@/components/site/use-promo";
+import { ALL_PLANS, REFERRAL_DISCOUNT, formatRupiah, type Plan, type PlanId } from "@/lib/plans";
 
 type PlanSectionProps = {
   plan: Plan;
@@ -8,6 +9,8 @@ type PlanSectionProps = {
   onCheckout: () => void;
   checkoutBusy: boolean;
   checkoutError: string | null;
+  /** Ada kode ajakan teman yang terpasang di browser ini. */
+  hasRef?: boolean;
 };
 
 export function PlanSection({
@@ -16,7 +19,11 @@ export function PlanSection({
   onCheckout,
   checkoutBusy,
   checkoutError,
+  hasRef = false,
 }: PlanSectionProps) {
+  const promo = useActivePromo();
+  const free = Boolean(plan.free);
+  const discount = !free && hasRef ? REFERRAL_DISCOUNT : 0;
   return (
     <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
       <div className="flex items-center gap-3">
@@ -29,8 +36,23 @@ export function PlanSection({
         Paket menentukan batas isi dan fitur yang tampil di pratinjau.
       </p>
 
+      {promo || hasRef ? (
+        <div className="mt-4 grid gap-2">
+          {promo ? (
+            <p data-promo={promo.id} className="rounded-xl border-[3px] border-ink bg-sun px-3 py-2 text-xs font-bold leading-4">
+              {promo.name}: {promo.note}.
+            </p>
+          ) : null}
+          {hasRef ? (
+            <p data-ref-active className="rounded-xl border-[3px] border-ink bg-lime px-3 py-2 text-xs font-bold leading-4">
+              Kode teman terpasang: potongan {formatRupiah(REFERRAL_DISCOUNT)} untuk paket berbayar, atau 1 amplop gratis tambahan bila jatah gratismu sudah terpakai. Berlaku sekali per email.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        {PLANS.map((option) => {
+        {ALL_PLANS.map((option) => {
           const selected = option.id === plan.id;
           const features = option.features.filter((item) => item.availability === "ready");
           return (
@@ -64,7 +86,7 @@ export function PlanSection({
                 {option.priceBefore ? (
                   <s className="text-lg text-ink-soft">{formatRupiah(option.priceBefore)}</s>
                 ) : null}
-                {formatRupiah(option.price)}
+                {option.price === 0 ? "Gratis" : formatRupiah(option.price)}
                 {option.discount ? (
                   <span className="sticker rotate-2 bg-tangerine px-2.5 py-1 text-[10px] normal-case leading-4 text-white">
                     {option.discount}
@@ -93,18 +115,37 @@ export function PlanSection({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold uppercase leading-4 tracking-[0.04em]">Total bayar</p>
-            <p className="mt-1 font-display text-2xl leading-7">{formatRupiah(plan.price)}</p>
+            <p className="mt-1 font-display text-2xl leading-7">
+              {free ? "Gratis" : formatRupiah(plan.price - discount)}
+              {discount > 0 ? <s className="ml-2 text-base text-ink-soft">{formatRupiah(plan.price)}</s> : null}
+            </p>
+            {discount > 0 ? (
+              <p className="text-[11px] font-bold leading-4">Termasuk potongan kode teman {formatRupiah(discount)} (diperiksa saat pembayaran, isi emailmu).</p>
+            ) : null}
           </div>
           <span className="rounded-full border-2 border-ink bg-white px-3 py-1 text-[11px] font-bold leading-4">
             {plan.activeLabel}
           </span>
         </div>
-        <p className="mt-3 text-[11px] font-bold leading-4">
-          Pembayaran aman dan dikonfirmasi otomatis. Halamanmu langsung aktif begitu pembayaran berhasil.
-        </p>
-        <p className="mt-2 text-[10px] font-bold leading-4">
-          Bayar lewat QRIS, GoPay, ShopeePay, DANA, atau transfer bank (virtual account). Pilihan yang tersedia tampil di layar pembayaran.
-        </p>
+        {free ? (
+          <>
+            <p className="mt-3 text-[11px] font-bold leading-4">
+              Amplop gratis: 1 per email dan perangkat. Isi emailmu di bagian atas, tautannya juga dikirim ke sana. Halaman aktif {plan.activeLabel.replace("aktif ", "")} (promo bisa lebih lama), lalu tidak bisa dibuka lagi.
+            </p>
+            <p className="mt-2 text-[10px] font-bold leading-4">
+              Halaman penerima diberi tanda &quot;Dibuat dengan SuprizeGo&quot;. Mau lebih lama, tanpa tanda, plus voice note dan lagu pilihan? Pilih paket Plus.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 text-[11px] font-bold leading-4">
+              Pembayaran aman dan dikonfirmasi otomatis. Halamanmu langsung aktif begitu pembayaran berhasil.
+            </p>
+            <p className="mt-2 text-[10px] font-bold leading-4">
+              Bayar lewat QRIS, GoPay, ShopeePay, DANA, atau transfer bank (virtual account). Pilihan yang tersedia tampil di layar pembayaran.
+            </p>
+          </>
+        )}
         <button
           type="button"
           onClick={onCheckout}
@@ -112,7 +153,7 @@ export function PlanSection({
           aria-busy={checkoutBusy}
           className="mt-4 flex h-14 w-full items-center justify-center rounded-xl border-4 border-ink bg-lime px-4 font-display text-base uppercase tracking-[0.01em] text-ink shadow-[5px_5px_0_0_#111] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60 disabled:shadow-none"
         >
-          {checkoutBusy ? "Menyiapkan pembayaran..." : "Bayar & kirim"}
+          {checkoutBusy ? (free ? "Membuat halaman..." : "Menyiapkan pembayaran...") : free ? "Kirim gratis" : "Bayar & kirim"}
         </button>
         {checkoutError ? (
           <p role="alert" className="mt-3 rounded-lg border-2 border-ink bg-tangerine px-3 py-2 text-xs font-bold leading-4 text-ink">

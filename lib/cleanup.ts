@@ -1,7 +1,7 @@
 import "server-only";
 
 import { del, get, list } from "@vercel/blob";
-import { GRACE_DAYS, shouldDeleteMedia, type CleanupRow } from "./cleanup-rules";
+import { FREE_MEDIA_MARK, FRESH_FREE_MS, GRACE_DAYS, shouldDeleteMedia, type CleanupRow } from "./cleanup-rules";
 
 const MEDIA = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/vb\//;
 const TIME_BUDGET_MS = 45_000;
@@ -52,7 +52,9 @@ export async function cleanupMedia({ dryRun = false } = {}) {
       break;
     }
     // Unggahan baru pasti belum waktunya dihapus, jadi tidak perlu dibaca.
-    if (Date.now() - media.newest < GRACE_DAYS * 86_400_000) continue;
+    // Halaman gratis (aktif 24-48 jam, tanpa tenggang) cukup menunggu 1 hari; halaman berbayar menunggu tenggang 7 hari.
+    const isFree = media.paths.some((path) => path.includes(FREE_MEDIA_MARK));
+    if (Date.now() - media.newest < (isFree ? FRESH_FREE_MS : GRACE_DAYS * 86_400_000)) continue;
     try {
       const row = await readPage(id);
       // Tanpa data halaman = sisa unggahan yang gagal.

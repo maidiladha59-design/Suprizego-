@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { getPlan } from "@/lib/plans";
 import { HeroDemo } from "./hero-demo";
 
-const startingPrice = `${(getPlan("dasar").price / 1000).toLocaleString("id-ID")} ribu`;
 
 export function Hero() {
   return (
@@ -45,7 +43,7 @@ export function Hero() {
                 className="sticker -rotate-3 bg-candy px-[11.2px] py-[3.2px] text-sm"
                 style={{ display: "inline-block", fontWeight: 400, letterSpacing: "normal", lineHeight: "20px" }}
               >
-                Mulai {startingPrice}
+                Amplop pertama gratis
               </span>
             </div>
           </div>

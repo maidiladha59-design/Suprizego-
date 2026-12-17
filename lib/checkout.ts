@@ -22,12 +22,22 @@ export type CheckoutPayload = {
   envelopeColor: string;
   specialDay: SpecialDayId | null;
   planId: PlanId;
+  /** Kode ajakan teman (dari tombol "Bikin juga buat dia"), atau null. */
+  refCode: string | null;
   musicMood: MusicMood;
   spotifyUrl: string | null;
   letter: string | null;
   games: Game[];
   photoCaptions: string[];
   voiceDuration: number | null;
+};
+
+/** Balasan untuk paket gratis: halaman langsung aktif, tanpa layar pembayaran. */
+export type FreeCheckoutResponse = {
+  free: true;
+  orderId: string;
+  slug: string;
+  grossAmount: 0;
 };
 
 export type CheckoutResponse = {
@@ -37,4 +47,6 @@ export type CheckoutResponse = {
   orderId: string;
   slug: string;
   grossAmount: number;
+  /** Potongan kode teman (Rp) yang sudah dipotong dari grossAmount. */
+  discount?: number;
 };

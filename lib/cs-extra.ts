@@ -22,6 +22,7 @@ export const EXTRA_PHRASES: [RegExp, string][] = [
   [/warna\s*(amplop|surat|halaman)|amplop\s*(warna|berwarna)|ganti\s*warna|pilihan\s*warna|warna\s*apa\s*aja/g, " warnaamplop "],
   [/perpanjang|extend|(nambah|tambah)\s*masa\s*aktif|aktifin\s*lagi|aktifkan\s*lagi|hidupkan\s*lagi|renew/g, " perpanjang "],
   [/\bmin\b|\bmimin\b|\bkak\s*min\b/g, " halo "],
+  [/kode\s*(teman|referral|referal|ajakan|undangan)|\breferr?al\b|ajak\s*teman|amplop\s*(pertama|gratis)|coba\s*gratis|gratis\s*(1|satu)\s*amplop|bikin\s*juga\s*buat\s*dia/g, " promo gratis "],
 ];
 
 const NAME_STOP = new Set([

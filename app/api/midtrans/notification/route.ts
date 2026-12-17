@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getMidtransConfig } from "@/lib/midtrans/config";
 import { sendPaymentConfirmation } from "@/lib/email/payment-notification";
-import { getPricing } from "@/lib/pricing";
+import { REFERRAL_DISCOUNT, getPricing } from "@/lib/pricing";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -86,10 +86,14 @@ export async function POST(request: Request) {
 
   const pricing = getPricing(order.paket);
   const receivedAmount = Number(grossAmount);
+  // Total pesanan = harga paket, atau harga paket dikurangi potongan kode teman (yang dicatat server saat checkout).
+  const discount = typeof order.discount === "number" ? order.discount : 0;
   if (
     !Number.isFinite(receivedAmount) ||
-    receivedAmount !== pricing.price ||
-    order.gross_amount !== pricing.price
+    pricing.price <= 0 ||
+    (discount !== 0 && discount !== REFERRAL_DISCOUNT) ||
+    receivedAmount !== pricing.price - discount ||
+    order.gross_amount !== pricing.price - discount
   ) {
     return NextResponse.json({ error: "amount_mismatch" }, { status: 400 });
   }

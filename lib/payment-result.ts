@@ -15,6 +15,8 @@ export type PaymentResult =
       pageUrl: string;
       planName: string;
       grossAmount: number;
+      /** Paket gratis: tampilkan ajakan upgrade dan batas 24 jam. */
+      free: boolean;
       paidAt: string | null;
       activeUntil: string | null;
       moment: MomentId;
@@ -69,7 +71,8 @@ export async function getPaymentResult(orderId: string): Promise<PaymentResult> 
     slug: page.slug,
     pageUrl: `${process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://suprizego.us.ci"}/p/${page.slug}`,
     planName: pricing.name,
-    grossAmount: pricing.price,
+    grossAmount: typeof order.gross_amount === "number" ? order.gross_amount : pricing.price,
+    free: pricing.price === 0,
     paidAt: order.paid_at,
     activeUntil: page.active_until,
     moment: moment ?? "pengakuan",

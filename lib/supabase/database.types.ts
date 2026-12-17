@@ -19,7 +19,7 @@ export type PageRow = {
   id: string;
   slug: string;
   data: unknown;
-  paket: "dasar" | "plus" | "abadi" | "hemat";
+  paket: "coba" | "dasar" | "plus" | "abadi" | "hemat";
   status: "draft" | "pending" | "active" | "expired";
   active_until: string | null;
   paid_at: string | null;
@@ -31,7 +31,7 @@ export type OrderRow = {
   id: string;
   page_id: string;
   order_id: string;
-  paket: "dasar" | "plus" | "abadi" | "hemat";
+  paket: "coba" | "dasar" | "plus" | "abadi" | "hemat";
   gross_amount: number;
   status:
     | "pending"
@@ -44,6 +44,8 @@ export type OrderRow = {
   snap_token: string | null;
   payment_type: string | null;
   paid_at: string | null;
+  /** Potongan kode teman (Rp) yang sudah dipotong dari gross_amount. */
+  discount?: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -77,7 +79,7 @@ export type Database = {
           id?: string;
           slug: string;
           data: unknown;
-          paket: "dasar" | "plus" | "abadi" | "hemat";
+          paket: "coba" | "dasar" | "plus" | "abadi" | "hemat";
           status?: "draft" | "pending" | "active" | "expired";
           active_until?: string | null;
           paid_at?: string | null;
@@ -93,7 +95,7 @@ export type Database = {
           id?: string;
           page_id: string;
           order_id: string;
-          paket: "dasar" | "plus" | "abadi" | "hemat";
+          paket: "coba" | "dasar" | "plus" | "abadi" | "hemat";
           gross_amount: number;
           status?:
             | "pending"
@@ -106,6 +108,7 @@ export type Database = {
           snap_token?: string | null;
           payment_type?: string | null;
           paid_at?: string | null;
+          discount?: number | null;
           created_at?: string;
           updated_at?: string;
         };

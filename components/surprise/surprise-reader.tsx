@@ -483,6 +483,7 @@ export function SurpriseReader({
                 surface: specialTheme?.surface ?? "#FFF4E0",
               }}
               isExample={page.isExample}
+              refCode={page.refCode ?? null}
               onRestart={restartReader}
               photoUrls={page.photoUrls}
               message={page.letter}
@@ -521,6 +522,21 @@ export function SurpriseReader({
         <main className="mx-auto flex w-full max-w-6xl justify-center px-3 py-5 sm:py-8">
           {screen}
         </main>
+        {page.planId === "coba" && !page.isExample ? (
+          <div className="mx-auto mb-4 w-full max-w-[22rem] px-3">
+            <Link
+              href={page.refCode ? `/buat?ref=${page.refCode}` : "/buat"}
+              data-free-mark
+              className="flex min-h-12 items-center justify-between gap-3 rounded-xl border-[3px] border-ink bg-sun px-4 py-2 text-left text-ink shadow-[4px_4px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <span className="min-w-0 text-[12px] font-bold leading-4">
+                <span className="block font-display uppercase">{t("Dibuat dengan SuprizeGo")}</span>
+                <span className="block">{t("Bikin juga buat dia, amplop pertamamu gratis")}</span>
+              </span>
+              <ArrowRightIcon className="size-5 shrink-0" />
+            </Link>
+          </div>
+        ) : null}
         <p
           className="pb-24 text-center text-[10px] font-bold uppercase tracking-[0.12em]"
           style={{ color: specialTheme?.text }}
@@ -676,6 +692,7 @@ function ClosingStep({
   momentLabel,
   cardColors,
   isExample,
+  refCode,
   onRestart,
   photoUrls,
   message,
@@ -696,6 +713,7 @@ function ClosingStep({
     "background" | "accent" | "accentSoft" | "surface"
   >;
   isExample: boolean;
+  refCode?: string | null;
   onRestart: () => void;
 }) {
   const { push: pushToast } = useToast();
@@ -849,7 +867,7 @@ function ClosingStep({
           <DownloadIcon className="size-4" />
           {t("Simpan jadi gambar")}
         </button>
-        <Link href={isExample ? "/buat" : "/"} className={`${actionClass} sg-night-outline max-w-none`}>
+        <Link href={isExample ? "/buat" : refCode ? `/buat?ref=${refCode}` : "/"} className={`${actionClass} sg-night-outline max-w-none`}>
           {isExample ? t("Bikin versimu") : t("Bikin juga buat dia")}
           <ArrowRightIcon className="size-4" />
         </Link>

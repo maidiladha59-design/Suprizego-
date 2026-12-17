@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PLANS, formatRupiah } from "@/lib/plans";
+import { PromoNote } from "@/components/landing/promo-note";
+import { ALL_PLANS, formatRupiah } from "@/lib/plans";
 
 const CARD_BASE =
   "relative flex flex-col rounded-card border-4 border-ink p-7 text-ink lg:p-6 shadow-hard-lg transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[10px_10px_0_0_#111] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-hard-lg";
@@ -15,11 +16,12 @@ export function PricingSection() {
           Harganya ringan.
         </h2>
         <p className="mt-3 text-base font-bold leading-6">
-          Sekali bayar. Beda paket, beda lama aktif.
+          Sekali bayar. Beda paket, beda lama aktif. Amplop pertama gratis.
         </p>
+        <PromoNote />
 
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((plan) => (
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {ALL_PLANS.map((plan) => (
             <article
               key={plan.id}
               className={`${CARD_BASE} ${
@@ -41,7 +43,7 @@ export function PricingSection() {
                 {plan.priceBefore ? (
                   <s className="text-xl text-ink-soft">{formatRupiah(plan.priceBefore)}</s>
                 ) : null}
-                <span>{formatRupiah(plan.price)}</span>
+                <span>{plan.price === 0 ? "Gratis" : formatRupiah(plan.price)}</span>
                 {plan.discount ? (
                   <span
                     className="sticker rotate-2 bg-tangerine px-[11.2px] py-[4.7px] text-center text-[10px] leading-[15px] normal-case text-white"
@@ -82,7 +84,7 @@ export function PricingSection() {
                     plan.highlight ? "bg-lime" : "bg-cream"
                   }`}
                 >
-                  Pilih {plan.name}
+                  {plan.free ? "Coba gratis" : `Pilih ${plan.name}`}
                 </Link>
               </div>
             </article>

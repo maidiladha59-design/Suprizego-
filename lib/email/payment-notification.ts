@@ -31,6 +31,7 @@ export async function sendPaymentConfirmation(supabase: Supabase, orderId: strin
       recipientName: typeof data.recipientName === "string" ? data.recipientName : "dia",
       planName: plan.name,
       activeLabel: plan.activeLabel,
+      free: Boolean(plan.free),
       pageUrl: `${siteUrl.replace(/\/$/, "")}/p/${row.slug}`,
       contactEmail: CONTACT_EMAIL || undefined,
     });

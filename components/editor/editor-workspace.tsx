@@ -20,7 +20,8 @@ import { Logo } from "@/components/Logo";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { audioStore } from "@/lib/audio-store";
-import type { CheckoutPayload, CheckoutResponse } from "@/lib/checkout";
+import type { CheckoutPayload, CheckoutResponse, FreeCheckoutResponse } from "@/lib/checkout";
+import { readStoredRef } from "@/lib/ref-client";
 import { compressPhoto } from "@/lib/compress-photo";
 import { cleanSlugInput } from "@/lib/custom-slug";
 import { EDITOR_CONFIG, MAX_REASONS, REASON_EXAMPLES } from "@/lib/editor";
@@ -31,7 +32,7 @@ import type { SurprisePage } from "@/lib/types";
 import { normalizeMusicMood, stopMusicPreview, type MusicMood } from "@/lib/music";
 import { MAX_PHOTO_BYTES, isHeicPhoto, isSupportedPhoto } from "@/lib/photo-rules";
 import { photoStore } from "@/lib/photo-store";
-import { formatRupiah, getPlan, isPlanId, type PlanId } from "@/lib/plans";
+import { formatRupiah, getPlan, isPlanId, planAllowsCustomSlug, type PlanId } from "@/lib/plans";
 import {
   isSpecialDayId,
   type SpecialDayId,
@@ -201,10 +202,15 @@ export function EditorWorkspace({
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [hasRef, setHasRef] = useState(false);
   const lastCheckout = useRef<{ key: string; result: CheckoutResponse } | null>(null);
   const photosLoaded = useRef(false);
   const hydrated = useRef(false);
   const storageKey = `suprizego:draft:${moment.id}`;
+
+  useEffect(() => {
+    setHasRef(readStoredRef() !== null);
+  }, []);
   const activeSpecialDay = specialDays.find((item) => item.status === "musim") ?? null;
 
   useEffect(() => {
@@ -342,6 +348,15 @@ export function EditorWorkspace({
     const removedGames = Math.max(0, draft.games.length - nextPlan.gameLimit);
     const removedPhotos = photos.slice(nextPlan.photoLimit);
     const messages: string[] = [];
+
+    if (
+      removedPhotos.length > 0 &&
+      !window.confirm(
+        `Paket ${nextPlan.name} maksimal ${nextPlan.photoLimit} foto. ${removedPhotos.length} foto terakhir akan dilepas. Lanjut ganti paket?`,
+      )
+    ) {
+      return;
+    }
 
     setDraft((current) => ({
       ...current,
@@ -546,6 +561,10 @@ export function EditorWorkspace({
       setCheckoutError("Tulis minimal satu kartu cerita sebelum membayar.");
       return;
     }
+    if (plan.free && !draft.em.trim()) {
+      setCheckoutError("Isi emailmu dulu untuk amplop gratis, supaya tautan kejutannya bisa dikirim ke kamu.");
+      return;
+    }
     if (photos.some((photo) => photo.status !== "ready" || !photo.blob)) {
       setCheckoutError("Tunggu semua foto selesai diolah atau hapus foto yang gagal.");
       return;
@@ -563,8 +582,9 @@ export function EditorWorkspace({
         question: draft.q.trim() || null,
         closingNote: draft.note.trim() || null,
         boardQuote: plan.id === "abadi" || plan.id === "hemat" ? draft.board?.trim() || null : null,
-        openAt: draft.openAt || null,
-        customSlug: plan.id === "dasar" ? null : draft.slug || null,
+        openAt: plan.capsuleDays === 0 ? null : draft.openAt || null,
+        customSlug: planAllowsCustomSlug(plan.id) ? draft.slug || null : null,
+        refCode: readStoredRef(),
         story: draft.story,
         reasons: draft.reasons.map((item) => item.trim()).filter(Boolean),
         designId: design.id,
@@ -608,6 +628,12 @@ export function EditorWorkspace({
       if (!checkoutResult) {
         const response = await fetch("/api/checkout", { method: "POST", body: form });
         const result: unknown = await response.json();
+        if (response.ok && result && typeof result === "object" && "free" in result && result.free === true) {
+          const freeResult = result as FreeCheckoutResponse;
+          if (typeof freeResult.orderId !== "string") throw new Error("Data halaman tidak lengkap. Coba lagi, ya.");
+          router.push(destinationFor(freeResult.orderId));
+          return;
+        }
         if (!response.ok) {
           const message =
             result && typeof result === "object" && "error" in result && typeof result.error === "string"
@@ -700,7 +726,7 @@ export function EditorWorkspace({
             aria-live="polite"
             className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-xl border-[3px] border-ink bg-lime px-3 py-2 text-xs font-bold leading-4"
           >
-            Paket {plan.name} · {formatRupiah(plan.price)} · {plan.activeLabel}
+            Paket {plan.name} · {plan.price === 0 ? "Gratis" : formatRupiah(plan.price)} · {plan.activeLabel}
           </p>
         </div>
 
@@ -851,7 +877,7 @@ export function EditorWorkspace({
                 />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>
-                Email kamu (opsional)
+                {plan.free ? "Email kamu (wajib untuk amplop gratis)" : "Email kamu (opsional)"}
                 <input
                   type="email"
                   inputMode="email"
@@ -874,9 +900,9 @@ export function EditorWorkspace({
                   maxLength={30}
                   value={draft.slug}
                   onChange={(event) => update("slug", cleanSlugInput(event.target.value))}
-                  disabled={draft.planId === "dasar"}
+                  disabled={!planAllowsCustomSlug(draft.planId)}
                   autoCapitalize="none"
-                  placeholder={draft.planId === "dasar" ? "Khusus paket Plus, Spesial, dan Hemat" : "untuk-sekar"}
+                  placeholder={!planAllowsCustomSlug(draft.planId) ? "Khusus paket Plus, Spesial, dan Hemat" : "untuk-sekar"}
                   className={inputClass}
                 />
                 <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
@@ -942,6 +968,7 @@ export function EditorWorkspace({
                 type="date"
                 value={draft.openAt ?? ""}
                 onChange={(event) => update("openAt", event.target.value)}
+                disabled={plan.capsuleDays === 0}
                 className={inputClass}
               />
             </label>
@@ -1057,6 +1084,7 @@ export function EditorWorkspace({
           <PlanSection
             plan={plan}
             onSelect={selectPlan}
+            hasRef={hasRef}
             onCheckout={() => void checkout()}
             checkoutBusy={checkoutBusy}
             checkoutError={checkoutError}

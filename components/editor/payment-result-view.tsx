@@ -72,7 +72,7 @@ export function PaymentResultView({
               <CheckIcon className="size-6" />
             </span>
             <p className="mt-6 text-[11px] font-bold uppercase leading-4 tracking-[0.12em]">
-              Pembayaran terverifikasi
+              {result.free ? "Amplop gratis siap" : "Pembayaran terverifikasi"}
             </p>
             <h1 className="mt-2 font-display text-4xl uppercase leading-10 sm:text-5xl sm:leading-12">
               Kejutanmu siap.
@@ -141,13 +141,27 @@ export function PaymentResultView({
               </div>
               <div>
                 <dt className="text-ink-soft">Total bayar</dt>
-                <dd className="mt-1">{formatRupiah(result.grossAmount)}</dd>
+                <dd className="mt-1">{result.grossAmount === 0 ? "Gratis" : formatRupiah(result.grossAmount)}</dd>
               </div>
               <div>
                 <dt className="text-ink-soft">Aktif sampai</dt>
                 <dd className="mt-1">{formatDate(result.activeUntil)}</dd>
               </div>
             </dl>
+            {result.free ? (
+              <div data-free-upgrade className="mt-5 rounded-xl border-[3px] border-ink bg-sun p-4">
+                <h2 className="font-display text-lg uppercase leading-6">Kirim sekarang, ya</h2>
+                <p className="mt-2 text-xs font-bold leading-5">
+                  Amplop gratis aktif sampai {formatDate(result.activeUntil)}. Setelah itu halamannya tidak bisa dibuka lagi dan fotonya dihapus otomatis. Halaman penerima ada tanda &quot;Dibuat dengan SuprizeGo&quot;.
+                </p>
+                <p className="mt-2 text-xs font-bold leading-5">
+                  Mau aktif lebih lama dan tanpa tanda? Upgrade ke Plus: aktif 14 hari, voice note, lagu pilihan, dan bisa diedit.
+                </p>
+                <Link href={`/buat/${result.moment}?paket=plus`} className={`${actionClass} mt-3 w-full bg-lime`}>
+                  Buat versi Plus <ArrowRightIcon className="size-4" />
+                </Link>
+              </div>
+            ) : null}
             <p className="mt-3 break-all text-[10px] font-bold leading-4 text-ink-soft">
               Order {result.orderId}
             </p>

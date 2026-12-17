@@ -27,6 +27,8 @@ const sections: LegalSection[] = [
       "alamat email (jika diisi), untuk mengirim tautan halaman setelah pembayaran lunas serta memberi tahu saat halaman pertama kali dibuka, dan tidak ditampilkan ke penerima;",
       "kutipan Papan Abadi (jika diisi) beserta status persetujuan penerima;",
       "data pesanan: paket, nominal, nomor pesanan, metode dan status pembayaran.",
+      "untuk paket Coba Gratis: sidik acak (hash) dari email, penanda perangkat di cookie, dan alamat jaringan (IP) yang dipakai membatasi jatah amplop gratis. Kami tidak menyimpan email, penanda, atau IP aslinya di data jatah ini, hanya hash-nya;",
+      "kode ajakan teman (tanpa data pribadi) yang menempel pada halaman dan dipakai tombol \"Bikin juga buat dia\".",
     ],
   },
   {
@@ -88,6 +90,7 @@ const sections: LegalSection[] = [
     heading: "Berapa lama data disimpan",
     items: [
       "Halaman dapat dibuka selama masa aktif paketnya. Setelah itu halaman tidak bisa dibuka lagi, dan kami dapat menghapus isinya, termasuk foto dan voice note, secara berkala.",
+      "Foto, voice note, dan tanda tangan halaman Coba Gratis dihapus otomatis segera setelah masa aktifnya habis (paling lambat sekitar 2 hari setelah dibuat). Data jatah gratis (hash) disimpan selama program berjalan untuk mencegah penyalahgunaan.",
       "Data pesanan disimpan selama diperlukan untuk pembukuan, penanganan keluhan, dan kewajiban hukum.",
       "Kutipan Papan Abadi disimpan sampai diminta diturunkan.",
       "Kamu dapat meminta penghapusan datamu kapan saja lewat kontak di bawah.",

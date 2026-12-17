@@ -13,7 +13,8 @@ import {
   type Intent,
 } from "./cs-types";
 import { CONTACT_EMAIL } from "./contact";
-import { PLANS, formatRupiah, type Plan } from "./plans";
+import { getActivePromo } from "./promos";
+import { FREE_PLAN, PLANS, REFERRAL_DISCOUNT, formatRupiah, type Plan } from "./plans";
 import {
   HARI_BUKA_SEBELUM,
   HARI_BUKA_SESUDAH,
@@ -684,10 +685,10 @@ const PRODUCT_INTENTS: Intent[] = [
     title: "Ada yang gratis atau promo?",
     words: { gratis: 5, promo: 5, diskon: 4 },
     reply: () => {
-      const hemat = PLANS.find((p) => p.id === "hemat");
+      const promo = getActivePromo();
       return reply(
-        `Yang gratis: mengisi halaman dan melihat pratinjau 🎁 Bayar baru diminta saat kamu mengaktifkan halaman. Soal promo, harga di tabel paket adalah harga yang berlaku${hemat ? `, dan paket ${hemat.name} sudah paling hemat (${hemat.discount ?? "diskon"} dibanding beli satuan)` : ""}.`,
-        { link: { href: "/buat", label: "Coba bikin dulu" } },
+        `Ada 🎁 Amplop pertama gratis lewat paket ${FREE_PLAN.name}: aktif 24 jam, maksimal ${FREE_PLAN.photoLimit} foto, musik bawaan, dan ada tanda "Dibuat dengan SuprizeGo" di halaman penerima. Syaratnya isi email aktif; jatahnya 1 per email dan perangkat. Setelah itu paket berbayar mulai ${rp(PLANS[0]!.price)}.${promo ? `\n\n🎉 Lagi ada ${promo.name}: ${promo.note}.` : ""}\n\nKode teman: kalau kamu menerima kejutan, tombol "Bikin juga buat dia" membawa kode ajakan. Pakai kode itu untuk potongan ${rp(REFERRAL_DISCOUNT)} di paket berbayar, atau 1 amplop gratis tambahan bila jatah gratismu sudah terpakai (sekali per email). Mengisi halaman dan melihat pratinjau tetap gratis tanpa batas.`,
+        { link: { href: "/buat?paket=coba", label: "Coba amplop gratis" }, suggestions: ["Harga paketnya berapa?"] },
       );
     },
   },

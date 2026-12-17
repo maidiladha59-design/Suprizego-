@@ -36,10 +36,20 @@ const sections: LegalSection[] = [
   {
     heading: "Paket dan masa aktif",
     items: [
-      "Paket Dasar aktif 3 hari, Plus aktif 14 hari, Spesial aktif 30 hari, dan Hemat aktif 90 hari, dihitung sejak pembayaran berhasil.",
+      "Paket Coba Gratis aktif 24 jam, Dasar aktif 3 hari, Plus aktif 14 hari, Spesial aktif 30 hari, dan Hemat aktif 90 hari, dihitung sejak pembayaran berhasil (paket gratis: sejak halaman dibuat).",
       "Untuk halaman dengan Kapsul Waktu, masa aktif dihitung sejak halaman bisa dibuka pada tanggal yang kamu pilih.",
       "Setelah masa aktif berakhir, halaman tidak bisa dibuka lagi oleh siapa pun, termasuk pengirim.",
       "Batas jumlah foto, permainan, ucapan teman, serta fitur seperti voice note, lagu pilihan, link custom, dan desain Edisi Spesial mengikuti paket yang tertera pada saat kamu membeli.",
+    ],
+  },
+  {
+    heading: "Amplop gratis, kode teman, dan promo",
+    items: [
+      "Paket Coba Gratis memberi 1 amplop gratis per email dan perangkat, dengan maksimal 3 foto, musik bawaan, tanpa voice note, lagu Spotify, link custom, dan tautan edit. Halaman penerima diberi tanda \"Dibuat dengan SuprizeGo\" dan tidak bisa dibuka lagi setelah 24 jam.",
+      "Kamu wajib memakai email aktif milikmu. Kami berhak menolak atau membatalkan amplop gratis bila terindikasi penyalahgunaan, misalnya membuat banyak amplop dengan email atau perangkat berbeda, email sementara, atau pemakaian kode sendiri.",
+      "Foto, voice note, dan tanda tangan halaman gratis dihapus otomatis setelah masa aktif habis. Simpan kenanganmu sebagai gambar bila ingin menyimpannya.",
+      "Kode teman didapat dari tombol \"Bikin juga buat dia\" di halaman yang kamu terima. Kode memberi potongan Rp2.000 untuk paket berbayar atau 1 amplop gratis tambahan, berlaku sekali per email, tidak bisa digabung dengan kode lain, dan tidak berlaku untuk halaman milikmu sendiri.",
+      "Promo musiman (misalnya Hari Ibu atau Valentine) berlaku selama tanggal yang diumumkan dan dapat diubah atau dihentikan sewaktu-waktu. Pemberian amplop gratis tidak menciptakan hak atas layanan di kemudian hari.",
     ],
   },
   {

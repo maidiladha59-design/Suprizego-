@@ -31,6 +31,8 @@ export type SurprisePage = {
   /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
   signatureUrl?: string | null;
   planId?: PlanId;
+  /** Kode ajakan halaman ini: dipasang di tombol "Bikin juga buat dia". */
+  refCode?: string | null;
   spotifyUrl?: string | null;
   activeUntil: string | null;
   isExample: boolean;
@@ -63,5 +65,7 @@ export type StoredSurpriseData = {
   signaturePath?: string | null;
   /** Hanya untuk notifikasi email ke pembuat. Tidak pernah dikirim ke halaman publik. */
   senderEmail?: string | null;
+  /** Kode ajakan halaman ini (lihat lib/referral.ts). */
+  refCode?: string | null;
   paymentEmailSentAt?: string | null;
 };

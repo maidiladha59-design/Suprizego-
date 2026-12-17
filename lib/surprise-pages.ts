@@ -136,6 +136,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       voiceUrl,
       signatureUrl,
       planId: row.paket,
+      refCode: typeof data.refCode === "string" && /^[0-9a-f]{10}$/.test(data.refCode) ? data.refCode : null,
       spotifyUrl: plan.spotify ? readNullableText(data.spotifyUrl, 200) : null,
       activeUntil,
       openAt,

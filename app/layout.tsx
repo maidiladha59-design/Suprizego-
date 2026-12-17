@@ -3,6 +3,7 @@ import { Archivo_Black, Space_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import { PageTranslator } from "@/components/i18n/page-translator";
+import { RefCapture } from "@/components/site/ref-capture";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LanguageProvider>
           <PageTranslator />
           <ToastProvider>{children}</ToastProvider>
+          <RefCapture />
         </LanguageProvider>
       </body>
     </html>

@@ -6,7 +6,7 @@ import "server-only";
 import { EDITOR_CONFIG, MAX_REASONS, MAX_REASON_LENGTH } from "./editor";
 import { isPlayableGame, normalizeGames } from "./games";
 import { isMomentId } from "./moments";
-import { getPlan, isPlanId } from "./plans";
+import { getPlan, isPlanId, planAllowsCustomSlug } from "./plans";
 import { getSpecialDayStatus, isSpecialDayId } from "./special-days";
 import type { CheckoutPayload } from "./checkout";
 import type { Plan } from "./plans";
@@ -106,6 +106,7 @@ function readSpotifyUrl(value: unknown, plan: Plan) {
 /** Kapsul waktu: halaman terkunci sampai pukul 00.00 WIB pada tanggal ini. */
 function readOpenAt(value: unknown, maxDays: number, now: Date): string | null {
   if (typeof value !== "string" || !value) return null;
+  if (maxDays <= 0) throw new CheckoutError("Kapsul waktu tersedia untuk paket berbayar.");
   const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00+07:00`) : NaN;
   const days = (time - now.getTime()) / 86_400_000;
   if (!(days > 0 && days <= maxDays)) {
@@ -183,11 +184,18 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
 
   const customSlug = typeof source.customSlug === "string" ? source.customSlug.trim() : "";
   if (customSlug) {
-    if (planId === "dasar") throw new CheckoutError("Link custom tersedia untuk paket Plus dan Spesial.");
+    if (!planAllowsCustomSlug(planId)) throw new CheckoutError("Link custom tersedia untuk paket Plus dan Spesial.");
     if (!isValidCustomSlug(customSlug)) {
       throw new CheckoutError("Link custom harus 4-30 karakter: huruf kecil, angka, atau tanda hubung (tidak di awal/akhir).");
     }
   }
+
+  const senderEmail = readEmail(source.senderEmail);
+  if (plan.free && !senderEmail) {
+    throw new CheckoutError("Isi emailmu dulu untuk amplop gratis, supaya tautan kejutannya bisa dikirim ke kamu.");
+  }
+  const refCode =
+    typeof source.refCode === "string" && /^[0-9a-f]{10}$/.test(source.refCode) ? source.refCode : null;
 
   return {
     moment,
@@ -199,7 +207,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
         : null,
     recipientName: requiredText(source.recipientName, 40, "Nama penerima"),
     senderName: requiredText(source.senderName, 40, "Namamu"),
-    senderEmail: readEmail(source.senderEmail),
+    senderEmail,
     dateLabel: readDate(source.dateLabel),
     question: optionalText(source.question, 80, "Pertanyaan besar"),
     story,
@@ -209,6 +217,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     envelopeColor: normalizeEnvelopeColor(source.envelopeColor),
     specialDay,
     planId,
+    refCode,
     musicMood,
     spotifyUrl: readSpotifyUrl(source.spotifyUrl, plan),
     openAt: readOpenAt(source.openAt, plan.capsuleDays, now),

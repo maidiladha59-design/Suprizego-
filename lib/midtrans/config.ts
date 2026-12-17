@@ -15,6 +15,8 @@ type SnapTransactionInput = {
   orderId: string;
   planId: PlanId;
   recipientName: string;
+  /** Total setelah potongan; bila kosong memakai harga paket. */
+  grossAmount?: number;
 };
 
 export function getMidtransConfig(): MidtransConfig | null {
@@ -52,6 +54,8 @@ export async function createSnapTransaction(
   input: SnapTransactionInput,
 ): Promise<string> {
   const pricing = getPricing(input.planId);
+  const amount = input.grossAmount ?? pricing.price;
+  const discounted = amount < pricing.price;
   const response = await fetch(config.apiUrl, {
     method: "POST",
     headers: {
@@ -62,13 +66,13 @@ export async function createSnapTransaction(
     body: JSON.stringify({
       transaction_details: {
         order_id: input.orderId,
-        gross_amount: pricing.price,
+        gross_amount: amount,
       },
       item_details: [
         {
           id: input.planId,
-          name: `Paket ${pricing.name}`,
-          price: pricing.price,
+          name: discounted ? `Paket ${pricing.name} (potongan kode teman)` : `Paket ${pricing.name}`,
+          price: amount,
           quantity: 1,
         },
       ],

@@ -1,7 +1,7 @@
 import { PRICING, type PlanId } from "./pricing";
 
 export type { PlanId } from "./pricing";
-export { PLAN_IDS, formatRupiah, isPlanId } from "./pricing";
+export { PLAN_IDS, REFERRAL_DISCOUNT, formatRupiah, isFreePlan, isPlanId } from "./pricing";
 
 export type PlanFeature = {
   label: string;
@@ -28,6 +28,39 @@ export type Plan = {
   highlight: boolean;
   badge?: string;
   discount?: string;
+  /** Paket gratis: halaman penerima diberi tanda "Dibuat dengan SuprizeGo". */
+  free?: boolean;
+};
+
+/** Link custom hanya untuk paket berbayar di atas Dasar. */
+export function planAllowsCustomSlug(id: PlanId): boolean {
+  return id !== "dasar" && id !== "coba";
+}
+
+/** Paket gratis. Sengaja terpisah dari PLANS (paket berbayar) supaya daftar harga dan bot CS tidak salah hitung. */
+export const FREE_PLAN: Plan = {
+    id: "coba",
+    ...PRICING.coba,
+    photoLimit: 3,
+    capsuleDays: 0,
+    wishLimit: 5,
+    editable: false,
+    gameLimit: 1,
+    voiceNote: false,
+    spotify: false,
+    free: true,
+    tagline: "Coba dulu, gratis",
+    features: [
+      { label: "Amplop pertama gratis (1 per email)", availability: "ready" },
+      { label: "Aktif 24 jam", availability: "ready" },
+      { label: "Semua desain, musik bawaan", availability: "ready" },
+      { label: "Hingga 3 foto", availability: "ready" },
+      { label: "Main Berdua (1 permainan)", availability: "ready" },
+      { label: "Ucapan bareng (5 teman)", availability: "ready" },
+      { label: "Ada tanda \"Dibuat dengan SuprizeGo\"", availability: "ready" },
+    ],
+    highlight: false,
+    badge: "Gratis",
 };
 
 export const PLANS: readonly Plan[] = [
@@ -131,11 +164,15 @@ export const PLANS: readonly Plan[] = [
 ];
 
 export const PLAN_BY_ID: Record<PlanId, Plan> = {
+  coba: FREE_PLAN,
   dasar: PLANS[0]!,
   plus: PLANS[1]!,
   abadi: PLANS[2]!,
   hemat: PLANS[3]!,
 };
+
+/** Semua paket yang bisa dipilih di editor dan daftar harga: gratis dulu, lalu berbayar. */
+export const ALL_PLANS: readonly Plan[] = [FREE_PLAN, ...PLANS];
 
 export function getPlan(id: PlanId): Plan {
   return PLAN_BY_ID[id];

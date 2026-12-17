@@ -1,4 +1,4 @@
-export const PLAN_IDS = ["dasar", "plus", "abadi", "hemat"] as const;
+export const PLAN_IDS = ["coba", "dasar", "plus", "abadi", "hemat"] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
 
 export type PlanPricing = {
@@ -10,6 +10,12 @@ export type PlanPricing = {
 };
 
 export const PRICING: Record<PlanId, PlanPricing> = {
+  coba: {
+    name: "Coba Gratis",
+    price: 0,
+    activeDays: 1,
+    activeLabel: "aktif 24 jam",
+  },
   dasar: {
     name: "Dasar",
     price: 5000,
@@ -44,6 +50,14 @@ export function getPricing(id: PlanId): PlanPricing {
 export function isPlanId(value: unknown): value is PlanId {
   return typeof value === "string" && PLAN_IDS.includes(value as PlanId);
 }
+
+/** Paket gratis: tidak lewat pembayaran, jatahnya dibatasi per email dan perangkat. */
+export function isFreePlan(id: PlanId): boolean {
+  return PRICING[id].price === 0;
+}
+
+/** Potongan harga dari kode teman (Rp) untuk paket berbayar. */
+export const REFERRAL_DISCOUNT = 2000;
 
 export function formatRupiah(value: number): string {
   return `Rp${value.toLocaleString("id-ID")}`;

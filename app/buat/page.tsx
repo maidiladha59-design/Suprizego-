@@ -74,7 +74,7 @@ export default async function CreatePage({ searchParams }: PageProps) {
             data-selected-plan={selectedPlan.id}
             className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-xl border-[3px] border-ink bg-lime px-3 py-2 text-xs font-bold leading-4"
           >
-            Paket {selectedPlan.name} · {formatRupiah(selectedPlan.price)} ·{" "}
+            Paket {selectedPlan.name} · {selectedPlan.price === 0 ? "Gratis" : formatRupiah(selectedPlan.price)} ·{" "}
             {selectedPlan.activeLabel}
           </p>
         ) : null}
