@@ -18,6 +18,7 @@ export function PageTranslator() {
     const attrOriginals = new WeakMap<Element, Map<string, string>>();
     const touchedText = new Set<Text>();
     const touchedEls = new Set<Element>();
+    let titleOriginal: string | undefined;
     let busy = false;
     let cancelled = false;
     let observer: MutationObserver | undefined;
@@ -66,7 +67,18 @@ export function PageTranslator() {
       }
     }
 
+    function applyTitle() {
+      const current = document.title;
+      const out = current ? translate(current) : null;
+      if (out && out !== current) {
+        titleOriginal ??= current;
+        document.title = out;
+      }
+    }
+
     function restore() {
+      if (titleOriginal !== undefined) document.title = titleOriginal;
+      titleOriginal = undefined;
       for (const node of touchedText) {
         const original = textOriginals.get(node);
         if (original !== undefined) node.nodeValue = original;
@@ -84,6 +96,7 @@ export function PageTranslator() {
       if (cancelled) return;
       translate = dictionary.translate;
       walk(document.body);
+      applyTitle();
       observer = new MutationObserver((mutations) => {
         if (busy) return;
         busy = true;

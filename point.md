@@ -155,3 +155,11 @@ Pasang setelah Revision-77.zip.
 - Berkas: lib/cleanup.ts, lib/cleanup-rules.ts, app/api/cron/cleanup/route.ts, vercel.json, .env.example
 - Status: aturan hapus diuji dengan Node (7 kasus); belum di-build dan belum dijalankan di Vercel.
 - File gabungan: Revision-80-gabungan.zip (Revision 77-80), basis SuprizeGo-14.zip.
+
+## Revision 81 (17 Des 2026) - sisa teks Indonesia di mode English
+Temuan: tangkapan layar user (jokes bot masih Indonesia, daftar isi Privasi campur) berasal dari build lama. Di SuprizeGo-15.zip, bot Inggris dan kamus Privasi/Syarat sudah benar (diuji dengan Node: "Tell me a joke" dijawab jokes Inggris, semua teks Privasi dan Syarat punya terjemahan). Kemungkinan besar build Revision 77-80 belum terpasang di Vercel (cek log build) atau gagal build lalu Vercel tetap memakai versi lama.
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Sisa teks Indonesia | Ditambah terjemahan: "Sedang mengetik...", label tutup chat, "Customer Service SuprizeGo", deskripsi halaman Privasi dan Syarat | lib/site-en-3.ts |
+| Judul tab browser | Judul tab (mis. "Kebijakan Privasi") ikut diterjemahkan saat English dan dikembalikan saat Indonesia | components/i18n/page-translator.tsx |
+Cek setelah deploy: buka /privasi dan /bantuan dengan mode English, lalu muat ulang paksa (cache). Status: kamus diuji Node; belum di-build penuh.
