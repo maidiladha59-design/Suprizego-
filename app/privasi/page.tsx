@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
     paragraphs: ["Dari pengirim, saat membuat halaman:"],
     items: [
       "isi halaman: nama penerima dan pengirim, cerita, surat, alasan, pertanyaan, kata terakhir, foto beserta keterangannya, voice note, tanda tangan gambar tangan, pilihan musik, tema, dan permainan;",
-      "alamat email (jika diisi), untuk mengirim tautan halaman setelah pembayaran lunas serta memberi tahu saat halaman pertama kali dibuka, dan tidak ditampilkan ke penerima;",
+      "alamat email (wajib), untuk mengirim tautan halaman setelah pembayaran lunas serta memberi tahu saat halaman pertama kali dibuka, dan tidak ditampilkan ke penerima;",
       "kutipan Papan Abadi (jika diisi) beserta status persetujuan penerima;",
       "data pesanan: paket, nominal, nomor pesanan, metode dan status pembayaran.",
       "untuk paket Coba Gratis: sidik acak (hash) dari email, penanda perangkat di cookie, dan alamat jaringan (IP) yang dipakai membatasi jatah amplop gratis. Kami tidak menyimpan email, penanda, atau IP aslinya di data jatah ini, hanya hash-nya;",
@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
     heading: "Data dari penerima dan teman",
     items: [
       "Saat halaman dibuka, kami mencatat tindakan yang diperlukan agar fitur berjalan, misalnya jawaban penerima dan hasil permainan yang dilaporkan ke pengirim.",
-      "Saat penerima pertama kali mengetuk amplop, kami mencatat waktunya dan, bila pengirim mengisi email, memberi tahu pengirim lewat email.",
+      "Saat penerima pertama kali mengetuk amplop, kami mencatat waktunya dan memberi tahu pengirim lewat email.",
       "Teman yang menulis ucapan memasukkan nama dan pesan, yang akan tampil di halaman penerima.",
       "Penerima yang menyetujui Papan Abadi memicu kutipan pengirim dipajang publik tanpa nama dan foto.",
     ],

@@ -561,8 +561,12 @@ export function EditorWorkspace({
       setCheckoutError("Tulis minimal satu kartu cerita sebelum membayar.");
       return;
     }
-    if (plan.free && !draft.em.trim()) {
-      setCheckoutError("Isi emailmu dulu untuk amplop gratis, supaya tautan kejutannya bisa dikirim ke kamu.");
+    if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(draft.em.trim())) {
+      setCheckoutError(
+        draft.em.trim()
+          ? "Format email belum benar."
+          : "Email wajib diisi, supaya tautan kejutannya bisa dikirim ke kamu.",
+      );
       return;
     }
     if (photos.some((photo) => photo.status !== "ready" || !photo.blob)) {
@@ -877,11 +881,12 @@ export function EditorWorkspace({
                 />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>
-                {plan.free ? "Email kamu (wajib untuk amplop gratis)" : "Email kamu (opsional)"}
+                Email kamu (wajib)
                 <input
                   type="email"
                   inputMode="email"
                   maxLength={120}
+                  required
                   value={draft.em}
                   onChange={(event) => update("em", event.target.value)}
                   autoComplete="email"

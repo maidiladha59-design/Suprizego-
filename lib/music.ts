@@ -1,4 +1,4 @@
-export type MusicMood = "manis" | "kotak" | "tanpa";
+export type MusicMood = "manis" | "kotak" | "ultah" | "romantis" | "lofi" | "ceria" | "piano" | "bintang" | "pesta" | "tanpa";
 
 type PlayingMood = Exclude<MusicMood, "tanpa">;
 
@@ -11,6 +11,13 @@ export type MusicOption = {
 export const MUSIC_OPTIONS: readonly MusicOption[] = [
   { id: "manis", name: "Manis Manja", tagline: "Lembut, bikin senyum sendiri." },
   { id: "kotak", name: "Kotak Musik", tagline: "Kecil, lucu, bikin gemas." },
+  { id: "ultah", name: "Pesta Ulang Tahun", tagline: "Riang, cocok buat hari lahir." },
+  { id: "romantis", name: "Dansa Berdua", tagline: "Irama waltz yang romantis." },
+  { id: "lofi", name: "Santai Lofi", tagline: "Kalem, enak buat baca surat." },
+  { id: "ceria", name: "Langkah Ceria", tagline: "Gaya game jadul yang semangat." },
+  { id: "piano", name: "Piano Rindu", tagline: "Pelan dan menyentuh." },
+  { id: "bintang", name: "Lagu Bintang", tagline: "Berkilau seperti malam cerah." },
+  { id: "pesta", name: "Joget Bareng", tagline: "Heboh buat rayakan sesuatu." },
   { id: "tanpa", name: "Tanpa Musik", tagline: "Senyap, biar kata-katamu yang main." },
 ];
 
@@ -241,8 +248,71 @@ function renderKotak(ctx: OfflineAudioContext, master: AudioNode) {
   }
 }
 
+type ExtraMood = Exclude<PlayingMood, "manis" | "kotak">;
+
+/** Lagu tambahan (karangan sendiri). Angka = nada MIDI; melodi 0 = jeda. */
+type Song = {
+  bpm: number;
+  beats: number; // ketukan per birama
+  chords: readonly (readonly number[])[]; // [bass, nada1, nada2, nada3]
+  arp: readonly number[]; // urutan petikan per birama (indeks 0-2)
+  melody: readonly number[];
+  step: number; // panjang satu nada melodi (ketukan)
+  wave: OscillatorType;
+  kick: readonly number[]; // ketukan yang diberi dentum
+  pad: number;
+};
+
+const C = [36, 60, 64, 67], G = [43, 59, 62, 67], Am = [45, 57, 60, 64], F = [41, 57, 60, 65];
+
+const SONGS: Record<ExtraMood, Song> = {
+  ultah: { bpm: 116, beats: 4, chords: [C, F, G, C], arp: [0, 1, 2, 1, 0, 1, 2, 1], step: 1, wave: "triangle", kick: [0, 2], pad: 0.014,
+    melody: [76, 79, 84, 79, 81, 84, 81, 77, 79, 83, 86, 83, 84, 79, 76, 0] },
+  romantis: { bpm: 92, beats: 3, chords: [C, Am, F, G], arp: [0, 1, 2], step: 1.5, wave: "sine", kick: [0], pad: 0.024,
+    melody: [79, 76, 81, 76, 77, 81, 79, 74] },
+  lofi: { bpm: 72, beats: 4, chords: [F, Am, C, G], arp: [0, 2, 1, 2], step: 2, wave: "sine", kick: [0, 2.5], pad: 0.03,
+    melody: [72, 76, 76, 72, 79, 76, 74, 71] },
+  ceria: { bpm: 132, beats: 4, chords: [C, G, Am, F], arp: [0, 2, 1, 2, 0, 2, 1, 2], step: 0.5, wave: "square", kick: [0, 1, 2, 3], pad: 0.006,
+    melody: [72, 76, 79, 76, 84, 0, 79, 0, 74, 79, 83, 79, 86, 0, 83, 0, 76, 81, 84, 81, 88, 0, 84, 0, 77, 81, 84, 81, 86, 84, 81, 79] },
+  piano: { bpm: 66, beats: 4, chords: [Am, F, C, G], arp: [0, 1, 2, 1, 0, 1, 2, 1], step: 2, wave: "triangle", kick: [], pad: 0.016,
+    melody: [76, 72, 77, 81, 79, 76, 74, 71] },
+  bintang: { bpm: 80, beats: 4, chords: [C, F, Am, G], arp: [0, 1, 2, 1], step: 1, wave: "sine", kick: [], pad: 0.022,
+    melody: [88, 0, 91, 84, 89, 0, 93, 0, 88, 84, 0, 81, 86, 0, 83, 0] },
+  pesta: { bpm: 124, beats: 4, chords: [Am, F, C, G], arp: [0, 0, 2, 0, 1, 0, 2, 1], step: 0.5, wave: "sawtooth", kick: [0, 1, 2, 3], pad: 0.01,
+    melody: [81, 0, 81, 84, 0, 81, 79, 0, 77, 0, 77, 81, 0, 77, 76, 0, 79, 0, 79, 84, 0, 79, 76, 0, 74, 0, 74, 79, 0, 83, 86, 0] },
+};
+
+function songLength(song: Song) {
+  return song.chords.length * song.beats * (60 / song.bpm);
+}
+
+function renderSong(ctx: OfflineAudioContext, master: AudioNode, song: Song) {
+  const beat = 60 / song.bpm;
+  const bright = song.wave === "square" || song.wave === "sawtooth";
+  song.chords.forEach(([bass, ...notes], bar) => {
+    const start = bar * song.beats * beat;
+    for (const note of notes) schedulePad(ctx, master, note, start, song.beats * beat - 0.05, song.pad);
+    schedulePluck(ctx, master, bass, start, song.beats * beat * 0.9, { gain: 0.11, filter: 360 });
+    const gap = (song.beats * beat) / song.arp.length;
+    song.arp.forEach((index, i) => {
+      schedulePluck(ctx, master, notes[index] + 12, start + i * gap, gap * 1.1, { type: "triangle", gain: 0.035, filter: 2400 });
+    });
+    for (const at of song.kick) scheduleKick(ctx, master, start + at * beat, 0.09);
+  });
+  song.melody.forEach((midi, i) => {
+    if (!midi) return;
+    schedulePluck(ctx, master, midi, i * song.step * beat, song.step * beat * 0.95, {
+      type: song.wave,
+      gain: bright ? 0.035 : 0.09,
+      filter: bright ? 2200 : 3600,
+      harmonic: { ratio: 2, gain: 0.14 },
+    });
+  });
+}
+
 function buildOffline(mood: PlayingMood) {
-  const duration = mood === "manis" ? 16 * (60 / 96) : 12 * (60 / 84);
+  const duration =
+    mood === "manis" ? 16 * (60 / 96) : mood === "kotak" ? 12 * (60 / 84) : songLength(SONGS[mood]);
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * SAMPLE_RATE), SAMPLE_RATE);
   const master = ctx.createGain();
   master.gain.value = 3.4;
@@ -256,7 +326,8 @@ function buildOffline(mood: PlayingMood) {
   compressor.connect(ctx.destination);
 
   if (mood === "manis") renderManis(ctx, master);
-  else renderKotak(ctx, master);
+  else if (mood === "kotak") renderKotak(ctx, master);
+  else renderSong(ctx, master, SONGS[mood]);
 
   return ctx.startRendering();
 }

@@ -292,6 +292,22 @@ export const SITE_EN_3: Record<string, string> = {
   "Customer Service SuprizeGo": "SuprizeGo Customer Service",
   "Syarat dan ketentuan penggunaan SuprizeGo: layanan, paket dan masa aktif, pembayaran, konten, Papan Abadi, dan batasan tanggung jawab.": "SuprizeGo terms of use: the service, plans and active period, payment, content, the Eternal Board, and limits of liability.",
   "Kebijakan privasi SuprizeGo: data yang kami kumpulkan, tujuan penggunaan, pihak ketiga, masa simpan, keamanan, dan hak kamu atas data pribadi.": "SuprizeGo privacy policy: the data we collect, how we use it, third parties, retention, security, and your rights over your personal data.",
+  "Email kamu (wajib)": "Your email (required)",
+  "Email wajib diisi, supaya tautan kejutannya bisa dikirim ke kamu.": "Email is required so the surprise link can be sent to you.",
+  "Pesta Ulang Tahun": "Birthday Party",
+  "Riang, cocok buat hari lahir.": "Cheerful, made for birthdays.",
+  "Dansa Berdua": "Dance for Two",
+  "Irama waltz yang romantis.": "A romantic waltz.",
+  "Santai Lofi": "Lofi Chill",
+  "Kalem, enak buat baca surat.": "Calm, nice for reading a letter.",
+  "Langkah Ceria": "Happy Steps",
+  "Gaya game jadul yang semangat.": "Upbeat retro game style.",
+  "Piano Rindu": "Longing Keys",
+  "Pelan dan menyentuh.": "Slow and touching.",
+  "Lagu Bintang": "Star Song",
+  "Berkilau seperti malam cerah.": "Sparkling like a clear night.",
+  "Joget Bareng": "Dance Along",
+  "Heboh buat rayakan sesuatu.": "Lively, for celebrating.",
 };
 
 const MONTHS: [string, string][] = [

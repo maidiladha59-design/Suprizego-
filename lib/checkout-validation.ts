@@ -191,8 +191,8 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
   }
 
   const senderEmail = readEmail(source.senderEmail);
-  if (plan.free && !senderEmail) {
-    throw new CheckoutError("Isi emailmu dulu untuk amplop gratis, supaya tautan kejutannya bisa dikirim ke kamu.");
+  if (!senderEmail) {
+    throw new CheckoutError("Email wajib diisi, supaya tautan kejutannya bisa dikirim ke kamu.");
   }
   const refCode =
     typeof source.refCode === "string" && /^[0-9a-f]{10}$/.test(source.refCode) ? source.refCode : null;

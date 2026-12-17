@@ -198,3 +198,9 @@ Basis: SuprizeGo-17.zip. Permintaan: halaman tunggu/diproses dibuat lebih bagus 
 | Tanda aman untuk pelanggan | Panel "Tautan resmi dan aman" di halaman selesai; teks WhatsApp berisi kado dan jaminan aman; kartu QR yang diunduh kini 1080x1600 dengan kado dan lencana aman | components/editor/payment-result-view.tsx, components/editor/qr-share-card.tsx |
 Catatan: pakai NEXT_PUBLIC_SITE_URL bila ada (default https://suprizego.us.ci). Teks baru berbahasa Indonesia belum ada terjemahan English. Status: hanya diperiksa sintaks; BELUM di-build dan belum dicoba di HP (sesuai permintaan cepat).
 Cek setelah deploy: (1) buka /selesai?order=... saat pending: maskot, tahap, tombol cek; (2) pesanan gagal: maskot sedih; (3) share link ke WA dengan tambahan ?v=94 (WA menyimpan pratinjau lama), gambar kado muncul; (4) scan QR di gambar pratinjau; (5) unduh kartu QR, lencana aman terlihat.
+
+## Revision 95 (18 Des 2026) - lagu bawaan baru + email wajib
+Basis: SuprizeGo-18.zip.
+- 7 lagu bawaan baru (karangan sendiri, dibuat lewat Web Audio): Pesta Ulang Tahun, Dansa Berdua, Santai Lofi, Langkah Ceria, Piano Rindu, Lagu Bintang, Joget Bareng (lib/music.ts).
+- Email wajib untuk semua paket (gratis dan berbayar), dicek di formulir dan di server; teks privasi dan terjemahan ikut diubah.
+- Status: cek sintaks dan tipe lib/music.ts; BELUM di-build dan belum dicoba di HP.
