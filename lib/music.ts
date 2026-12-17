@@ -292,10 +292,10 @@ function renderSong(ctx: OfflineAudioContext, master: AudioNode, song: Song) {
   song.chords.forEach(([bass, ...notes], bar) => {
     const start = bar * song.beats * beat;
     for (const note of notes) schedulePad(ctx, master, note, start, song.beats * beat - 0.05, song.pad);
-    schedulePluck(ctx, master, bass, start, song.beats * beat * 0.9, { gain: 0.11, filter: 360 });
+    schedulePluck(ctx, master, bass ?? 36, start, song.beats * beat * 0.9, { gain: 0.11, filter: 360 });
     const gap = (song.beats * beat) / song.arp.length;
     song.arp.forEach((index, i) => {
-      schedulePluck(ctx, master, notes[index] + 12, start + i * gap, gap * 1.1, { type: "triangle", gain: 0.035, filter: 2400 });
+      schedulePluck(ctx, master, (notes[index] ?? 60) + 12, start + i * gap, gap * 1.1, { type: "triangle", gain: 0.035, filter: 2400 });
     });
     for (const at of song.kick) scheduleKick(ctx, master, start + at * beat, 0.09);
   });
