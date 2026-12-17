@@ -2027,3 +2027,50 @@ div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
 @media (min-width: 1024px) and (max-height: 799px) { .sg-preview-phone { zoom: 0.73; } }
 @media (min-width: 1024px) and (max-height: 749px) { .sg-preview-phone { zoom: 0.67; } }
 @media (min-width: 1024px) and (max-height: 699px) { .sg-preview-phone { zoom: 0.62; } }
+
+
+/* =====================================================================
+   Revision 94: maskot dan animasi status pembayaran (components/ui/status-mascot.tsx)
+   ===================================================================== */
+.sg-st-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sg-st-body { transform-box: fill-box; transform-origin: 50% 100%; }
+.sg-st-pupil { transform-box: fill-box; transform-origin: center; }
+.sg-st-orbit, .sg-st-spark, .sg-st-tear, .sg-st-z, .sg-st-cloud, .sg-st-qmark { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-st-pop { animation: sg-st-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .sg-st-draw { stroke-dashoffset: 1; animation: sg-st-draw 0.5s 0.35s ease-out forwards; }
+  .sg-st-draw-late { animation-delay: 0.6s; }
+  .sg-st-wait .sg-st-body { animation: sg-st-bob 1.6s ease-in-out infinite; }
+  .sg-st-wait .sg-st-pupil { animation: sg-st-look 3s ease-in-out infinite; }
+  .sg-st-orbit { animation: sg-st-spin 5s linear infinite; }
+  .sg-st-success .sg-st-body { animation: sg-st-hop 0.9s ease-in-out infinite; }
+  .sg-st-spark { animation: sg-st-twinkle 1.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  .sg-st-spark-b { animation-delay: 0.4s; }
+  .sg-st-spark-c { animation-delay: 0.8s; }
+  .sg-st-fail .sg-st-body { animation: sg-st-shake 0.6s 0.2s ease-in-out 3, sg-st-sad 3s 1.8s ease-in-out infinite; }
+  .sg-st-tear { animation: sg-st-tear 1.6s ease-in infinite; }
+  .sg-st-tear-late { animation-delay: 0.8s; }
+  .sg-st-cloud { animation: sg-st-bob 2.4s ease-in-out infinite; }
+  .sg-st-expired .sg-st-body { animation: sg-st-breathe 3.2s ease-in-out infinite; }
+  .sg-st-z { animation: sg-st-zfloat 2.4s ease-in-out infinite; }
+  .sg-st-lost .sg-st-body { animation: sg-st-tilt 2.6s ease-in-out infinite; }
+  .sg-st-lost .sg-st-pupil { animation: sg-st-look 2.2s ease-in-out infinite; }
+  .sg-st-qmark { animation: sg-st-bob 1.8s ease-in-out infinite; }
+  .sg-st-step-on { animation: sg-st-blink 1.2s ease-in-out infinite; }
+  .sg-st-confetti { animation: sg-st-confetti 1.8s ease-out both; }
+}
+@keyframes sg-st-pop { 0% { transform: scale(0.2) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes sg-st-draw { to { stroke-dashoffset: 0; } }
+@keyframes sg-st-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes sg-st-look { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(4px, -2px); } 50% { transform: translate(-4px, 1px); } 75% { transform: translate(2px, 3px); } }
+@keyframes sg-st-spin { to { transform: rotate(360deg); } }
+@keyframes sg-st-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 35% { transform: translateY(-16px) scale(0.97, 1.04); } 60% { transform: translateY(0) scale(1.05, 0.94); } }
+@keyframes sg-st-twinkle { 0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.5; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
+@keyframes sg-st-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes sg-st-sad { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(3px) rotate(-1.5deg); } }
+@keyframes sg-st-tear { 0% { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes sg-st-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+@keyframes sg-st-zfloat { 0% { transform: translate(0, 6px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translate(8px, -14px); opacity: 0; } }
+@keyframes sg-st-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes sg-st-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes sg-st-confetti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }

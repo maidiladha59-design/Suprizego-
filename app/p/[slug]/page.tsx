@@ -29,16 +29,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description:
-      "Sebuah kejutan personal menantimu. Buka halamannya untuk membaca cerita, melihat kenangan, dan suratnya.",
+      "🎁 Ada kejutan buat kamu! Tautan resmi SuprizeGo, aman dibuka (bukan phishing). Buka untuk membaca cerita, melihat kenangan, dan suratnya.",
     robots: { index: false, follow: false, nocache: true },
     referrer: "no-referrer",
     openGraph: {
       title,
       description:
-        "Sebuah kejutan personal menantimu. Buka halamannya untuk membaca cerita, melihat kenangan, dan suratnya.",
+        "🎁 Ada kejutan buat kamu! Tautan resmi SuprizeGo, aman dibuka (bukan phishing). Buka untuk membaca cerita, melihat kenangan, dan suratnya.",
       type: "website",
       locale: "id_ID",
     },
+    twitter: { card: "summary_large_image", title, description: "Ada kejutan buat kamu! Tautan resmi SuprizeGo, aman dibuka." },
   };
 }
 

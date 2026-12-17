@@ -186,3 +186,15 @@ Env baru (opsional): FREE_CLAIM_SECRET (acak panjang).
 Status: logika murni dan jatah (dengan Blob tiruan) diuji Node; tsc tanpa error baru yang relevan, tapi BELUM di-build penuh atau dicoba di HP.
 Cek setelah deploy: (1) buat amplop Coba Gratis dengan email baru, harus langsung ke /selesai; (2) ulangi dengan email sama, harus ditolak; (3) buka halaman penerima, tanda SuprizeGo muncul; (4) klik tombol ajakan, banner kode teman muncul di editor, bayar paket Dasar harus Rp3.000; (5) setelah 24 jam, foto hilang setelah cron.
 Belum: upgrade di tempat (saat ini membuat halaman Plus baru), hadiah untuk pengirim kode.
+
+## Revision 94 (18 Des 2026) - status pembayaran beranimasi + pratinjau link kado
+Basis: SuprizeGo-17.zip. Permintaan: halaman tunggu/diproses dibuat lebih bagus (animasi centang, keterangan berhasil/gagal, maskot sesuai ekspresi), dan pratinjau saat share link kejutan diberi gambar kado + QR + tanda aman (bukan phishing) agar penerima penasaran dan yakin.
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Maskot beranimasi | Si Amplop dengan 5 ekspresi: menunggu (mata melirik, titik berputar), berhasil (mata senyum, melompat, bintang berkilau), gagal (menangis, bergetar, awan petir), kedaluwarsa (tidur, zZ), tidak ditemukan (bingung, tanda tanya). Animasi CSS murni, mati otomatis bila perangkat meminta gerak dikurangi. Centang dan silang cap tergambar sendiri | components/ui/status-mascot.tsx, app/globals.css |
+| Halaman diproses | Maskot menunggu, lencana "Sedang diproses", 3 tahap (dikirim, menunggu konfirmasi, disiapkan), tombol "Cek status sekarang", catatan bila >45 detik. Tetap cek otomatis tiap 4 detik | components/editor/payment-result-view.tsx |
+| Berhasil / gagal | Berhasil: maskot senang + centang animasi + confetti + lencana "Berhasil". Gagal: maskot sedih + silang + lencana "Gagal" + penjelasan penyebab + "Coba bayar lagi" + tautan CS. Kedaluwarsa dan tidak ditemukan punya maskot sendiri | components/editor/payment-result-view.tsx |
+| Gambar share link | Gambar pratinjau per kejutan (1200x630): kado besar, QR yang bisa dipindai, lencana "LINK AMAN, bukan phishing, tanpa minta password", domain. Gambar tidak memuat nama penerima. Deskripsi pratinjau diberi tanda aman; ditambah twitter card besar | app/p/[slug]/opengraph-image.tsx, app/p/[slug]/page.tsx |
+| Tanda aman untuk pelanggan | Panel "Tautan resmi dan aman" di halaman selesai; teks WhatsApp berisi kado dan jaminan aman; kartu QR yang diunduh kini 1080x1600 dengan kado dan lencana aman | components/editor/payment-result-view.tsx, components/editor/qr-share-card.tsx |
+Catatan: pakai NEXT_PUBLIC_SITE_URL bila ada (default https://suprizego.us.ci). Teks baru berbahasa Indonesia belum ada terjemahan English. Status: hanya diperiksa sintaks; BELUM di-build dan belum dicoba di HP (sesuai permintaan cepat).
+Cek setelah deploy: (1) buka /selesai?order=... saat pending: maskot, tahap, tombol cek; (2) pesanan gagal: maskot sedih; (3) share link ke WA dengan tambahan ?v=94 (WA menyimpan pratinjau lama), gambar kado muncul; (4) scan QR di gambar pratinjau; (5) unduh kartu QR, lencana aman terlihat.
