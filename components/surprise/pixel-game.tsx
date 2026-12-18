@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { beep } from "@/lib/pixel-sound";
+import { Petualangan } from "@/components/surprise/pixel-adventure";
+import { beep, isMuted, loadMuted, setMuted, startBgm, stopBgm } from "@/lib/pixel-sound";
 import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "labirin" | "tangkap" | "kembar" | "harta";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta";
 
 function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
   return (
@@ -18,6 +19,7 @@ function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
 }
 
 const TITLE: Record<PixelKind, [string, string]> = {
+  petualangan: ["Petualangan 8-Bit", "Lari, lompati rintangan, kumpulkan benda, capai hadiahnya."],
   labirin: ["Labirin Surat", "Antar tokohmu ke ujung labirin."],
   tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
   kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
@@ -171,24 +173,49 @@ function Harta({ onWin, t, theme }: GameProps) {
   );
 }
 
-const GAMES = { labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
+const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
 
 type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void };
 
 export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone }: Props) {
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
   const Game = GAMES[kind];
-  const [name, hint] = TITLE[kind];
+  const [name, baseHint] = TITLE[kind];
   const theme = pixelTheme(moment, specialDay);
+  const hint = kind === "petualangan" ? theme.intro : baseHint;
+  const [muted, setMutedState] = useState(false);
+  useEffect(() => {
+    setMutedState(loadMuted());
+    return () => stopBgm();
+  }, []);
+  useEffect(() => {
+    if (phase === "play") startBgm(theme.mood);
+    else stopBgm();
+  }, [phase, theme.mood]);
+  function toggleSound() {
+    const next = !isMuted();
+    setMuted(next);
+    setMutedState(next);
+    if (!next) beep("klik");
+  }
   const win = useRef(() => {
     beep("menang");
     setPhase("won");
   }).current;
 
   return (
-    <div style={{ backgroundColor: theme.bg }} className="my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
+    <div style={{ backgroundColor: theme.bg }} className="relative my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
       <span className="border-4 border-ink bg-lime px-3 py-1 text-xs font-bold uppercase text-ink shadow-[4px_4px_0_#111]">{t(name)}</span>
       <span className="mt-2 text-[11px] font-bold uppercase">{t(theme.label)}</span>
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-pressed={muted}
+        aria-label={muted ? t("Nyalakan suara") : t("Matikan suara")}
+        className="absolute right-3 top-3 border-4 border-ink bg-paper px-2 py-1 text-xs font-bold text-ink shadow-[3px_3px_0_#111]"
+      >
+        {muted ? "🔇" : "🔊"}
+      </button>
       {phase === "title" ? (
         <>
           <p className="mt-4 text-xs font-bold uppercase">{t("Ada titipan buat…")}</p>
@@ -201,7 +228,7 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
         </>
       ) : phase === "play" ? (
         <>
-          <p className="my-3 max-w-[260px] text-xs font-bold">{t(hint)}</p>
+          <p className="my-2 max-w-[260px] text-xs font-bold">{t(hint)}</p>
           <Game onWin={win} t={t} theme={theme} />
         </>
       ) : (
