@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { beep, isMuted, setMuted } from "@/lib/pixel-sound";
 import { sfx } from "@/lib/scene-sound";
-import { SCENE_STORY, storyNotes, type SceneKind } from "@/lib/scene-story";
+import { getSceneStory, sceneSecret, storyNotesFor, type SceneKind } from "@/lib/scene-story";
+import { vaultDigits } from "@/lib/vault-code";
 import { pixelTheme } from "@/lib/pixel-themes";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
@@ -27,6 +28,8 @@ type Props = {
   specialDay?: string | null;
   recipient: string;
   notes?: readonly string[];
+  /** Kode brankas 3 angka (hanya dipakai game Brankas Surat). */
+  vaultCode?: string | null;
   t: (text: string) => string;
   onTap: () => void;
   onDone: () => void;
@@ -103,7 +106,7 @@ function EnvelopePull({ onPulled, label }: { onPulled: () => void; label: string
   );
 }
 
-function SecretEnvelope({ t, onCut, recipient }: { t: (s: string) => string; onCut: () => void; recipient: string }) {
+function SecretEnvelope({ t, onCut, recipient, title, drag: dragLabel }: { t: (s: string) => string; onCut: () => void; recipient: string; title: string; drag: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
   const drag = useRef(false);
@@ -129,7 +132,7 @@ function SecretEnvelope({ t, onCut, recipient }: { t: (s: string) => string; onC
       <div className="max-h-full w-full overflow-y-auto border-4 border-[#FF9DB8] bg-[#FFEFD8] p-1 shadow-[0_0_0_4px_#2A1B3D]">
         <div className="border-4 px-3 py-6" style={{ borderColor: PLUM }}>
           <Heart className="mx-auto h-9" />
-          <p className="mt-3 text-sm font-bold" style={{ color: "#7a3f5c" }}>{t("Amplop rahasia")}</p>
+          <p className="mt-3 text-sm font-bold" style={{ color: "#7a3f5c" }}>{t(title)}</p>
           <div
             ref={track}
             onPointerDown={(e) => {
@@ -158,7 +161,7 @@ function SecretEnvelope({ t, onCut, recipient }: { t: (s: string) => string; onC
             </div>
           </div>
           <p className="mt-4 text-sm font-bold" style={{ color: PLUM }}>
-            {t("Geser gunting di sepanjang lipatan")} →
+            {t(dragLabel)} →
           </p>
           <p data-no-translate className="mt-1 text-xs font-bold" style={{ color: "#7a3f5c" }}>{recipient}</p>
         </div>
@@ -167,10 +170,12 @@ function SecretEnvelope({ t, onCut, recipient }: { t: (s: string) => string; onC
   );
 }
 
-export function SceneStage({ kind, moment, specialDay, recipient, notes, t, onTap, onDone, hideSound = false }: Props) {
-  const story = SCENE_STORY[kind];
+export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCode, t, onTap, onDone, hideSound = false }: Props) {
+  const story = useMemo(() => getSceneStory(kind, moment, specialDay ?? null), [kind, moment, specialDay]);
+  const secret = sceneSecret(specialDay ? "pengakuan" : moment);
   const theme = pixelTheme(moment, specialDay ?? null);
-  const list = useMemo(() => storyNotes(kind, recipient, notes), [kind, recipient, notes]);
+  const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
+  const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
   const [phase, setPhase] = useState<Phase>("intro");
   const [open, setOpen] = useState<number | null>(null);
   const [read, setRead] = useState<number[]>([]);
@@ -203,25 +208,25 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, t, onTa
 
   const caption =
     phase === "intro"
-      ? `${t("Untuk")} ${recipient}\n${t("Tarik amplopnya ke bawah")} ↓`
+      ? `${t("Untuk")} ${recipient}\n${t(secret.pullHint)} ↓`
       : phase === "play"
         ? t(story.hint)
         : phase === "notes"
           ? `${read.length}/${list.length} ${t(story.noteLabel.toLowerCase())} ${t("dibaca")}\n${t(story.shelf)}`
-          : t("Geser gunting di sepanjang lipatan") + " →";
+          : t(secret.drag) + " →";
 
   const overlay: ReactNode =
     phase === "intro" ? (
       <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/45">
         <h2
-          className="absolute inset-x-0 top-[30%] px-3 font-display uppercase leading-[0.92]"
-          style={{ fontSize: "clamp(2.3rem, 14vw, 4.4rem)", textShadow: SHADOW_TITLE }}
+          className="sg-scene-title absolute inset-x-0 top-[30%] px-3 font-display uppercase leading-[0.92]"
+          style={{ textShadow: SHADOW_TITLE }}
         >
           <span className="block text-[#FFF4E0]">{t(story.title[0])}</span>
           <span className="block text-[#FFC857]">{t(story.title[1])}</span>
         </h2>
         <EnvelopePull
-          label={t("Tarik amplop")}
+          label={t(secret.pull)}
           onPulled={() => {
             sfx("page");
             onTap();
@@ -262,36 +267,41 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, t, onTa
       </div>
     ) : phase === "secret" ? (
       <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/60">
-        <SecretEnvelope t={t} recipient={recipient} onCut={() => onDone()} />
+        <SecretEnvelope t={t} recipient={recipient} title={secret.title} drag={secret.drag} onCut={() => onDone()} />
       </div>
     ) : null;
 
   return (
     <div
-      className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden text-center font-mono"
+      className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden text-center font-mono"
       style={{ background: `linear-gradient(#2b1a3f, color-mix(in srgb, ${theme.color} 16%, #170f22))` }}
     >
-      <div className="relative mx-auto w-full shrink-0" style={{ width: "min(100%, calc((100dvh - 300px) * 0.8333))" }}>
-        <Game onWin={onWin} t={t} theme={theme} />
-        <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
-          {overlay}
-          <SceneMascot pet={story.pet} interactive={phase !== "play"} className="absolute left-[30%] top-[10%] z-10 w-[36%]" />
+      {/* Adegan selalu muat utuh di ruang yang tersedia (tanpa digulir): lebarnya mengikuti tinggi kotak. */}
+      <div className="sg-fit-box relative min-h-0 flex-1">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="sg-fit relative shrink-0">
+            <Game onWin={onWin} t={t} theme={theme} code={code} />
+            <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
+              {overlay}
+              <SceneMascot pet={story.pet} interactive={phase !== "play"} className="absolute left-[30%] top-[10%] z-10 w-[36%]" />
+            </div>
+            {hideSound ? null : (
+              <button
+                type="button"
+                aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
+                onClick={() => {
+                  setMuted(!muted);
+                  setMutedState(!muted);
+                }}
+                className="absolute right-2 top-2 z-20 flex size-11 items-center justify-center rounded-full border-[3px] border-[#FFC857] bg-[#1d1226] text-[#FFC857]"
+              >
+                <SpeakerIcon muted={muted} className="size-6" />
+              </button>
+            )}
+          </div>
         </div>
-        {hideSound ? null : (
-          <button
-            type="button"
-            aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
-            onClick={() => {
-              setMuted(!muted);
-              setMutedState(!muted);
-            }}
-            className="absolute right-2 top-2 z-20 flex size-11 items-center justify-center rounded-full border-[3px] border-[#FFC857] bg-[#1d1226] text-[#FFC857]"
-          >
-            <SpeakerIcon muted={muted} className="size-6" />
-          </button>
-        )}
       </div>
-      <p className="mx-auto w-full max-w-[420px] shrink-0 whitespace-pre-line px-4 py-4 text-sm font-bold leading-relaxed text-[#FFD36B]">{caption}</p>
+      <p className="mx-auto min-h-[3.25rem] w-full max-w-[420px] shrink-0 whitespace-pre-line px-4 py-2 text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
     </div>
   );
 }

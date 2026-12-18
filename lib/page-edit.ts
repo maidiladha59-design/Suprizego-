@@ -4,6 +4,7 @@ import { CheckoutError, parseCheckoutPayload } from "./checkout-validation";
 import { isValidEditToken } from "./edit-token";
 import { sendOpenedNotification } from "./email/opened-notification";
 import { isBlobPath, signBlob } from "./media";
+import { normalizeVaultCode } from "./vault-code";
 import { isMomentId, type MomentId } from "./moments";
 import type { MusicMood } from "./music";
 import { getPlan, isPlanId, type PlanId } from "./plans";
@@ -29,6 +30,8 @@ export type EditValues = {
   motif: string;
   envelopeColor: string;
   opener?: string;
+  vaultCode: string;
+  anonymous: boolean;
   musicMood: MusicMood;
   spotifyUrl: string;
 };
@@ -153,6 +156,8 @@ export async function loadEditablePage(slug: string, token: unknown): Promise<Ed
         motif: text(data.motif, 20),
         envelopeColor: text(data.envelopeColor, 20),
         opener: text(data.opener, 20),
+        vaultCode: normalizeVaultCode(data.vaultCode) ?? "",
+        anonymous: data.anonymous === true,
         musicMood: (text(data.musicMood, 10) || "manis") as MusicMood,
         spotifyUrl: text(data.spotifyUrl, 200),
       },
@@ -192,6 +197,8 @@ export async function applyEdit(slug: string, token: unknown, input: unknown): P
       motif: body.motif,
       envelopeColor: body.envelopeColor,
       opener: body.opener,
+      vaultCode: body.vaultCode,
+      anonymous: body.anonymous,
       // Hari Spesial tidak diubah lewat edit; nilai lama dipertahankan di bawah.
       specialDay: null,
       musicMood: body.musicMood,
@@ -222,6 +229,8 @@ export async function applyEdit(slug: string, token: unknown, input: unknown): P
       motif: payload.motif,
       envelopeColor: payload.envelopeColor,
       opener: payload.opener,
+      vaultCode: payload.vaultCode,
+      anonymous: payload.anonymous,
     };
 
     const supabase = getSupabaseAdmin();

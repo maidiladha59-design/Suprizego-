@@ -117,24 +117,24 @@ export function DesignDemoModal({
         aria-modal="true"
         aria-label={`Demo ${categoryLabel}`}
         onClick={(event) => event.stopPropagation()}
-        className="flex h-[94dvh] w-full max-w-md flex-col md:h-[min(880px,92dvh)] overflow-hidden rounded-t-[1.75rem] border-4 border-ink bg-paper md:rounded-[1.75rem]"
+        className="flex h-dvh w-full max-w-md flex-col overflow-hidden border-4 border-ink bg-paper md:h-[min(860px,96dvh)] md:rounded-[1.75rem]"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">Demo interaktif</p>
-            <h2 className="font-display text-3xl uppercase leading-none text-ink">{categoryLabel}</h2>
+        <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Demo interaktif</p>
+            <h2 className="truncate font-display text-xl uppercase leading-none text-ink">{categoryLabel}</h2>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={restart} aria-label="Ulangi demo" className="size-11 rounded-xl border-[3px] border-ink bg-paper text-xl text-ink shadow-[3px_3px_0_#111]">
+            <button type="button" onClick={restart} aria-label="Ulangi demo" className="size-9 rounded-lg border-[3px] border-ink bg-paper text-lg text-ink shadow-[2px_2px_0_#111]">
               ↺
             </button>
-            <button type="button" onClick={onClose} aria-label="Tutup demo" className="size-11 rounded-xl border-[3px] border-ink bg-pink text-xl text-ink shadow-[3px_3px_0_#111]">
+            <button type="button" onClick={onClose} aria-label="Tutup demo" className="size-9 rounded-lg border-[3px] border-ink bg-pink text-lg text-ink shadow-[2px_2px_0_#111]">
               ×
             </button>
           </div>
         </div>
 
-        <div role="tablist" aria-label="Desain" className="flex gap-2 overflow-x-auto border-y-4 border-ink bg-paper px-3 py-3">
+        <div role="tablist" aria-label="Desain" className="flex shrink-0 gap-2 overflow-x-auto border-y-4 border-ink bg-paper px-3 py-1.5">
           {items.map((entry) => (
             <button
               key={entry.id}
@@ -145,7 +145,7 @@ export function DesignDemoModal({
                 setActiveId(entry.id);
                 restart();
               }}
-              className={`shrink-0 whitespace-nowrap rounded-xl border-[3px] border-ink px-3 py-2 text-sm font-bold text-ink ${entry.id === item.id ? "bg-lime shadow-[3px_3px_0_#111]" : "bg-white"}`}
+              className={`shrink-0 whitespace-nowrap rounded-lg border-[3px] border-ink px-2.5 py-1 text-xs font-bold text-ink ${entry.id === item.id ? "bg-lime shadow-[3px_3px_0_#111]" : "bg-white"}`}
             >
               {entry.name}
             </button>
@@ -162,9 +162,9 @@ export function DesignDemoModal({
               setMuted(!muted);
               setMutedState(!muted);
             }}
-            className="absolute right-3 top-3 z-30 flex size-11 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
+            className="absolute left-2 top-2 z-30 flex size-9 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
           >
-            <SpeakerIcon muted={muted} className="size-6" />
+            <SpeakerIcon muted={muted} className="size-5" />
           </button>
           <div className={`relative flex min-h-0 flex-1 flex-col ${isSceneKind(item.opener) ? "" : "pt-1"}`}>
             <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} />
@@ -180,10 +180,10 @@ export function DesignDemoModal({
           </div>
         </div>
 
-        <div className="border-t-4 border-ink bg-paper p-3">
+        <div className="shrink-0 border-t-4 border-ink bg-paper p-2">
           <Link
             href={buildHref(item)}
-            className="flex w-full items-center justify-center rounded-2xl border-4 border-ink bg-ink px-4 py-3.5 font-display text-base uppercase tracking-[0.04em] text-paper shadow-[4px_4px_0_#b6f22e]"
+            className="flex w-full items-center justify-center rounded-xl border-4 border-ink bg-ink px-4 py-2.5 font-display text-sm uppercase tracking-[0.04em] text-paper shadow-[4px_4px_0_#b6f22e]"
           >
             Bikin pakai ini →
           </Link>

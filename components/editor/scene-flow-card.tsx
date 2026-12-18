@@ -1,16 +1,17 @@
-import { SCENE_STORY, isSceneKind, storyNotes } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, sceneSecret, storyNotesFor } from "@/lib/scene-story";
 
-/** Alur bikin khusus game: menunjukkan urutan yang akan dialami penerima, beda dari versi amplop. */
-export function SceneFlowCard({ opener, reasons }: { opener: string; reasons: readonly string[] }) {
+/** Alur bikin khusus game: menunjukkan urutan yang akan dialami penerima, beda dari versi amplop dan beda tiap tema. */
+export function SceneFlowCard({ opener, reasons, moment }: { opener: string; reasons: readonly string[]; moment: string }) {
   if (!isSceneKind(opener)) return null;
-  const story = SCENE_STORY[opener];
-  const count = storyNotes(opener, "", reasons).length;
+  const story = getSceneStory(opener, moment);
+  const secret = sceneSecret(moment);
+  const count = storyNotesFor(story, "", reasons).length;
   const own = reasons.some((item) => item.trim());
   const steps = [
-    ["Tarik amplop", `Layar judul ${story.title.join(" ")} muncul, penerima menarik amplopnya.`],
+    [secret.pull, `Layar judul ${story.title.join(" ")} muncul, penerima menarik amplopnya.`],
     ["Main game", story.hint],
-    [`Baca ${count} ${story.noteLabel.toLowerCase()}`, own ? "Isinya diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan. Tulis kolom Alasan untuk menggantinya."],
-    ["Gunting amplop rahasia", "Penerima menggeser gunting di sepanjang lipatan."],
+    [`Baca ${count} ${story.noteLabel.toLowerCase()}`, own ? "Isinya diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan tema ini. Tulis kolom Alasan untuk menggantinya."],
+    [secret.title, secret.drag + "."],
     ["Surat, foto, dan pertanyaan", "Lanjut ke isi suratmu seperti biasa."],
   ] as const;
   return (

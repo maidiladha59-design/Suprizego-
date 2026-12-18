@@ -9,7 +9,7 @@ export const H = 192;
 
 export type Ctx = CanvasRenderingContext2D;
 export type Pt = { x: number; y: number };
-export type SceneOpts = { current: { onWin: () => void; theme: PixelTheme } };
+export type SceneOpts = { current: { onWin: () => void; theme: PixelTheme; code: readonly number[] } };
 export type SceneSetup = (c: Ctx, canvas: HTMLCanvasElement, to: (e: PointerEvent) => Pt, opts: SceneOpts) => () => void;
 
 export function rect(c: Ctx, color: string, x: number, y: number, w: number, h: number) {
@@ -111,14 +111,14 @@ export function loop(step: (dt: number, t: number) => void): () => void {
   return () => window.cancelAnimationFrame(raf);
 }
 
-type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme };
+type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme; code?: readonly number[] };
 
 /** Kanvas adegan: menyiapkan loop game sekali, lalu membersihkannya saat ditutup. */
-export function SceneCanvas({ aria, caption, setup, onWin, theme }: CanvasProps) {
+export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3] }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const opts = useRef({ onWin, theme });
+  const opts = useRef({ onWin, theme, code });
   useEffect(() => {
-    opts.current = { onWin, theme };
+    opts.current = { onWin, theme, code };
   });
   useEffect(() => {
     const canvas = ref.current;

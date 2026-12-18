@@ -1,6 +1,8 @@
 "use client";
 
-import { OPENERS, normalizeOpener } from "@/lib/openers";
+import { normalizeOpener } from "@/lib/openers";
+import { GamePicker } from "@/components/editor/game-picker";
+import { DEFAULT_VAULT_CODE, normalizeVaultCode, randomVaultCode } from "@/lib/vault-code";
 import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
 import { ENVELOPE_COLORS, normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import { useEffect, useRef, useState } from "react";
@@ -54,6 +56,10 @@ type Draft = {
   dt: string;
   q: string;
   note: string;
+  /** Kode brankas 3 angka (hanya untuk game Brankas Surat). */
+  vc?: string;
+  /** Kirim anonim: nama tersembunyi sampai penerima menebak atau menjawab. */
+  anon?: boolean;
   openAt?: string;
   slug: string;
   story: string[];
@@ -94,6 +100,8 @@ function PreviewPhone({
   motif,
   envelopeColor,
   opener,
+  vaultCode,
+  anonymous,
   specialDay,
   recipient,
   sender,
@@ -116,6 +124,8 @@ function PreviewPhone({
   motif: string;
   envelopeColor?: string;
   opener?: string;
+  vaultCode?: string | null;
+  anonymous?: boolean;
   specialDay: SpecialDayId | null;
   recipient: string;
   sender: string;
@@ -155,6 +165,9 @@ function PreviewPhone({
     motif,
     envelopeColor,
     opener,
+    vaultCode: normalizeVaultCode(vaultCode),
+    anonymous: anonymous === true,
+    guessLeft: 3,
     specialDay,
     voiceUrl: voice?.url ?? null,
     signatureUrl: signature,
@@ -249,6 +262,8 @@ export function EditorWorkspace({
             rn: typeof stored.rn === "string" ? stored.rn : "",
             dt: typeof stored.dt === "string" ? stored.dt : "",
             q: typeof stored.q === "string" ? stored.q : "",
+            vc: typeof stored.vc === "string" ? stored.vc.replace(/\D/g, "").slice(0, 3) : "",
+            anon: stored.anon === true,
             note: typeof stored.note === "string" ? stored.note.slice(0, 500) : "", board: typeof stored.board === "string" ? stored.board.slice(0, 160) : "", openAt: typeof stored.openAt === "string" ? stored.openAt : "",
             slug: typeof stored.slug === "string" ? cleanSlugInput(stored.slug) : "",
             story: normalizeStory(stored.story),
@@ -616,6 +631,8 @@ export function EditorWorkspace({
         motif: normalizeMotif(draft.motif),
         envelopeColor: normalizeEnvelopeColor(draft.envelopeColor),
         opener: normalizeOpener(draft.opener),
+        vaultCode: normalizeOpener(draft.opener) === "kunci" ? normalizeVaultCode(draft.vc) : null,
+        anonymous: draft.anon === true,
         specialDay: draft.specialDay,
         planId: plan.id,
         musicMood: draft.song,
@@ -727,8 +744,9 @@ export function EditorWorkspace({
   );
 
   const wizard = isSceneKind(normalizeOpener(draft.opener));
-  const hide = (n: number) => (wizard && wizStep !== n ? " hidden" : "");
-  const wizTitles = ["Pilih desain", "Siapa ke siapa", "Cerita & surat", "Paket & selesai"];
+  const wizTitles = ["Untuk siapa", "Cerita & surat", "Foto & tampilan", "Paket & selesai"];
+  /** Mode game: tiap blok tampil hanya di langkahnya. Mode amplop: semua blok tampil (satu halaman). */
+  const only = (...steps: number[]) => (wizard && !steps.includes(wizStep) ? " hidden" : "");
   function goStep(n: number) {
     setWizStep(Math.max(1, Math.min(4, n)));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
@@ -789,16 +807,21 @@ export function EditorWorkspace({
         ) : null}
 
         <div className="mt-6 space-y-6 sm:mt-9">
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(1)}`}>
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(1, 3)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 1
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                Pilih desain
+                {wizard && wizStep === 3 ? "Tampilan" : "Pilih desain"}
               </h2>
             </div>
 
+            <div className={`mt-5${only(1)}`}>
+              <GamePicker moment={moment.id} value={normalizeOpener(draft.opener)} onChange={(id) => update("opener", id)} />
+            </div>
+
+            <div className={only(3).trim()}>
             <div
               role="group"
               aria-label="Pilih desain"
@@ -869,28 +892,13 @@ export function EditorWorkspace({
             {draft.specialDay ? (
               <p className="mt-2 text-xs font-bold">Saat Hari Spesial dipilih, pola mengikuti tema hari itu.</p>
             ) : null}
-
-            <p className="mt-6 text-xs font-bold uppercase">Desain pembuka ({OPENERS.length} pilihan)</p>
-            <div role="group" aria-label="Desain pembuka" className="mt-2 grid gap-2">
-              {OPENERS.map((item) => {
-                const selected = item.id === normalizeOpener(draft.opener);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => update("opener", item.id)}
-                    className={`rounded-xl border-[3px] border-ink px-3 py-2 text-left text-ink ${selected ? "bg-lime shadow-[4px_4px_0_#111]" : "bg-paper"}`}
-                  >
-                    <span className="block font-display text-sm uppercase">{item.name}</span>
-                    <span className="block text-xs font-bold">{item.tagline}</span>
-                  </button>
-                );
-              })}
             </div>
 
-            <SceneFlowCard opener={normalizeOpener(draft.opener)} reasons={draft.reasons} />
+            <div className={only(1).trim()}>
+              <SceneFlowCard opener={normalizeOpener(draft.opener)} reasons={draft.reasons} moment={moment.id} />
+            </div>
 
+            <div className={wizard ? "hidden" : ""}>
             <p className="mt-6 text-xs font-bold uppercase">Warna amplop ({ENVELOPE_COLORS.length} pilihan)</p>
             <div role="group" aria-label="Warna amplop" className="mt-2 grid grid-cols-4 gap-2 p-1.5">
               {ENVELOPE_COLORS.map((color) => {
@@ -915,21 +923,24 @@ export function EditorWorkspace({
               })}
             </div>
             <p className="mt-2 text-xs font-bold">Warna ini dipakai pada amplop yang diketuk penerima. Hari Spesial memakai warna temanya sendiri.</p>
+            </div>
           </section>
 
-          <SpecialDaySection
-            occurrences={specialDays}
-            value={draft.specialDay}
-            onChange={(specialDay) => update("specialDay", specialDay)}
-          />
+          <div className={only(3).trim()}>
+            <SpecialDaySection
+              occurrences={specialDays}
+              value={draft.specialDay}
+              onChange={(specialDay) => update("specialDay", specialDay)}
+            />
+          </div>
 
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(2)}`}>
+          <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 2
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                Siapa ke siapa
+                {wizard ? ["Untuk siapa", "Pesan penutup", "Pengaturan lanjutan", "Kontak & link"][wizStep - 1] : "Siapa ke siapa"}
               </h2>
             </div>
 
@@ -955,6 +966,7 @@ export function EditorWorkspace({
                   className={inputClass}
                 />
               </label>
+              <div className={`sm:col-span-2${only(4)}`}>
               <label className={`${labelClass} sm:col-span-2`}>
                 Email kamu (wajib)
                 <input
@@ -989,9 +1001,35 @@ export function EditorWorkspace({
                   4-30 karakter: huruf kecil, angka, tanda hubung. Kosongkan untuk link acak. Link yang mudah ditebak lebih mudah dibuka orang lain.
                 </span>
               </label>
+              </div>
             </div>
 
-            <label className={`${labelClass} mt-4 block`}>
+            {normalizeOpener(draft.opener) === "kunci" ? (
+              <div className={`${labelClass} mt-4 block${only(1)}`}>
+                Kode brankas (opsional)
+                <div className="mt-1 flex items-center gap-3">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={3}
+                    value={draft.vc ?? ""}
+                    onChange={(event) => update("vc", event.target.value.replace(/\D/g, "").slice(0, 3))}
+                    placeholder={DEFAULT_VAULT_CODE}
+                    aria-label="Kode brankas 3 angka"
+                    className={`${inputClass} !mt-0 w-24 text-center font-display text-2xl tracking-[0.2em]`}
+                  />
+                  <button type="button" onClick={() => update("vc", randomVaultCode())} className="h-12 rounded-xl border-[3px] border-ink bg-sun px-3 text-xs font-bold uppercase text-ink shadow-[3px_3px_0_#111]">
+                    Acak
+                  </button>
+                </div>
+                <span className="mt-1 block text-[11px] font-bold normal-case leading-4 tracking-normal text-ink-soft">
+                  Pilih 3 angka atau pakai {DEFAULT_VAULT_CODE}. Kodenya terlihat di kertas petunjuk pada brankas, jadi penerima tinggal memutar roda sesuai kertas.
+                </span>
+              </div>
+            ) : null}
+
+            <label className={`${labelClass} mt-4 block${only(1)}`}>
               {config.dateLabel}
               <input
                 type="date"
@@ -1001,7 +1039,7 @@ export function EditorWorkspace({
               />
             </label>
 
-            <label className={`${labelClass} mt-4 block`}>
+            <label className={`${labelClass} mt-4 block${only(1)}`}>
               Pertanyaan besar
               <input
                 type="text"
@@ -1013,7 +1051,22 @@ export function EditorWorkspace({
               />
             </label>
 
-            <label className={`${labelClass} mt-4 block`}>
+            <label className={`mt-4 flex items-start gap-3 rounded-2xl border-[3px] border-ink bg-pink p-3 text-ink${only(1)}`}>
+              <input
+                type="checkbox"
+                checked={draft.anon === true}
+                onChange={(event) => update("anon", event.target.checked)}
+                className="mt-1 size-5 shrink-0 accent-ink"
+              />
+              <span>
+                <span className="block text-sm font-bold">Kirim sebagai anonim (Si Pemalu)</span>
+                <span className="mt-0.5 block text-xs font-bold leading-4">
+                  Namamu tersembunyi sampai penerima menebak benar (3 kesempatan) atau menjawab pertanyaannya. Namamu tetap wajib diisi supaya bisa dibuka.
+                </span>
+              </span>
+            </label>
+
+            <label className={`${labelClass} mt-4 block${only(2)}`}>
               Kata terakhir (opsional)
               <textarea
                 rows={3}
@@ -1026,7 +1079,7 @@ export function EditorWorkspace({
             </label>
 
             {draft.planId === "abadi" || draft.planId === "hemat" ? (
-              <label className={`${labelClass} mt-4 block`}>
+              <label className={`${labelClass} mt-4 block${only(3)}`}>
                 Kutipan untuk Papan Abadi (opsional)
                 <textarea
                   rows={2}
@@ -1042,7 +1095,7 @@ export function EditorWorkspace({
               </label>
             ) : null}
 
-            <label className={`${labelClass} mt-4 block`}>
+            <label className={`${labelClass} mt-4 block${only(3)}`}>
               Kapsul waktu: baru bisa dibuka tanggal (opsional)
               <input
                 type="date"
@@ -1054,7 +1107,7 @@ export function EditorWorkspace({
             </label>
           </section>
 
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(3)}`}>
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(2)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 3
@@ -1112,13 +1165,17 @@ export function EditorWorkspace({
             </div>
           </section>
 
+          <div className={only(2).trim()}>
           <ReasonsSection
             title={REASON_TITLES[moment.id]}
             values={draft.reasons}
             examples={REASON_EXAMPLES[moment.id]}
             onChange={(reasons) => update("reasons", reasons)}
           />
+          </div>
 
+
+          <div className={only(3).trim()}>
           <PhotoSection
             photos={photos}
             maxPhotos={plan.photoLimit}
@@ -1129,14 +1186,20 @@ export function EditorWorkspace({
             onMove={movePhoto}
             onDismissNotices={() => setNotices([])}
           />
+          </div>
 
+
+          <div className={only(3).trim()}>
           <MainBerduaSection
             games={draft.games}
             plan={plan}
             photos={previewPhotos}
             onChange={(games) => update("games", games)}
           />
+          </div>
 
+
+          <div className={only(3).trim()}>
           <MusicSection
             mood={draft.song}
             spotify={plan.spotify ? draft.sp : ""}
@@ -1146,7 +1209,10 @@ export function EditorWorkspace({
               if (plan.spotify) update("sp", sp);
             }}
           />
+          </div>
 
+
+          <div className={only(2).trim()}>
           <LetterSection
             value={draft.letter}
             onChange={(letter) => update("letter", letter)}
@@ -1160,8 +1226,10 @@ export function EditorWorkspace({
             />
             <SenderSignature onChange={setSignature} />
           </LetterSection>
+          </div>
 
-          <div className={hide(4).trim()}>
+
+          <div className={only(4).trim()}>
           <PlanSection
             plan={plan}
             onSelect={selectPlan}
@@ -1200,6 +1268,8 @@ export function EditorWorkspace({
               motif={normalizeMotif(draft.motif)}
               envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
               opener={normalizeOpener(draft.opener)}
+              vaultCode={draft.vc}
+              anonymous={draft.anon}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}
@@ -1234,6 +1304,8 @@ export function EditorWorkspace({
               motif={normalizeMotif(draft.motif)}
               envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
               opener={normalizeOpener(draft.opener)}
+              vaultCode={draft.vc}
+              anonymous={draft.anon}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}

@@ -8,7 +8,7 @@ import {
 } from "@/components/surprise/scene-kit";
 
 /** Lima game 8-bit bergaya adegan penuh. Tiap game punya mekanik dan efek suara sesuai tema. */
-type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };
+type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
 
 const INK = "#111111";
 const PAPER = "#FFF4E0";
@@ -25,7 +25,6 @@ function mix(a: string, b: string, k: number) {
 
 /* ───────────── 1. Pengakuan: Brankas Surat (kunci angka, roda berdetak) ───────────── */
 
-const CODE = [2, 7, 1];
 const WX = [40, 68, 96];
 const WY = 94;
 const WH = 34;
@@ -34,6 +33,9 @@ const STEP = 22;
 const BIRD = ["...bbb.", "..bkbbo", ".bbbbb.", ".bwwwb.", "..y.y.."];
 
 const setupKunci: SceneSetup = (c, canvas, to, opts) => {
+  // Kode brankas diisi pembuat halaman (3 angka); bawaan 1-4-3. Dibekukan saat game dimulai.
+  const CODE = [...opts.current.code].slice(0, 3);
+  while (CODE.length < 3) CODE.push(0);
   const wheels = CODE.map(() => ({ v: 0, disp: 0 }));
   const sparks: Spark[] = [];
   let open = 0;
@@ -228,8 +230,8 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
   };
 };
 
-export function Kunci({ onWin, t, theme }: P) {
-  return <SceneCanvas aria="Game brankas surat: putar roda angka" caption={t("Geser atau ketuk roda angka sampai cocok dengan kode di kertas.")} setup={setupKunci} onWin={onWin} theme={theme} />;
+export function Kunci({ onWin, t, theme, code }: P) {
+  return <SceneCanvas aria="Game brankas surat: putar roda angka" caption={t("Geser atau ketuk roda angka sampai cocok dengan kode di kertas.")} setup={setupKunci} onWin={onWin} theme={theme} code={code} />;
 }
 
 /* ───────────── 2. Ulang Tahun: Pukul Piñata (tongkat, permen berhamburan) ───────────── */

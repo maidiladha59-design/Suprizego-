@@ -27,6 +27,12 @@ export type SurprisePage = {
   motif?: string;
   envelopeColor?: string;
   opener?: string;
+  /** Kode brankas 3 angka untuk game Brankas Surat (null = bawaan). */
+  vaultCode?: string | null;
+  /** Pengirim anonim: senderName dikosongkan dari server sampai ditebak atau dijawab. */
+  anonymous?: boolean;
+  /** Sisa kesempatan menebak nama pengirim anonim (0 sampai 3). */
+  guessLeft?: number;
   specialDay?: SpecialDayId | null;
   voiceUrl?: string | null;
   /** Tanda tangan gambar tangan si pembuat (PNG transparan), atau null. */
@@ -61,6 +67,10 @@ export type StoredSurpriseData = {
   motif?: string;
   envelopeColor?: string;
   opener?: string;
+  vaultCode?: string | null;
+  anonymous?: boolean;
+  /** Jumlah tebakan nama pengirim yang salah (maksimal 3). */
+  anonFails?: number;
   specialDay: SpecialDayId | null;
   voicePath: string | null;
   voiceDuration: number | null;

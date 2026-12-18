@@ -2076,3 +2076,15 @@ div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
 @keyframes sg-st-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes sg-st-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes sg-st-confetti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+/* Game adegan: kotak adegan selalu muat utuh di ruang yang tersedia, tanpa digulir. */
+.sg-fit-box { container-type: size; }
+.sg-fit {
+  width: min(100%, calc((100dvh - 300px) * 0.8333));
+  width: min(100cqw, calc(100cqh * 0.8333));
+  container-type: inline-size;
+}
+.sg-scene-title { font-size: clamp(2rem, 11vw, 3.6rem); }
+@supports (width: 1cqw) {
+  .sg-scene-title { font-size: clamp(1.4rem, 15cqw, 3.4rem); }
+}

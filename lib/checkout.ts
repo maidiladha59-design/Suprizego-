@@ -21,6 +21,10 @@ export type CheckoutPayload = {
   motif: string;
   envelopeColor: string;
   opener?: string;
+  /** Kode brankas 3 angka (game Brankas Surat), atau null untuk kode bawaan. */
+  vaultCode: string | null;
+  /** Kirim anonim: namamu tersembunyi sampai penerima menebak atau menjawab. */
+  anonymous: boolean;
   specialDay: SpecialDayId | null;
   planId: PlanId;
   /** Kode ajakan teman (dari tombol "Bikin juga buat dia"), atau null. */

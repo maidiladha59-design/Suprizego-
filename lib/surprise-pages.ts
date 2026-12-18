@@ -1,4 +1,5 @@
 import { normalizeOpener } from "@/lib/openers";
+import { normalizeVaultCode } from "./vault-code";
 import { normalizeMotif } from "@/lib/motifs";
 import { normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import "server-only";
@@ -107,7 +108,9 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
   const voicePath = validMediaPath(data.voicePath, row.id) ? data.voicePath : null;
   const voiceUrl = voicePath ? await signPath(supabase, voicePath) : null;
   const signaturePath = validMediaPath(data.signaturePath, row.id) ? data.signaturePath : null;
-  const signatureUrl = signaturePath ? await signPath(supabase, signaturePath) : null;
+  // Pengirim anonim: nama dan tanda tangan tidak ikut dikirim ke browser penerima.
+  const anonymous = data.anonymous === true;
+  const signatureUrl = signaturePath && !anonymous ? await signPath(supabase, signaturePath) : null;
 
   return {
     status: "active",
@@ -115,7 +118,10 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       slug: row.slug,
       moment,
       recipientName: readText(data.recipientName, 40) || "Kamu",
-      senderName: readText(data.senderName, 40) || "Pembuat halaman",
+      senderName: anonymous ? null : readText(data.senderName, 40) || "Pembuat halaman",
+      anonymous,
+      guessLeft: anonymous ? Math.max(0, 3 - (typeof data.anonFails === "number" ? Math.floor(data.anonFails) : 0)) : undefined,
+      vaultCode: normalizeVaultCode(data.vaultCode),
       story: readNullableText(data.story, 4000),
       letter: readNullableText(data.letter, 1500),
       photoUrls: photos.map((photo) => photo.url),

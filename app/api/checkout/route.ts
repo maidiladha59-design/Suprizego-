@@ -201,6 +201,8 @@ export async function POST(request: Request) {
       motif: payload.motif,
       envelopeColor: payload.envelopeColor,
       opener: payload.opener,
+      vaultCode: payload.vaultCode,
+      anonymous: payload.anonymous,
       specialDay: payload.specialDay,
       voicePath,
       voiceDuration: payload.voiceDuration,

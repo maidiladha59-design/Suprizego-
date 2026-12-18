@@ -1,4 +1,6 @@
-/** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. */
+import type { MomentId } from "./moments";
+
+/** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
 export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta";
 export type Pet = "cat" | "dog" | "bunny";
 
@@ -151,4 +153,281 @@ export function storyNotes(kind: SceneKind, recipient: string, custom?: readonly
   const own = (custom ?? []).map((item) => item.trim()).filter(Boolean).slice(0, 4);
   if (own.length > 0) return own;
   return SCENE_STORY[kind].notes.map((line) => line.replace("{n}", recipient));
+}
+
+type Override = Partial<SceneStory>;
+
+/** Versi cerita per momen untuk game yang dipakai beberapa momen. Pengakuan memakai cerita dasar di atas. */
+const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>>>> = {
+  labirin: {
+    "ulang-tahun": {
+      title: ["LABIRIN", "PESTA"],
+      hint: "Geser jari ke arah tujuan untuk mengantar tokoh sampai ke kue ulang tahun.",
+      pet: "dog",
+      noteLabel: "Doa",
+      back: "Simpan doanya",
+      shelf: "Ketuk doa yang menyangkut di balon.",
+      notes: [
+        "{n}, kamu berhasil sampai ke kuenya! Pestanya baru mulai.",
+        "Jalan menuju hari ulang tahun memang berkelok, tapi kamu selalu sampai.",
+        "Semoga tiap tikungan tahun ini mempertemukanmu dengan hal-hal baik.",
+        "Sekarang waktunya tiup lilin. Sebut satu harapan, aku ikut mengaminkan.",
+      ],
+    },
+    anniversary: {
+      title: ["JALAN", "BERDUA"],
+      hint: "Geser jari ke arah tujuan. Temani tokoh kecil sampai ke cincin.",
+      pet: "cat",
+      noteLabel: "Kenangan",
+      back: "Simpan kenangan",
+      shelf: "Ketuk kenangan yang tersangkut di lampu taman.",
+      notes: [
+        "{n}, kita sampai di ujung jalan ini, dan aku masih mau jalan lagi bersamamu.",
+        "Jalan kita memang berkelok, tapi tiap belokannya kuingat.",
+        "Kita pernah tersesat, tapi selalu menemukan jalan pulang yang sama: satu sama lain.",
+        "Di ujung jalan ini ada cincin kecil: janji bahwa aku belum selesai denganmu.",
+      ],
+    },
+    "minta-maaf": {
+      title: ["JALAN", "PULANG"],
+      hint: "Geser jari ke arah tujuan. Antar tokoh pulang sampai ke surat maaf.",
+      pet: "bunny",
+      noteLabel: "Maaf",
+      back: "Simpan maafnya",
+      shelf: "Ketuk kertas maaf yang basah kena hujan.",
+      notes: [
+        "{n}, kamu mau berjalan sampai sini, aku berterima kasih untuk itu.",
+        "Aku tersesat karena egoku sendiri, dan jalan pulang ke kamu terasa jauh.",
+        "Hujan ini bukan alasan. Aku yang salah, dan aku mau memperbaikinya.",
+        "Surat di ujung jalan ini isinya jujur. Bacalah pelan-pelan.",
+      ],
+    },
+    wisuda: {
+      title: ["JALAN", "MENUJU TOGA"],
+      hint: "Geser jari ke arah tujuan. Antar wisudawan kecil sampai ke toga.",
+      pet: "dog",
+      noteLabel: "Pesan",
+      back: "Simpan pesan",
+      shelf: "Ketuk pesan yang terselip di rak buku.",
+      notes: [
+        "{n}, jalan menuju toga memang berliku: revisi, begadang, dosen yang susah ditemui.",
+        "Tapi kamu tidak berhenti di satu pun tikungan.",
+        "Hari ini kamu sampai, dan aku ikut bangga dari pinggir lapangan.",
+        "Di ujung jalan ini bukan akhir, tapi pintu ke jalan yang lebih besar.",
+      ],
+    },
+  },
+  tangkap: {
+    "ulang-tahun": {
+      title: ["HUJAN", "BINTANG"],
+      hint: "Geser keranjang, tangkap kado dan bintang harapan yang berjatuhan sampai penuh.",
+      pet: "dog",
+      noteLabel: "Harapan",
+      back: "Simpan harapan",
+      shelf: "Ketuk harapan yang ikut tertangkap.",
+      notes: [
+        "Harapanmu sudah kamu tangkap, {n}. Semoga semuanya jatuh ke tempat yang tepat.",
+        "Satu bintang untuk sehat, satu untuk rezeki, satu untuk tawa.",
+        "Kamu gesit menangkap kejutan, semoga setahun ke depan juga begitu.",
+        "Selamat ulang tahun. Semoga hari ini manisnya awet sampai malam.",
+      ],
+    },
+    anniversary: {
+      title: ["HUJAN", "KENANGAN"],
+      hint: "Geser keranjang, tangkap kenangan yang jatuh satu per satu.",
+      pet: "cat",
+      noteLabel: "Kenangan",
+      back: "Simpan kenangan",
+      shelf: "Ketuk kenangan yang ikut tertangkap.",
+      notes: [
+        "Kenangan kita jatuh satu-satu, {n}, dan kamu menangkapnya semua.",
+        "Ada yang lucu, ada yang canggung, semuanya masih kusimpan rapi.",
+        "Kita nggak sempurna, tapi tiap kenangan itu bikin aku mau lanjut.",
+        "Semoga masih banyak kenangan yang akan jatuh untuk kita tangkap.",
+      ],
+    },
+    "minta-maaf": {
+      title: ["HUJAN", "BUNGA"],
+      hint: "Geser keranjang, tangkap kelopak bunga yang jatuh bersama hujan.",
+      pet: "bunny",
+      noteLabel: "Kelopak",
+      back: "Simpan kelopaknya",
+      shelf: "Ketuk kelopak yang ikut tertangkap.",
+      notes: [
+        "Kelopak ini jatuh bersama hujan, {n}. Semoga bisa menenangkan sedikit.",
+        "Aku tahu kata maaf saja tidak cukup, jadi kutambah bunga.",
+        "Bukan untuk membeli maafmu, hanya untuk bilang aku menyesal.",
+        "Terima kasih sudah mau menangkapnya sampai habis.",
+      ],
+    },
+    wisuda: {
+      title: ["HUJAN", "BUKU"],
+      hint: "Geser topi toga, tangkap buku dan pensil yang berjatuhan.",
+      pet: "dog",
+      noteLabel: "Catatan",
+      back: "Simpan catatan",
+      shelf: "Ketuk catatan yang ikut tertangkap.",
+      notes: [
+        "Buku dan pensil kamu tangkap semuanya, {n}. Begitu juga empat tahun ini.",
+        "Tiap halaman yang jatuh itu satu malam begadang yang akhirnya lunas.",
+        "Kamu menangkap ilmu, teman, dan versi dirimu yang lebih kuat.",
+        "Sekarang saatnya menangkap mimpi berikutnya.",
+      ],
+    },
+  },
+  kembar: {
+    "ulang-tahun": {
+      title: ["KARTU", "PESTA"],
+      hint: "Ketuk kartu, temukan semua 6 pasangan gambar pesta.",
+      pet: "dog",
+      noteLabel: "Kado",
+      back: "Bungkus lagi",
+      shelf: "Ketuk kado yang muncul dari kartu.",
+      notes: [
+        "{n}, kamu menemukan semua pasangan kartunya. Ingatanmu hebat!",
+        "Kita seperti kartu kembar: tiap tahun ada saja yang cocok dan bikin tertawa.",
+        "Satu pasangan satu doa: sehat, rezeki, tawa, dan teman yang tulus.",
+        "Kado paling kecil dariku: terima kasih sudah ada.",
+      ],
+    },
+    anniversary: {
+      title: ["PASANGAN", "SERASI"],
+      hint: "Ketuk kartu, temukan 6 pasangan gambar seperti kita berdua.",
+      pet: "dog",
+      noteLabel: "Pasangan",
+      back: "Simpan pasangan",
+      shelf: "Ketuk pasangan kartu yang sudah cocok.",
+      notes: [
+        "{n}, enam pasangan ketemu. Kita juga begitu: beda gambar, tapi serasi.",
+        "Ada kartu yang butuh dua kali tebakan. Kita juga pernah salah paham dulu.",
+        "Yang kupelajari: cocok itu bukan kebetulan, tapi dirawat.",
+        "Mau jadi pasangan yang cocok lagi tahun depan?",
+      ],
+    },
+    "minta-maaf": {
+      title: ["KARTU", "DAMAI"],
+      hint: "Ketuk kartu, temukan semua 6 pasangan sampai semuanya berdamai.",
+      pet: "bunny",
+      noteLabel: "Pasangan",
+      back: "Simpan pasangan",
+      shelf: "Ketuk pasangan kartu yang sudah damai.",
+      notes: [
+        "{n}, semua pasangan ketemu. Semoga kita juga bisa ketemu di tengah lagi.",
+        "Kadang kita salah tebak satu sama lain, dan itu bikin jarak.",
+        "Aku mau belajar menebak dengan benar: dengar dulu, baru bicara.",
+        "Mau kita mulai dari kartu pertama lagi, pelan-pelan?",
+      ],
+    },
+    wisuda: {
+      title: ["KARTU", "STUDI"],
+      hint: "Ketuk kartu, temukan 6 pasangan gambar kampus dan perjuangan.",
+      pet: "dog",
+      noteLabel: "Nilai",
+      back: "Simpan nilai",
+      shelf: "Ketuk kartu nilai yang sudah cocok.",
+      notes: [
+        "{n}, semua pasangan ketemu. Seperti teori dan praktik yang akhirnya nyambung.",
+        "Dulu rasanya semua kartu terbalik dan nggak ada yang cocok.",
+        "Pelan-pelan kamu hafal polanya, dan sekarang kamu lulus.",
+        "Selamat, sarjana. Boleh bangga sebentar.",
+      ],
+    },
+  },
+  harta: {
+    "ulang-tahun": {
+      title: ["GALI", "KADO"],
+      hint: "Ketuk tanah untuk menggali. Angka = jarak ke kado terdekat. Temukan 3 kado.",
+      pet: "dog",
+      noteLabel: "Kado",
+      back: "Kubur lagi",
+      shelf: "Ketuk kado yang sudah kamu gali.",
+      notes: [
+        "Tiga kado ketemu, {n}! Tapi kamu sendiri hadiah terbaik tahun ini.",
+        "Sengaja kuletakkan berjauhan supaya kamu sabar menggali. Seperti hidup, pelan-pelan juga sampai.",
+        "Isi kadonya cuma satu: doa yang tulus, semoga tahun ini lebih ringan.",
+        "Sudah, sekarang buka suratnya. Pestanya belum selesai.",
+      ],
+    },
+    anniversary: {
+      title: ["PETI", "KENANGAN"],
+      hint: "Ketuk tanah untuk menggali. Angka = jarak ke kenangan terdekat. Temukan 3 kenangan.",
+      pet: "cat",
+      noteLabel: "Kenangan",
+      back: "Kubur lagi",
+      shelf: "Ketuk kenangan yang sudah kamu gali.",
+      notes: [
+        "Tiga kenangan tergali, {n}. Dan semuanya ada kamu di dalamnya.",
+        "Peti ini kukubur supaya kita ingat: yang berharga itu bukan barangnya, tapi waktunya.",
+        "Kalau kita gali lagi tahun depan, semoga isinya lebih banyak.",
+        "Peta ini belum habis. Ayo tambah tahun-tahun berikutnya.",
+      ],
+    },
+    "minta-maaf": {
+      title: ["GALI", "MAAF"],
+      hint: "Ketuk tanah untuk menggali. Angka = jarak ke bunga terdekat. Temukan 3 bunga maaf.",
+      pet: "bunny",
+      noteLabel: "Maaf",
+      back: "Kubur lagi",
+      shelf: "Ketuk bunga yang sudah kamu gali.",
+      notes: [
+        "Tiga bunga maaf ketemu, {n}. Tanahnya basah, tapi bunganya tetap mekar.",
+        "Aku menanam ini sejak malam itu, dan kusiram dengan penyesalan.",
+        "Aku tidak minta semuanya kembali seperti semula, cukup beri aku kesempatan memperbaikinya.",
+        "Sudah, silakan buka suratnya.",
+      ],
+    },
+    wisuda: {
+      title: ["GALI", "IJAZAH"],
+      hint: "Ketuk tanah untuk menggali. Angka = jarak ke toga terdekat. Temukan 3 toga.",
+      pet: "dog",
+      noteLabel: "Toga",
+      back: "Kubur lagi",
+      shelf: "Ketuk toga yang sudah kamu gali.",
+      notes: [
+        "Tiga toga tergali, {n}. Dan yang keempat akhirnya ada di kepalamu.",
+        "Semua yang kamu kubur dengan sabar akhirnya tumbuh.",
+        "Ijazah ini bukan akhir. Ia kunci untuk pintu-pintu yang belum kamu ketuk.",
+        "Sudah, ayo ke bagian berikutnya. Ada ucapan buat kamu.",
+      ],
+    },
+  },
+};
+
+/** Tahap rahasia setelah semua catatan dibaca (gunting amplop, pita kado, gulungan ijazah, dst.). */
+export type SceneSecret = { title: string; drag: string; pull: string; pullHint: string };
+
+const SECRETS: Record<MomentId, SceneSecret> = {
+  pengakuan: { title: "Amplop rahasia", drag: "Geser gunting di sepanjang lipatan", pull: "Tarik amplop", pullHint: "Tarik amplopnya ke bawah" },
+  "ulang-tahun": { title: "Pita kado", drag: "Geser gunting untuk memotong pita", pull: "Tarik kado", pullHint: "Tarik kadonya ke bawah" },
+  anniversary: { title: "Amplop kenangan", drag: "Geser gunting di sepanjang lipatan", pull: "Tarik amplop", pullHint: "Tarik amplopnya ke bawah" },
+  "minta-maaf": { title: "Amplop maaf", drag: "Geser gunting pelan-pelan di lipatan", pull: "Tarik amplop", pullHint: "Tarik amplopnya pelan-pelan" },
+  wisuda: { title: "Gulungan ijazah", drag: "Geser gunting untuk memotong pita gulungan", pull: "Tarik gulungan", pullHint: "Tarik gulungannya ke bawah" },
+};
+
+export function sceneSecret(moment: string): SceneSecret {
+  return SECRETS[moment as MomentId] ?? SECRETS.pengakuan;
+}
+
+/** Catatan netral untuk halaman Hari Spesial (tidak bernada pernyataan cinta). */
+const DAY_NOTES = [
+  "Untukmu, {n}. Semoga hari spesial ini terasa hangat dan penuh doa baik.",
+  "Aku sengaja menyiapkan game kecil ini supaya harimu terasa berbeda.",
+  "Terima kasih sudah ada, dan terima kasih sudah mau memainkannya sampai sini.",
+  "Selamat merayakan. Semoga harimu menyenangkan.",
+];
+
+/** Cerita game untuk momen tertentu; Hari Spesial memakai catatan netral. */
+export function getSceneStory(kind: SceneKind, moment?: string | null, specialDay?: string | null): SceneStory {
+  const base = SCENE_STORY[kind];
+  const override = moment ? MOMENT_STORY[kind]?.[moment as MomentId] : undefined;
+  const story: SceneStory = { ...base, ...override };
+  if (specialDay && !override?.notes) story.notes = DAY_NOTES;
+  return story;
+}
+
+/** Catatan di dalam game untuk momen tertentu: isi kolom Alasan pembuat, atau bawaan momen itu. */
+export function storyNotesFor(story: SceneStory, recipient: string, custom?: readonly string[]): string[] {
+  const own = (custom ?? []).map((item) => item.trim()).filter(Boolean).slice(0, 4);
+  if (own.length > 0) return own;
+  return story.notes.map((line) => line.replace("{n}", recipient));
 }

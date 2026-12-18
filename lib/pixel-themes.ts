@@ -16,6 +16,12 @@ export const SPRITES = {
   kado: ["0011100", "0100010", "1111111", "1110111", "1110111", "1110111", "1111111"],
   batu: ["0000000", "0001100", "0011110", "0111111", "1111111", "1111111", "0000000"],
   buku: ["0000000", "1110111", "1001001", "1001001", "1001001", "1111111", "0001000"],
+  balon: ["0011100", "0111110", "0111110", "0111110", "0011100", "0001000", "0001000"],
+  pensil: ["0000011", "0000110", "0001100", "0011000", "0110000", "1100000", "1000000"],
+  lilin: ["0001000", "0001000", "0011100", "0011100", "0011100", "0011100", "0111110"],
+  lentera: ["0001000", "0011100", "0111110", "0111110", "0111110", "0011100", "0001000"],
+  salju: ["1001001", "0101010", "0011100", "1111111", "0011100", "0101010", "1001001"],
+  payung: ["0011100", "0111110", "1111111", "0001000", "0001000", "0101000", "0010000"],
 };
 export type Sprite = keyof typeof SPRITES;
 
@@ -26,19 +32,21 @@ export type Mood = "ceria" | "pesta" | "syahdu" | "romantis" | "natal" | "megah"
 export type PixelTheme = {
   label: string; item: Sprite; goal: Sprite; color: string; bg: string;
   scene: Scene; hat: Hat; night: boolean; obstacle: Sprite; mood: Mood;
+  /** Cuaca tambahan pada latar game adegan (minta maaf: hujan rintik). */
+  weather: "cerah" | "hujan";
 };
 
-type Extra = Partial<Pick<PixelTheme, "scene" | "hat" | "night" | "mood">>;
+type Extra = Partial<Pick<PixelTheme, "scene" | "hat" | "night" | "mood" | "weather">>;
 
 const make = (label: string, item: Sprite, goal: Sprite, color: string, bg: string, extra: Extra = {}): PixelTheme => ({
-  label, item, goal, color, bg, scene: "bukit", hat: "none", night: false, obstacle: "batu", mood: "ceria", ...extra,
+  label, item, goal, color, bg, scene: "bukit", hat: "none", night: false, obstacle: "batu", mood: "ceria", weather: "cerah", ...extra,
 });
 
 const MOMENTS: Record<string, PixelTheme> = {
   pengakuan: make("Edisi Pengakuan", "hati", "surat", "#E5487D", "#FFE3EE", { scene: "bukit", hat: "bunga", mood: "romantis" }),
   "ulang-tahun": make("Edisi Ulang Tahun", "bintang", "kue", "#7C5CFF", "#FFF1B8", { scene: "pesta", hat: "pesta", mood: "pesta" }),
   anniversary: make("Edisi Anniversary", "hati", "cincin", "#C9356E", "#F3E3FF", { scene: "taman", mood: "romantis" }),
-  "minta-maaf": make("Edisi Minta Maaf", "bunga", "surat", "#2B7BB3", "#DFF1FF", { scene: "taman", hat: "bunga", mood: "syahdu" }),
+  "minta-maaf": make("Edisi Minta Maaf", "bunga", "surat", "#2B7BB3", "#DFF1FF", { scene: "taman", hat: "bunga", mood: "syahdu", weather: "hujan" }),
   wisuda: make("Edisi Wisuda", "buku", "toga", "#1F3A93", "#E4F7C5", { scene: "kampus", hat: "toga", mood: "megah" }),
 };
 

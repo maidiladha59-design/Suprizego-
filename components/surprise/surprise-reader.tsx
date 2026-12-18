@@ -15,10 +15,11 @@ import { EnvelopePage } from "@/components/ui/envelope-page";
 import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { normalizeOpener } from "@/lib/openers";
-import { SCENE_STORY, isSceneKind, type Pet, type SceneKind } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, type Pet, type SceneKind } from "@/lib/scene-story";
 import { SceneMascot } from "@/components/surprise/scene-mascot";
 import { ScenePhotos } from "@/components/surprise/scene-photos";
 import { SceneQuestion } from "@/components/surprise/scene-question";
+import { GuessSender } from "@/components/surprise/guess-sender";
 import { getEnvelopeColor } from "@/lib/envelope-colors";
 import { PartyLogo } from "@/components/ui/party-logo";
 import {
@@ -103,6 +104,9 @@ export function SurpriseReader({
   const [musicNotice, setMusicNotice] = useState(false);
   const [answer, setAnswer] = useState<"yes" | "later" | "no" | null>(null);
   const [resultChips, setResultChips] = useState<string[]>([]);
+  /** Pengirim anonim: nama terbuka setelah ditebak benar atau setelah penerima menjawab. */
+  const [revealedName, setRevealedName] = useState<string | null>(null);
+  const [guessOpen, setGuessOpen] = useState(false);
   /** Penerima mengetuk amplop: halaman dikunci dari edit. Pratinjau, contoh, dan tautan ?lihat=1 tidak mengunci. */
   const markOpened = useCallback(() => {
     if (embedded || page.isExample || page.slug === "preview") return;
@@ -157,7 +161,26 @@ export function SurpriseReader({
         "--day-bubble-text": regularChip === theme.chip ? theme.chipText : "#111111",
       } as CSSProperties);
   const recipient = page.recipientName.trim() || "Kamu";
-  const sender = page.senderName?.trim() || "Pembuat halaman";
+  const anonymous = Boolean(page.anonymous) && !revealedName;
+  const sender = anonymous ? t("Si Pemalu") : revealedName ?? (page.senderName?.trim() || "Pembuat halaman");
+  const revealByAnswer = useCallback(async () => {
+    if (!page.anonymous || revealedName) return;
+    if (page.senderName?.trim()) {
+      setRevealedName(page.senderName.trim());
+      return;
+    }
+    try {
+      const response = await fetch("/api/reveal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: page.slug, mode: "answer" }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { name?: string };
+      if (body.name) setRevealedName(body.name);
+    } catch {
+      /* nama tetap tersembunyi; tidak boleh mengganggu penerima */
+    }
+  }, [page.anonymous, page.senderName, page.slug, revealedName]);
   const playableGames = useMemo(
     () =>
       getPlayableGames(
@@ -254,6 +277,8 @@ export function SurpriseReader({
     setMusicNotice(false);
     setAnswer(null);
     setResultChips([]);
+    setRevealedName(null);
+    setGuessOpen(false);
     audioRef.current?.pause();
     stopMusicPreview();
     onRestart?.();
@@ -306,6 +331,20 @@ export function SurpriseReader({
         ) : null}
 
         <Ambient />
+        {guessOpen && anonymous ? (
+          <GuessSender
+            slug={page.slug}
+            localName={page.senderName?.trim() || null}
+            initialLeft={page.guessLeft ?? 3}
+            t={t}
+            onRevealed={(name) => {
+              setRevealedName(name);
+              setGuessOpen(false);
+              playSfx("win");
+            }}
+            onClose={() => setGuessOpen(false)}
+          />
+        ) : null}
         <div aria-hidden="true" className="sg-fx">
           {Array.from({ length: 18 }, (_, i) => (
             <span
@@ -336,6 +375,15 @@ export function SurpriseReader({
               <SgIcon name={night ? "sun" : "moon"} className="size-5" />
             </button>
             ) : null}
+            {anonymous && activeStep !== "envelope" ? (
+              <button
+                type="button"
+                onClick={() => setGuessOpen(true)}
+                className="h-[31px] shrink-0 rounded-xl border-[3px] border-ink bg-sun px-2 text-[11px] font-bold uppercase leading-none text-ink shadow-[3px_3px_0_0_#111] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                {t("Tebak pengirim")}
+              </button>
+            ) : null}
             {hasMusic && activeStep !== "envelope" ? (
               <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
             ) : null}
@@ -354,6 +402,7 @@ export function SurpriseReader({
               specialDay={page.specialDay}
               recipient={recipient}
               notes={reasons}
+              vaultCode={page.vaultCode}
               t={t}
               onTap={tapEnvelope}
               onDone={() => {
@@ -484,7 +533,7 @@ export function SurpriseReader({
                   games={playableGames}
                   photoUrls={page.photoUrls}
                   recipientName={recipient}
-                  senderName={page.senderName}
+                  senderName={anonymous ? null : sender}
                   onComplete={next}
                   onReport={reportResult}
                   embedded
@@ -518,6 +567,7 @@ export function SurpriseReader({
                 const choice = side === "yes" ? "yes" : negativeMode ? "no" : "later";
                 playSfx(choice === "yes" ? "yes" : "no");
                 setAnswer(choice);
+                if (choice === "yes") void revealByAnswer();
                 if (choice !== "no") onAnswer?.(0);
               }}
             />
@@ -532,6 +582,7 @@ export function SurpriseReader({
               onAnswer={(attempts, choice) => {
                 playSfx(choice === "yes" ? "yes" : "no");
                 setAnswer(choice);
+                if (choice === "yes") void revealByAnswer();
                 if (choice !== "no") onAnswer?.(attempts);
               }}
             />
@@ -556,7 +607,7 @@ export function SurpriseReader({
               senderSignatureUrl={page.signatureUrl ?? null}
               answerLabel={answer && answer !== "no" ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
               chips={resultChips}
-              scenePet={isSceneKind(normalizeOpener(page.opener)) ? SCENE_STORY[normalizeOpener(page.opener) as SceneKind].pet : null}
+              scenePet={isSceneKind(normalizeOpener(page.opener)) ? getSceneStory(normalizeOpener(page.opener) as SceneKind, page.moment, page.specialDay).pet : null}
             />
           ) : null}
 

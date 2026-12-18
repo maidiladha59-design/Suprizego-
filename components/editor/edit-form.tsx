@@ -97,6 +97,16 @@ export function EditForm({ page, token }: { page: EditablePage; token: string })
           <span className={labelClass}>Namamu</span>
           <input className={inputClass} value={values.senderName} maxLength={40} onChange={(e) => set("senderName", e.target.value)} />
         </label>
+        {values.opener === "kunci" ? (
+          <label className="mt-3 block">
+            <span className={labelClass}>Kode brankas (3 angka, kosong = 143)</span>
+            <input className={inputClass} inputMode="numeric" maxLength={3} value={values.vaultCode} onChange={(e) => set("vaultCode", e.target.value.replace(/\D/g, "").slice(0, 3))} />
+          </label>
+        ) : null}
+        <label className="mt-3 flex items-start gap-3 rounded-xl border-[3px] border-ink bg-pink p-3">
+          <input type="checkbox" className="mt-1 size-5 accent-ink" checked={values.anonymous} onChange={(e) => set("anonymous", e.target.checked)} />
+          <span className="text-xs font-bold leading-5">Kirim sebagai anonim (Si Pemalu): namamu tersembunyi sampai penerima menebak benar (3 kesempatan) atau menjawab.</span>
+        </label>
         <label className="mt-3 block">
           <span className={labelClass}>{config.dateLabel}</span>
           <input type="date" className={inputClass} value={values.dateLabel} onChange={(e) => set("dateLabel", e.target.value)} />

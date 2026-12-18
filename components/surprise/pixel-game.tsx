@@ -188,7 +188,7 @@ function Harta({ onWin, t, theme }: GameProps) {
 
 const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga };
 
-type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; notes?: readonly string[]; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
+type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; notes?: readonly string[]; vaultCode?: string | null; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
 
 export function PixelGame(props: Props) {
   if (isSceneKind(props.kind)) {

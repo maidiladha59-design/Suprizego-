@@ -2,10 +2,12 @@
 
 import { sfx } from "@/lib/scene-sound";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
+import { catchSkin, digSkin, matchOrder, matchSkin, mazeFor, mazePalette, sceneMode, treasuresFor } from "@/lib/scene-skins";
+import { hasBunting, sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
 import { SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, label, loop, rect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
-/** Empat game adegan beranimasi: Labirin, Hujan Hati, Kartu Kembar, Gali Harta. Latar bergerak, suara sesuai tema. */
-type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };
+/** Empat game adegan beranimasi: Labirin, Hujan Hati, Kartu Kembar, Gali Harta. Latar, benda, dan letak tiap game mengikuti tema (lihat lib/scene-skins.ts). */
+type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
 
 const INK = "#111111";
 const SUN = "#FFD84D";
@@ -63,13 +65,14 @@ function backdrop(c: Ctx, t: number, mode: Mode, accent: string, horizon = 100) 
 }
 
 /* ───────── 1. Labirin Surat ───────── */
-const MAZE = ["0001000", "1101010", "0000010", "0111110", "0100000", "0101110", "0001000"];
 const CELL = 20;
 const MX = 10;
 const MY = 44;
-const open = (x: number, y: number) => MAZE[y]?.[x] === "0";
 
 const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
+  const maze = mazeFor(opts.current.theme);
+  const pal = mazePalette(opts.current.theme);
+  const open = (x: number, y: number) => maze[y]?.[x] === "0";
   const me = { x: 0, y: 0, dx: 0, dy: 0 };
   let held: { x: number; y: number } | null = null;
   let cool = 0;
@@ -125,10 +128,11 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
     me.dy += (me.y - me.dy) * Math.min(1, dt * 16);
     stepSparks(sparks, dt);
     const th = opts.current.theme;
-    backdrop(c, t, "night", th.color, 36);
-    // tanah taman
-    rect(c, "#1F3B2B", 0, 38, W, H - 38);
-    for (let i = 0; i < 30; i += 1) rect(c, "#2C5A3A", (i * 23) % W, 40 + ((i * 41) % 150), 3, 1);
+    backdrop(c, t, sceneMode(th), th.color, 36);
+    sceneBack(c, t, th, 36);
+    // tanah di sekeliling papan
+    rect(c, pal.ground, 0, 38, W, H - 38);
+    for (let i = 0; i < 30; i += 1) rect(c, pal.groundDot, (i * 23) % W, 40 + ((i * 41) % 150), 3, 1);
     // papan labirin
     rect(c, INK, MX - 4, MY - 4, 7 * CELL + 8, 7 * CELL + 8);
     for (let y = 0; y < 7; y += 1) {
@@ -136,18 +140,23 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
         const px = MX + x * CELL;
         const py = MY + y * CELL;
         if (open(x, y)) {
-          rect(c, (x + y) % 2 ? "#D9C9A8" : "#CDBB96", px, py, CELL, CELL);
-          rect(c, "#B8A682", px + 3, py + 4, 2, 1);
+          rect(c, (x + y) % 2 ? pal.floorA : pal.floorB, px, py, CELL, CELL);
+          rect(c, pal.floorDot, px + 3, py + 4, 2, 1);
         } else {
-          rect(c, "#2E7A3E", px, py, CELL, CELL);
-          rect(c, "#3FA352", px + 1, py + 1, CELL - 2, 6);
-          for (let k = 0; k < 4; k += 1) rect(c, "#5CC96E", px + 2 + k * 5 + ((k + x) % 2), py + 3 + ((k * 5 + y) % 10), 2, 2);
-          rect(c, "#1D5A2B", px, py + CELL - 3, CELL, 3);
+          rect(c, pal.wall, px, py, CELL, CELL);
+          rect(c, pal.wallTop, px + 1, py + 1, CELL - 2, 6);
+          for (let k = 0; k < 4; k += 1) rect(c, pal.wallDot, px + 2 + k * 5 + ((k + x) % 2), py + 3 + ((k * 5 + y) % 10), 2, 2);
+          rect(c, pal.wallShade, px, py + CELL - 3, CELL, 3);
         }
       }
     }
-    // obor di sudut
+    // obor di sudut (tema malam/senja) atau tiang bendera kecil (tema siang)
     for (const tx of [4, W - 8]) {
+      if (sceneMode(th) === "day") {
+        rect(c, "#111111", tx + 1, 14, 2, 20);
+        rect(c, th.color, tx + 3, 14, 7, 4 + (Math.floor(t * 5) % 2));
+        continue;
+      }
       rect(c, "#6B4A3A", tx, 26, 4, 8);
       const f = Math.floor(t * 8) % 3;
       rect(c, "#FF9A2E", tx, 22 - f, 4, 4 + f);
@@ -157,11 +166,12 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
     const gx = MX + 6 * CELL + 3;
     const gy = MY + 6 * CELL + 4 + Math.sin(t * 4) * 1.5;
     disc(c, "rgba(255,230,128,0.35)", gx + 7, gy + 6, 11 + Math.sin(t * 5) * 1.5);
-    bits(c, SPRITES.surat, gx, gy, 2, "#FFFFFF");
+    bits(c, SPRITES[th.goal], gx, gy, 2, "#FFFFFF");
     // tokoh
     const hop = won ? Math.abs(Math.sin(t * 12)) * 4 : 0;
     bits(c, SPRITES.orang, MX + me.dx * CELL + 3, MY + me.dy * CELL + 2 - hop, 2, th.color);
     drawSparks(c, sparks);
+    sceneFront(c, t, th);
     if (t < 7 && !won) label(c, "Geser jari ke arah tujuan", 80, 186, "#FFE9A8", 6);
   });
   return () => {
@@ -180,9 +190,10 @@ export function Labirin({ onWin, t, theme }: P) {
 
 /* ───────── 2. Hujan Hati ───────── */
 type Drop = { x: number; y: number; v: number; kind: number; spin: number };
-const NEED = 8;
 
 const setupTangkap: SceneSetup = (c, canvas, to, opts) => {
+  const skin = catchSkin(opts.current.theme);
+  const NEED = skin.need;
   const sparks: Spark[] = [];
   const drops: Drop[] = [];
   let bx = 80;
@@ -208,8 +219,8 @@ const setupTangkap: SceneSetup = (c, canvas, to, opts) => {
     bx += (target - bx) * Math.min(1, dt * 12);
     spawn -= dt;
     if (spawn <= 0 && !won) {
-      spawn = 0.55 + Math.random() * 0.4;
-      drops.push({ x: 14 + Math.random() * (W - 28), y: -8, v: 38 + Math.random() * 26, kind: Math.floor(Math.random() * 3), spin: Math.random() * 6 });
+      spawn = skin.gap[0] + Math.random() * skin.gap[1];
+      drops.push({ x: 14 + Math.random() * (W - 28), y: -8, v: skin.speed[0] + Math.random() * skin.speed[1], kind: Math.floor(Math.random() * 3), spin: Math.random() * 6 });
     }
     for (const d of drops) d.y += d.v * dt;
     for (let i = drops.length - 1; i >= 0; i -= 1) {
@@ -219,7 +230,7 @@ const setupTangkap: SceneSetup = (c, canvas, to, opts) => {
         drops.splice(i, 1);
         caught += 1;
         sfx("catch");
-        burst(sparks, d.x, 152, [th.color, SUN, "#FF8FB8", "#FFFFFF"], 12, 60, 140);
+        burst(sparks, d.x, 152, [th.color, SUN, skin.colors[1], "#FFFFFF"], 12, 60, 140);
         if (caught >= NEED) {
           won = true;
           sfx("cheer");
@@ -229,31 +240,29 @@ const setupTangkap: SceneSetup = (c, canvas, to, opts) => {
     }
     stepSparks(sparks, dt);
 
-    backdrop(c, t, "dusk", th.color, 110);
-    // kota kecil
-    for (let i = 0; i < 11; i += 1) {
-      const bh = 16 + ((i * 31) % 28);
-      rect(c, "#2A1840", i * 15 - 2, 124 - bh, 14, bh);
-      for (let k = 0; k < 3; k += 1) if ((i + k) % 2 === 0) rect(c, "#FFE680", i * 15 + 1 + k * 4, 124 - bh + 4 + k * 7, 2, 2);
-    }
-    rect(c, "#3A5A2E", 0, 168, W, 24);
+    backdrop(c, t, sceneMode(th), th.color, 110);
+    sceneBack(c, t, th, 110);
+    rect(c, skin.ground[0], 0, 168, W, 24);
     rect(c, INK, 0, 167, W, 2);
-    for (let i = 0; i < 24; i += 1) rect(c, "#4F7A3C", (i * 13 + Math.sin(t * 2 + i) * 1) % W, 172 + (i % 3) * 6, 2, 3);
-    // benda jatuh
-    const cols = [th.color, "#FF8FB8", SUN];
+    for (let i = 0; i < 24; i += 1) rect(c, skin.ground[1], (i * 13 + Math.sin(t * 2 + i) * 1) % W, 172 + (i % 3) * 6, 2, 3);
+    // benda jatuh (tiap tema punya bendanya sendiri)
     for (const d of drops) {
-      const name = d.kind === 2 ? SPRITES.bintang : SPRITES.hati;
-      bits(c, name, d.x - 7, d.y - 7 + Math.sin(t * 6 + d.spin) * 1, 2, cols[d.kind] ?? th.color);
+      bits(c, SPRITES[skin.items[d.kind] ?? skin.items[0]], d.x - 7, d.y - 7 + Math.sin(t * 6 + d.spin) * 1, 2, skin.colors[d.kind] ?? th.color);
     }
-    // keranjang
+    // penampung: keranjang, atau topi toga untuk tema wisuda
     const jig = won ? Math.sin(t * 20) * 2 : 0;
-    bits(c, SPRITES.keranjang, bx - 14 + jig, 152, 4, "#C98A4B");
-    rect(c, "#A86A32", bx - 12 + jig, 162, 24, 2);
+    if (skin.basket === "toga") {
+      bits(c, SPRITES.toga, bx - 14 + jig, 144, 4, skin.basketColor);
+    } else {
+      bits(c, SPRITES.keranjang, bx - 14 + jig, 152, 4, skin.basketColor);
+      rect(c, "#A86A32", bx - 12 + jig, 162, 24, 2);
+    }
     drawSparks(c, sparks);
+    sceneFront(c, t, th);
     // papan skor
-    rect(c, INK, 4, 4, 8 * 9 + 6, 12);
-    for (let i = 0; i < NEED; i += 1) bits(c, SPRITES.hati, 7 + i * 9, 7, 1, i < caught ? "#FF5D8F" : "#5A4C6A", false);
-    if (t < 6 && caught === 0) label(c, "Geser keranjang, tangkap hatinya", 80, 186, "#FFE9A8", 6);
+    rect(c, INK, 4, 4, NEED * 9 + 6, 12);
+    for (let i = 0; i < NEED; i += 1) bits(c, SPRITES[skin.items[0]], 7 + i * 9, 7, 1, i < caught ? skin.colors[0] : "#5A4C6A", false);
+    if (t < 6 && caught === 0) label(c, "Geser penampung, tangkap yang jatuh", 80, 186, "#FFE9A8", 6);
   });
   return () => {
     stop();
@@ -268,8 +277,6 @@ export function Tangkap({ onWin, t, theme }: P) {
 }
 
 /* ───────── 3. Kartu Kembar ───────── */
-const FACES = ["hati", "bintang", "bunga", "kue", "bulan", "kado"] as const;
-const FACE_COL = ["#FF5D8F", SUN, "#7CFFB2", "#FF9A5C", "#CDB8FF", "#5CC8FF"];
 const CW = 40;
 const CH = 34;
 const CX0 = 12;
@@ -277,7 +284,8 @@ const CY0 = 34;
 const CG = 4;
 
 const setupKembar: SceneSetup = (c, canvas, to, opts) => {
-  const order = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5].map((v, i) => ({ v, r: Math.sin(i * 12.9898) * 43758.5453 })).sort((a, b) => (a.r % 1) - (b.r % 1)).map((o) => o.v);
+  const skin = matchSkin(opts.current.theme);
+  const order = matchOrder(opts.current.theme);
   const cards = order.map((face) => ({ face, flip: 0, up: false, done: false, pop: 0 }));
   const sparks: Spark[] = [];
   let first = -1;
@@ -311,7 +319,7 @@ const setupKembar: SceneSetup = (c, canvas, to, opts) => {
       card.pop = 1;
       pairs += 1;
       sfx("plink", pairs);
-      burst(sparks, p.x, p.y, [FACE_COL[card.face] ?? SUN, "#FFFFFF", SUN], 16, 70, 140);
+      burst(sparks, p.x, p.y, [skin.colors[card.face] ?? SUN, "#FFFFFF", SUN], 16, 70, 140);
       first = -1;
       if (pairs === 6) {
         won = true;
@@ -344,11 +352,13 @@ const setupKembar: SceneSetup = (c, canvas, to, opts) => {
     }
     stepSparks(sparks, dt);
     const th = opts.current.theme;
-    backdrop(c, t, "dusk", th.color, 30);
-    rect(c, "#3B2347", 0, 30, W, H - 30);
-    for (let i = 0; i < 40; i += 1) rect(c, "#4A2D5A", (i * 27) % W, 34 + ((i * 43) % 156), 2, 2);
-    // lampion bergoyang
-    for (let i = 0; i < 5; i += 1) {
+    const pal = mazePalette(th);
+    backdrop(c, t, sceneMode(th), th.color, 30);
+    rect(c, pal.ground, 0, 30, W, H - 30);
+    for (let i = 0; i < 40; i += 1) rect(c, pal.groundDot, (i * 27) % W, 34 + ((i * 43) % 156), 2, 2);
+    sceneBack(c, t, th, 30);
+    // lampion bergoyang (tema berbunting memakai bunting, bukan lampion)
+    for (let i = 0; i < (hasBunting(th) ? 0 : 5); i += 1) {
       const lx = 16 + i * 32 + Math.sin(t * 1.6 + i) * 3;
       rect(c, INK, lx + 4, 0, 1, 10);
       rect(c, i % 2 ? "#FF5D8F" : SUN, lx, 10, 10, 9);
@@ -367,7 +377,7 @@ const setupKembar: SceneSetup = (c, canvas, to, opts) => {
       rect(c, INK, ox - 1, y - 1, w + 2, CH + 2);
       if (faceUp) {
         rect(c, cd.done ? "#FFF9C4" : PAPER, ox, y, w, CH);
-        if (sx > 0.4) bits(c, SPRITES[FACES[cd.face] ?? "hati"], x + CW / 2 - 7, y + CH / 2 - 7, 2, FACE_COL[cd.face] ?? "#FF5D8F");
+        if (sx > 0.4) bits(c, SPRITES[skin.faces[cd.face] ?? "hati"], x + CW / 2 - 7, y + CH / 2 - 7, 2, skin.colors[cd.face] ?? "#FF5D8F");
       } else {
         rect(c, th.color, ox, y, w, CH);
         if (sx > 0.4) {
@@ -379,6 +389,7 @@ const setupKembar: SceneSetup = (c, canvas, to, opts) => {
       }
     }
     drawSparks(c, sparks);
+    sceneFront(c, t, th);
     label(c, `${pairs}/6`, 80, 187, "#FFE9A8", 7);
   });
   return () => {
@@ -393,12 +404,13 @@ export function Kembar({ onWin, t, theme }: P) {
 }
 
 /* ───────── 4. Gali Harta ───────── */
-const TREASURE = [4, 11, 18];
 const GX0 = 6;
 const GY0 = 62;
 const GS = 28;
 
 const setupHarta: SceneSetup = (c, canvas, to, opts) => {
+  const TREASURE = treasuresFor(opts.current.theme);
+  const ds = digSkin(opts.current.theme);
   const dug = new Array<number>(20).fill(0);
   const sparks: Spark[] = [];
   let found = 0;
@@ -440,12 +452,13 @@ const setupHarta: SceneSetup = (c, canvas, to, opts) => {
     shake = Math.max(0, shake - dt);
     stepSparks(sparks, dt);
     const th = opts.current.theme;
-    backdrop(c, t, "day", th.color, 56);
-    rect(c, "#5A8F3A", 0, 56, W, 6);
-    rect(c, "#7B5230", 0, 62, W, H - 62);
-    for (let i = 0; i < 40; i += 1) rect(c, "#6B4420", (i * 31) % W, 64 + ((i * 47) % 126), 3, 2);
+    backdrop(c, t, sceneMode(th), th.color, 56);
+    sceneBack(c, t, th, 56);
+    rect(c, ds.grass, 0, 56, W, 6);
+    rect(c, ds.soilDark, 0, 62, W, H - 62);
+    for (let i = 0; i < 40; i += 1) rect(c, ds.soilTop, (i * 31) % W, 64 + ((i * 47) % 126), 3, 2);
     // rumput di tepi dan kincir kecil
-    for (let i = 0; i < 20; i += 1) rect(c, "#3F7A2C", i * 8 + Math.sin(t * 2 + i) * 1, 52, 2, 5);
+    for (let i = 0; i < 20; i += 1) rect(c, ds.grassTop, i * 8 + Math.sin(t * 2 + i) * 1, 52, 2, 5);
     rect(c, INK, 6, 36, 3, 18);
     for (let a = 0; a < 4; a += 1) {
       const ang = t * 2 + (a * Math.PI) / 2;
@@ -459,10 +472,10 @@ const setupHarta: SceneSetup = (c, canvas, to, opts) => {
       const state = dug[i] ?? 0;
       if (!state) {
         rect(c, INK, x - 1, y - 1, GS + 2, GS + 2);
-        rect(c, "#A9642E", x, y, GS, GS);
-        rect(c, "#C27B3E", x + 1, y + 1, GS - 2, 8);
-        rect(c, "#5FA83A", x, y, GS, 4);
-        for (let k = 0; k < 5; k += 1) rect(c, "#7CCB4E", x + 1 + k * 6, y + 3 + ((k + i) % 2), 3, 2);
+        rect(c, ds.soil, x, y, GS, GS);
+        rect(c, ds.soilTop, x + 1, y + 1, GS - 2, 8);
+        rect(c, ds.grass, x, y, GS, 4);
+        for (let k = 0; k < 5; k += 1) rect(c, ds.grassTop, x + 1 + k * 6, y + 3 + ((k + i) % 2), 3, 2);
         rect(c, "#8A4F22", x + 6, y + 14, 4, 3);
         rect(c, "#8A4F22", x + 17, y + 19, 4, 3);
       } else {
@@ -471,7 +484,7 @@ const setupHarta: SceneSetup = (c, canvas, to, opts) => {
         rect(c, "#2E1A0C", x + 2, y + 2, GS - 4, GS - 4);
         if (state === 2) {
           disc(c, "rgba(255,230,128,0.4)", x + 14, y + 14, 11 + Math.sin(t * 6) * 1.5);
-          bits(c, SPRITES.kunci, x + 7, y + 8 + Math.sin(t * 5 + i) * 1.5, 2, SUN);
+          bits(c, SPRITES[ds.treasure], x + 7, y + 8 + Math.sin(t * 5 + i) * 1.5, 2, SUN);
         } else {
           digit(c, near(i), x + 11, y + 9, 2, PAPER);
         }
@@ -480,8 +493,9 @@ const setupHarta: SceneSetup = (c, canvas, to, opts) => {
     // papan hitung
     rect(c, INK, 40, 70 + 0, 0, 0);
     rect(c, INK, 4, 4, 38, 14);
-    for (let i = 0; i < 3; i += 1) bits(c, SPRITES.kunci, 7 + i * 12, 7, 1, i < found ? SUN : "#5A4C6A", false);
+    for (let i = 0; i < 3; i += 1) bits(c, SPRITES[ds.treasure], 7 + i * 12, 7, 1, i < found ? SUN : "#5A4C6A", false);
     drawSparks(c, sparks);
+    sceneFront(c, t, th);
     if (shake > 0) rect(c, "rgba(255,255,255,0.08)", 0, 0, W, H);
     if (t < 7 && found === 0) label(c, "Ketuk tanah, angka = jarak harta", 80, 188, "#FFF4E0", 6);
   });
