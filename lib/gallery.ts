@@ -40,6 +40,7 @@ function build(moment: MomentId, rows: Row[]): GalleryItem[] {
 
 export const GALLERY: readonly GalleryItem[] = [
   ...build("pengakuan", [
+    ["brankas", "Brankas Surat", "kunci", "Putar roda angka sampai brankas terbuka dan suratmu muncul."],
     ["lari", "Lari Menuju Surat", "petualangan", "Lompati rintangan, kumpulkan hati, sampai ke surat."],
     ["amplop", "Amplop Rahasia", "amplop", "Ketuk amplopnya, lalu surat perasaanmu terbuka."],
     ["lorong", "Lorong Surat", "labirin", "Antar tokoh kecil lewat lorong sampai ke surat."],
@@ -49,6 +50,7 @@ export const GALLERY: readonly GalleryItem[] = [
     ["rasi", "Rasi Hati", "bintang", "Sambung bintang sampai membentuk hati."],
   ]),
   ...build("ulang-tahun", [
+    ["pinata", "Pukul Piñata", "pinata", "Ayun tongkat, permen berhamburan, lalu doa terbuka."],
     ["lari", "Lari Menuju Kue", "petualangan", "Lompati rintangan, kumpulkan bintang, sampai ke kue."],
     ["kado", "Kotak Kado", "amplop", "Buka kado dan baca doa yang disiapkan."],
     ["labirin", "Labirin Pesta", "labirin", "Cari jalan menuju kue ulang tahun."],
@@ -58,6 +60,7 @@ export const GALLERY: readonly GalleryItem[] = [
     ["balon", "Balon Doa", "balon", "Pecahkan balon, susun kata rahasianya."],
   ]),
   ...build("anniversary", [
+    ["kelereng", "Kelereng Kita", "kelereng", "Jentik kelereng bergelinding ke toples hati kalian."],
     ["lari", "Lari Menuju Cincin", "petualangan", "Lompati rintangan, kumpulkan hati, sampai ke cincin."],
     ["surat", "Surat Kita", "amplop", "Surat perjalanan kalian, dibuka dengan satu ketukan."],
     ["jalan", "Jalan Berdua", "labirin", "Temani tokoh kecil menempuh jalan sampai cincin."],
@@ -67,6 +70,7 @@ export const GALLERY: readonly GalleryItem[] = [
     ["rasi", "Rasi Kita", "bintang", "Sambung bintang jadi hati untuk kalian."],
   ]),
   ...build("minta-maaf", [
+    ["siram", "Siram Bunga Layu", "siram", "Tuang air pelan-pelan sampai bunga mekar lagi."],
     ["lari", "Lari Membawa Bunga", "petualangan", "Lompati rintangan, kumpulkan bunga, sampai ke surat maaf."],
     ["surat", "Surat Maaf", "amplop", "Surat yang jujur, dibuka dengan pelan."],
     ["pulang", "Jalan Pulang", "labirin", "Cari jalan pulang menuju surat maaf."],
@@ -76,6 +80,7 @@ export const GALLERY: readonly GalleryItem[] = [
     ["janji", "Balon Janji", "balon", "Pecahkan balon, susun janji untuk berubah."],
   ]),
   ...build("wisuda", [
+    ["lempar", "Lempar Toga", "toga", "Lempar topi toga setinggi bintang, penonton bersorak."],
     ["lari", "Lari Menuju Toga", "petualangan", "Lompati rintangan, kumpulkan buku, raih toga."],
     ["toga", "Surat Toga", "amplop", "Ketuk amplop, ucapan selamat terbuka."],
     ["jalan", "Jalan Menuju Toga", "labirin", "Antar wisudawan kecil ke ujung perjalanan."],

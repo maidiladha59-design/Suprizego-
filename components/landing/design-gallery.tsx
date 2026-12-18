@@ -12,6 +12,7 @@ import { pixelTheme } from "@/lib/pixel-themes";
 
 const KIND_LABEL: Record<string, string> = {
   amplop: "Klasik", bintang: "Mini game", balon: "Mini game", petualangan: "Game 8-bit", labirin: "Game 8-bit", tangkap: "Game 8-bit", kembar: "Game 8-bit", harta: "Game 8-bit",
+  kunci: "Game 8-bit", pinata: "Game 8-bit", kelereng: "Game 8-bit", siram: "Game 8-bit", toga: "Game 8-bit",
 };
 
 function DesignCard({ item, onDemo }: { item: GalleryItem; onDemo: () => void }) {

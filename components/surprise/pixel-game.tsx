@@ -4,10 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
+import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga";
+
+/** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
+const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga"];
+export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
   return (
@@ -25,6 +30,11 @@ const TITLE: Record<PixelKind, [string, string]> = {
   tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
   kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
   harta: ["Gali Harta", "Gali tanah dan temukan 3 harta."],
+  kunci: ["Brankas Surat", "Putar roda angka sampai brankas terbuka."],
+  pinata: ["Pukul Piñata", "Ayun tongkat saat piñata lewat."],
+  kelereng: ["Jentik Kelereng", "Jentik kelereng ke toples hati."],
+  siram: ["Siram Bunga Layu", "Tuang air sampai bunga mekar lagi."],
+  toga: ["Lempar Toga", "Lempar topi, kenai bintang."],
 };
 
 type GameProps = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };
@@ -174,7 +184,7 @@ function Harta({ onWin, t, theme }: GameProps) {
   );
 }
 
-const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
+const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga };
 
 type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
 
@@ -183,6 +193,7 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   const Game = GAMES[kind];
   const [name, hint] = TITLE[kind];
   const theme = pixelTheme(moment, specialDay);
+  const music = !SCENE_KINDS.includes(kind);
   const [muted, setMutedState] = useState(false);
   useEffect(() => {
     setMutedState(isMuted());
@@ -200,7 +211,7 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
       {hideSound ? null : <button
         type="button"
         aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
-        onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) startMusic(theme.mood); else stopMusic(); }}
+        onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted && music) startMusic(theme.mood); else stopMusic(); }}
         className="absolute right-2 top-2 z-10 size-9 border-4 border-ink bg-paper text-sm"
       >
         <SpeakerIcon muted={muted} className="mx-auto size-5" />
@@ -212,7 +223,7 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
           <h1 data-no-translate className="max-w-full break-words font-display text-4xl uppercase">{recipient}</h1>
           <div className="my-5 size-28 animate-float-soft"><Pixel name={theme.goal} color={theme.color} /></div>
           <p className="mb-4 max-w-[240px] text-sm font-bold">{t(hint)}</p>
-          <button type="button" onClick={() => { beep("mulai"); startMusic(theme.mood); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
+          <button type="button" onClick={() => { beep("mulai"); if (music) startMusic(theme.mood); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
             ▶ {t("Mulai")}
           </button>
         </>

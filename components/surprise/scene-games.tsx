@@ -1,0 +1,977 @@
+"use client";
+
+import { sfx, startPour, startRoll } from "@/lib/scene-sound";
+import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
+import {
+  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, label, loop, rect, sprite, stepSparks,
+  type Spark, type SceneSetup,
+} from "@/components/surprise/scene-kit";
+
+/** Lima game 8-bit bergaya adegan penuh. Tiap game punya mekanik dan efek suara sesuai tema. */
+type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };
+
+const INK = "#111111";
+const PAPER = "#FFF4E0";
+const SUN = "#FFD84D";
+const mod10 = (n: number) => ((n % 10) + 10) % 10;
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+function mix(a: string, b: string, k: number) {
+  const p = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+  const ch = (i: number) => Math.round(lerp(p(a, i), p(b, i), clamp(k, 0, 1))).toString(16).padStart(2, "0");
+  return `#${ch(0)}${ch(1)}${ch(2)}`;
+}
+
+/* ───────────── 1. Pengakuan: Brankas Surat (kunci angka, roda berdetak) ───────────── */
+
+const CODE = [2, 7, 1];
+const WX = [40, 68, 96];
+const WY = 94;
+const WH = 34;
+const WD = 24;
+const STEP = 22;
+const BIRD = ["...bbb.", "..bkbbo", ".bbbbb.", ".bwwwb.", "..y.y.."];
+
+const setupKunci: SceneSetup = (c, canvas, to, opts) => {
+  const wheels = CODE.map(() => ({ v: 0, disp: 0 }));
+  const sparks: Spark[] = [];
+  let open = 0;
+  let solved = false;
+  let hint = -1;
+  let hintT = 0;
+  let birdT = 0;
+  let timer = 0;
+  let drag: { i: number; acc: number; last: number; total: number } | null = null;
+
+  const step = (i: number, d: number) => {
+    const w = wheels[i];
+    if (!w || solved) return;
+    w.v += d;
+    sfx("tick", mod10(w.v));
+    if (hint === i) hint = -1;
+    if (wheels.every((x, k) => mod10(x.v) === CODE[k])) {
+      solved = true;
+      sfx("unlock");
+      burst(sparks, 80, 110, [opts.current.theme.color, SUN, "#FFFFFF", "#FF8FB8"], 40, 90, 160);
+      timer = window.setTimeout(() => opts.current.onWin(), 1700);
+    }
+  };
+
+  const down = (e: PointerEvent) => {
+    const p = to(e);
+    if (p.x > 116 && p.x < 150 && p.y > 34 && p.y < 66) {
+      sfx("chirp");
+      birdT = 0.6;
+      const wrong = wheels.findIndex((w, k) => mod10(w.v) !== CODE[k]);
+      if (wrong >= 0) {
+        hint = wrong;
+        hintT = 3;
+      }
+      return;
+    }
+    const i = WX.findIndex((x) => p.x >= x - 3 && p.x <= x + WD + 3);
+    if (i >= 0 && p.y > WY - 16 && p.y < WY + WH + 16) {
+      drag = { i, acc: 0, last: p.y, total: 0 };
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // abaikan
+      }
+    }
+  };
+  const move = (e: PointerEvent) => {
+    if (!drag) return;
+    const p = to(e);
+    const d = drag.last - p.y;
+    drag.last = p.y;
+    drag.acc += d;
+    drag.total += Math.abs(d);
+    while (drag.acc >= 9) {
+      step(drag.i, 1);
+      drag.acc -= 9;
+    }
+    while (drag.acc <= -9) {
+      step(drag.i, -1);
+      drag.acc += 9;
+    }
+  };
+  const up = (e: PointerEvent) => {
+    if (drag && drag.total < 5) step(drag.i, to(e).y < WY + WH / 2 ? 1 : -1);
+    drag = null;
+  };
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+
+  const stop = loop((dt, t) => {
+    for (const w of wheels) w.disp += (w.v - w.disp) * Math.min(1, dt * 14);
+    if (solved) open = Math.min(1, open + dt * 1.1);
+    hintT = Math.max(0, hintT - dt);
+    birdT = Math.max(0, birdT - dt);
+    stepSparks(sparks, dt);
+    const theme = opts.current.theme;
+
+    // Langit senja
+    bands(c, ["#2B1B4E", "#3F2566", "#5C2F73", "#8A3F7A", "#C25A7C", "#E8795F", "#F6A66A"], 0, 98);
+    for (let i = 0; i < 20; i += 1) {
+      const sx = (i * 41) % W;
+      const sy = (i * 17) % 48;
+      if (Math.floor(t * 2 + i) % 4) rect(c, "#FFF4E0", sx, sy, 1, 1);
+    }
+    disc(c, "#FFF2C9", 132, 22, 9);
+    disc(c, "#EAD9A8", 129, 19, 2);
+    disc(c, "#EAD9A8", 136, 26, 2);
+    // Garis kota
+    for (let i = 0; i < 12; i += 1) {
+      const bh = 14 + ((i * 29) % 26);
+      rect(c, "#2A1840", i * 14 - 2, 100 - bh, 13, bh);
+      for (let k = 0; k < 3; k += 1) if ((i + k) % 3 === 0) rect(c, "#FFE680", i * 14 + 1 + k * 4, 100 - bh + 4 + (k % 2) * 8, 2, 2);
+    }
+    // Lantai
+    rect(c, "#6B4A3A", 0, 160, W, 32);
+    for (let i = 0; i < 8; i += 1) rect(c, "#8B5E48", i * 22 + ((i * 7) % 5), 164 + (i % 2) * 12, 18, 4);
+    rect(c, INK, 0, 159, W, 2);
+    // Bunga kecil
+    for (const [fx, fy, fc] of [[8, 172, "#FF8FB8"], [18, 180, SUN], [140, 176, "#FF8FB8"], [150, 170, "#8FD6FF"]] as const) {
+      rect(c, "#3FAE4A", fx + 1, fy + 2, 1, 4);
+      rect(c, fc, fx, fy, 3, 3);
+    }
+
+    // Burung penolong
+    const hop = birdT > 0 ? Math.abs(Math.sin(t * 24)) * 4 : Math.floor(t * 1.5) % 5 === 0 ? 1 : 0;
+    bits(c, BIRD, 120, 40 - hop, 4, "#C98B5E");
+    rect(c, "#F6E3C5", 124, 48 - hop, 12, 4);
+    rect(c, INK, 130, 45 - hop, 2, 2);
+    rect(c, "#FFB020", 148, 44 - hop, 3, 2);
+
+    // Isi brankas (terlihat saat pintu terbuka)
+    if (open > 0) {
+      rect(c, INK, 22, 56, 116, 104);
+      rect(c, "#3A1230", 25, 59, 110, 98);
+      rect(c, "#5C2048", 25, 59, 110, 12);
+      const rise = Math.min(1, open * 1.3);
+      bits(c, SPRITES.surat, 62, 112 - rise * 14, 6, PAPER);
+      bits(c, SPRITES.hati, 56, 92 - rise * 22 + Math.sin(t * 4) * 2, 6, theme.color);
+    }
+
+    // Pintu (bergeser membuka dari kanan)
+    const dw = Math.max(0, Math.round(116 * (1 - open)));
+    if (dw > 0) {
+      c.save();
+      c.beginPath();
+      c.rect(22, 56, dw, 104);
+      c.clip();
+      rect(c, INK, 22, 56, 116, 104);
+      rect(c, "#E8627C", 25, 59, 110, 98);
+      rect(c, "#F59AAE", 25, 59, 110, 4);
+      rect(c, "#C94A66", 25, 153, 110, 4);
+      for (const [rx, ry] of [[29, 63], [126, 63], [29, 148], [126, 148]] as const) rect(c, "#FFE9A8", rx, ry, 3, 3);
+      bits(c, SPRITES.hati, 112, 68, 2, theme.color, false);
+      rect(c, PAPER, 54, 66, 52, 18);
+      rect(c, INK, 54, 66, 52, 1);
+      rect(c, INK, 54, 83, 52, 1);
+      rect(c, SUN, 74, 62, 12, 5);
+      CODE.forEach((n, i) => digit(c, n, 63 + i * 16, 71, 2, INK));
+      rect(c, INK, 34, WY - 4, 92, WH + 8);
+      rect(c, "#F2B13D", 36, WY - 2, 88, WH + 4);
+      wheels.forEach((w, i) => {
+        const x = WX[i] ?? 0;
+        rect(c, PAPER, x, WY, WD, WH);
+        const base = Math.floor(w.disp);
+        const frac = w.disp - base;
+        c.save();
+        c.beginPath();
+        c.rect(x, WY, WD, WH);
+        c.clip();
+        for (let k = -2; k <= 2; k += 1) {
+          const cy = WY + WH / 2 + (k - frac) * STEP;
+          digit(c, mod10(base + k), x + (WD - 9) / 2, cy - 7, 3, INK);
+        }
+        c.restore();
+        rect(c, "#00000026", x, WY, WD, 7);
+        rect(c, "#00000026", x, WY + WH - 7, WD, 7);
+        rect(c, INK, x + 9, WY - 7, 7, 1);
+        rect(c, INK, x + 10, WY - 6, 5, 1);
+        rect(c, INK, x + 11, WY - 5, 3, 1);
+        rect(c, INK, x + 9, WY + WH + 6, 7, 1);
+        rect(c, INK, x + 10, WY + WH + 5, 5, 1);
+        rect(c, INK, x + 11, WY + WH + 4, 3, 1);
+      });
+      rect(c, INK, 46, 138, 68, 14);
+      rect(c, "#6B5B7B", 48, 140, 64, 10);
+      rect(c, "#B9AEC9", 52, 144, 56, 3);
+      c.restore();
+    }
+
+    // Petunjuk arah dari burung
+    if (hintT > 0 && hint >= 0 && Math.floor(t * 5) % 2) {
+      const w = wheels[hint];
+      const x = WX[hint] ?? 0;
+      const up = w ? mod10((CODE[hint] ?? 0) - mod10(w.v)) <= 5 : true;
+      const ay = up ? WY - 16 : WY + WH + 8;
+      for (let k = 0; k < 4; k += 1) rect(c, "#B6F22E", x + 12 - (up ? k : 3 - k) - 0, ay + k * (up ? 1 : -1) + (up ? 0 : 3), 1 + (up ? k : 3 - k) * 2, 1);
+    }
+
+    drawSparks(c, sparks);
+    if (t < 8 && !solved) label(c, "Geser angka. Butuh bantuan? Ketuk burung", 80, 182, "#FFE9A8", 6);
+  });
+
+  return () => {
+    stop();
+    window.clearTimeout(timer);
+    canvas.removeEventListener("pointerdown", down);
+    canvas.removeEventListener("pointermove", move);
+    canvas.removeEventListener("pointerup", up);
+    canvas.removeEventListener("pointercancel", up);
+  };
+};
+
+export function Kunci({ onWin, t, theme }: P) {
+  return <SceneCanvas aria="Game brankas surat: putar roda angka" caption={t("Geser atau ketuk roda angka sampai cocok dengan kode di kertas.")} setup={setupKunci} onWin={onWin} theme={theme} />;
+}
+
+/* ───────────── 2. Ulang Tahun: Pukul Piñata (tongkat, permen berhamburan) ───────────── */
+
+const KID = ["..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", ".rrrrrr.", "rrrrrrrr", ".rrrrrr.", "..bbbb..", "..b..b..", "..b..b.."];
+const STAR_PINATA = [
+  "......1......", "......1......", ".....111.....", ".....111.....", "1111111111111", ".11111111111.", "..111111111..",
+  "...1111111...", "..111111111..", "..1111.1111..", ".1111...1111.", ".111.....111.", "11.........11",
+];
+const PINATA_COLORS = ["#FF5C8A", SUN, "#5CC8FF", "#7CFFB2"];
+const NEED_HITS = 5;
+
+const setupPinata: SceneSetup = (c, canvas, to, opts) => {
+  const sparks: Spark[] = [];
+  let theta = 0.55;
+  let omega = 0;
+  let hits = 0;
+  let swing = -1;
+  let hitDone = false;
+  let popped = false;
+  let shake = 0;
+  let timer = 0;
+  const anchorX = 80;
+  const anchorY = 12;
+  const L = 76;
+  const hand = { x: 34, y: 130 };
+
+  const start = () => {
+    if (swing >= 0 || popped) return;
+    swing = 0;
+    hitDone = false;
+    sfx("swish");
+  };
+  const down = (e: PointerEvent) => {
+    to(e);
+    start();
+  };
+  canvas.addEventListener("pointerdown", down);
+
+  const stop = loop((dt, t) => {
+    omega += -14 * Math.sin(theta) * dt;
+    omega *= 1 - 0.22 * dt;
+    theta += omega * dt;
+    const px = anchorX + L * Math.sin(theta);
+    const py = anchorY + L * Math.cos(theta) + 13;
+
+    let alpha = -0.7;
+    if (swing >= 0) {
+      swing += dt / 0.3;
+      const k = Math.min(1, swing);
+      alpha = -0.7 + 2.2 * (1 - (1 - k) * (1 - k));
+      if (swing > 1) alpha = lerp(1.5, -0.7, Math.min(1, (swing - 1) / 0.5));
+      const tipX = hand.x + 58 * Math.sin(alpha);
+      const tipY = hand.y - 58 * Math.cos(alpha);
+      if (!hitDone && !popped && swing > 0.2 && swing < 0.95 && Math.hypot(tipX - px, tipY - py) < 24) {
+        hitDone = true;
+        hits += 1;
+        omega += 3.2;
+        shake = 0.18;
+        sfx("whack");
+        if (hits >= NEED_HITS) {
+          popped = true;
+          sfx("pop");
+          burst(sparks, px, py, [...PINATA_COLORS, "#FFFFFF", "#FF8FB8"], 70, 120, 200);
+          timer = window.setTimeout(() => opts.current.onWin(), 1500);
+        } else {
+          window.setTimeout(() => sfx("candy"), 90);
+          burst(sparks, px, py, PINATA_COLORS, 12, 55, 260);
+        }
+      }
+      if (swing >= 1.5) swing = -1;
+    }
+    shake = Math.max(0, shake - dt);
+    stepSparks(sparks, dt);
+
+    // Dinding pesta dan lantai
+    for (let i = 0; i < 10; i += 1) rect(c, i % 2 ? "#FFD9E8" : "#FFF1B8", i * 16, 0, 16, 140);
+    rect(c, "#B77B4A", 0, 140, W, 52);
+    for (let i = 0; i < 6; i += 1) rect(c, "#9C6439", 0, 146 + i * 9, W, 1);
+    rect(c, INK, 0, 139, W, 2);
+    // Bunting
+    for (let i = 0; i < 10; i += 1) {
+      const col = PINATA_COLORS[i % 4] ?? SUN;
+      for (let r = 0; r < 7; r += 1) rect(c, col, i * 16 + 2 + r, 5 + r, 12 - r * 2, 1);
+    }
+    rect(c, "#6B5B4B", 0, 4, W, 1);
+    // Balon
+    for (const [bx, by, bc] of [[10, 44, "#FF8FB8"], [26, 60, "#5CC8FF"], [150, 48, SUN], [136, 66, "#7CFFB2"]] as const) {
+      const bob = Math.round(Math.sin(t * 2 + bx) * 2);
+      rect(c, "#6B5B4B", bx, by + 8 + bob, 1, 22);
+      disc(c, INK, bx, by + bob, 8);
+      disc(c, bc, bx, by + bob, 7);
+      rect(c, "#FFFFFF", bx - 3, by - 4 + bob, 2, 2);
+    }
+    // Kado di lantai
+    bits(c, SPRITES.kado, 116, 136, 3, "#FF8FB8");
+    bits(c, SPRITES.kado, 136, 144, 3, "#5CC8FF");
+
+    c.save();
+    if (shake > 0) c.translate(Math.round((Math.random() - 0.5) * 3), 0);
+    // Tali dan piñata
+    if (!popped) {
+      const steps = 14;
+      for (let i = 0; i <= steps; i += 1) rect(c, "#6B5B4B", lerp(anchorX, px, i / steps), lerp(anchorY, py - 13, i / steps), 2, 2);
+      const ox = Math.round(px - 13);
+      const oy = Math.round(py - 13);
+      STAR_PINATA.forEach((row, ry) =>
+        [...row].forEach((ch, rx) => {
+          if (ch !== "1") return;
+          rect(c, INK, ox + rx * 2 - 1, oy + ry * 2 - 1, 4, 4);
+        }),
+      );
+      STAR_PINATA.forEach((row, ry) =>
+        [...row].forEach((ch, rx) => {
+          if (ch === "1") rect(c, PINATA_COLORS[(rx + ry) % 4] ?? SUN, ox + rx * 2, oy + ry * 2, 2, 2);
+        }),
+      );
+    }
+    c.restore();
+
+    // Anak dengan tongkat
+    sprite(c, KID, 8, 118, 3, { h: "#5A3A22", s: "#F2C9A0", k: INK, r: opts.current.theme.color, b: "#3A5FA8" });
+    for (let i = 0; i < 58; i += 3) {
+      const sx = hand.x + i * Math.sin(alpha);
+      const sy = hand.y - i * Math.cos(alpha);
+      rect(c, INK, sx - 1, sy - 1, 5, 5);
+    }
+    for (let i = 0; i < 58; i += 3) rect(c, i > 48 ? "#FF5C8A" : "#C98B5E", hand.x + i * Math.sin(alpha), hand.y - i * Math.cos(alpha), 3, 3);
+
+    drawSparks(c, sparks);
+    for (let i = 0; i < NEED_HITS; i += 1) {
+      rect(c, INK, 5 + i * 11, 18, 10, 10);
+      rect(c, i < hits ? SUN : "#FFFFFF", 6 + i * 11, 19, 8, 8);
+    }
+    if (t < 4 && hits === 0) label(c, "Ketuk untuk memukul!", 80, 176, "#FFFFFF", 8);
+  });
+
+  return () => {
+    stop();
+    window.clearTimeout(timer);
+    canvas.removeEventListener("pointerdown", down);
+  };
+};
+
+export function Pinata({ onWin, t, theme }: P) {
+  return <SceneCanvas aria="Game pukul piñata" caption={t("Ketuk untuk mengayun tongkat saat piñata lewat. 5 pukulan sampai pecah!")} setup={setupPinata} onWin={onWin} theme={theme} />;
+}
+
+/* ───────────── 3. Anniversary: Jentik Kelereng (kelereng bergelinding) ───────────── */
+
+type Peg = { x: number; y: number; r: number; color: string };
+const MARBLE_R = 5;
+const JAR = { x: 80, y: 52 };
+const START = { x: 80, y: 164 };
+const PEGS: Peg[] = [
+  { x: 60, y: 104, r: 8, color: "#FF6A9A" },
+  { x: 106, y: 120, r: 8, color: "#5CC8FF" },
+  { x: 126, y: 84, r: 5, color: "#B6F22E" },
+];
+const MARBLE_NEED = 3;
+
+const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
+  const roll = startRoll();
+  const sparks: Spark[] = [];
+  const m = { x: START.x, y: START.y, vx: 0, vy: 0 };
+  let mode: "ready" | "aim" | "roll" | "sink" | "wait" = "ready";
+  let aim = { x: START.x, y: START.y };
+  let count = 0;
+  let sinkT = 0;
+  let waitT = 0;
+  let appear = 0;
+  let clinkAt = 0;
+  let timer = 0;
+  const minX = 8 + MARBLE_R;
+  const maxX = W - 8 - MARBLE_R;
+  const minY = 26 + MARBLE_R;
+  const maxY = H - 8 - MARBLE_R;
+
+  const down = (e: PointerEvent) => {
+    if (mode !== "ready") return;
+    aim = to(e);
+    mode = "aim";
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // abaikan
+    }
+  };
+  const move = (e: PointerEvent) => {
+    if (mode === "aim") aim = to(e);
+  };
+  const up = () => {
+    if (mode !== "aim") return;
+    const dx = m.x - aim.x;
+    const dy = m.y - aim.y;
+    const pull = Math.min(70, Math.hypot(dx, dy));
+    if (pull < 8) {
+      mode = "ready";
+      return;
+    }
+    const n = Math.hypot(dx, dy) || 1;
+    m.vx = (dx / n) * pull * 3.6;
+    m.vy = (dy / n) * pull * 3.6;
+    mode = "roll";
+    sfx("launch");
+  };
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+
+  const clink = (t: number) => {
+    if (t - clinkAt < 0.07) return;
+    clinkAt = t;
+    sfx("clink");
+  };
+
+  const stop = loop((dt, t) => {
+    const theme = opts.current.theme;
+    let speed = 0;
+    if (mode === "roll") {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      const damp = Math.exp(-0.95 * dt);
+      m.vx *= damp;
+      m.vy *= damp;
+      speed = Math.hypot(m.vx, m.vy);
+      if (m.x < minX || m.x > maxX) {
+        m.x = clamp(m.x, minX, maxX);
+        m.vx *= -0.78;
+        if (speed > 40) clink(t);
+      }
+      if (m.y < minY || m.y > maxY) {
+        m.y = clamp(m.y, minY, maxY);
+        m.vy *= -0.78;
+        if (speed > 40) clink(t);
+      }
+      for (const peg of PEGS) {
+        const dx = m.x - peg.x;
+        const dy = m.y - peg.y;
+        const dist = Math.hypot(dx, dy);
+        const gap = peg.r + MARBLE_R;
+        if (dist > 0 && dist < gap) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const dot = m.vx * nx + m.vy * ny;
+          if (dot < 0) {
+            m.vx -= 1.85 * dot * nx;
+            m.vy -= 1.85 * dot * ny;
+          }
+          m.x = peg.x + nx * gap;
+          m.y = peg.y + ny * gap;
+          if (speed > 30) clink(t);
+          burst(sparks, m.x, m.y, ["#FFFFFF", peg.color], 4, 30, 0);
+        }
+      }
+      const jd = Math.hypot(m.x - JAR.x, m.y - JAR.y);
+      speed = Math.hypot(m.vx, m.vy);
+      if (jd < 9 && speed < 240) {
+        mode = "sink";
+        sinkT = 0;
+        sfx("plink", count);
+        count += 1;
+        burst(sparks, JAR.x, JAR.y, ["#FFFFFF", SUN, theme.color], 14, 60, 120);
+      } else if (speed < 7) {
+        mode = "wait";
+        waitT = 0.45;
+        m.vx = 0;
+        m.vy = 0;
+      }
+    } else if (mode === "sink") {
+      sinkT += dt;
+      m.x = lerp(m.x, JAR.x, 0.25);
+      m.y = lerp(m.y, JAR.y, 0.25);
+      if (sinkT > 0.4) {
+        if (count >= MARBLE_NEED) {
+          mode = "wait";
+          waitT = 99;
+          sfx("applause", 2);
+          timer = window.setTimeout(() => opts.current.onWin(), 900);
+        } else {
+          mode = "ready";
+          m.x = START.x;
+          m.y = START.y;
+          appear = 0.3;
+        }
+      }
+    } else if (mode === "wait" && waitT < 90) {
+      waitT -= dt;
+      if (waitT <= 0) {
+        mode = "ready";
+        m.x = START.x;
+        m.y = START.y;
+        appear = 0.3;
+      }
+    }
+    roll.set(mode === "roll" ? Math.min(1, speed / 200) : 0);
+    appear = Math.max(0, appear - dt);
+    stepSparks(sparks, dt);
+
+    // Lantai kayu
+    for (let i = 0; i < 16; i += 1) {
+      rect(c, i % 2 ? "#C98B4E" : "#BD7F44", 0, i * 12, W, 12);
+      rect(c, "#8A5A2B", 0, i * 12, W, 1);
+      for (let k = 0; k < 3; k += 1) rect(c, "#8A5A2B", ((i * 37) % 53) + k * 53, i * 12 + 1, 1, 11);
+    }
+    // Bingkai dinding
+    rect(c, "#4A2E16", 0, 0, W, 26);
+    rect(c, "#4A2E16", 0, 0, 8, H);
+    rect(c, "#4A2E16", W - 8, 0, 8, H);
+    rect(c, "#4A2E16", 0, H - 8, W, 8);
+    rect(c, INK, 8, 24, W - 16, 2);
+    // HUD kelereng terkumpul
+    for (let i = 0; i < MARBLE_NEED; i += 1) {
+      disc(c, INK, 16 + i * 14, 12, 6);
+      disc(c, i < count ? theme.color : "#6B4A2B", 16 + i * 14, 12, 5);
+      if (i < count) rect(c, "#FFFFFF", 14 + i * 14, 9, 2, 2);
+    }
+    label(c, "toples hati", 118, 15, "#FFE9A8", 7);
+
+    // Toples (tampak atas)
+    disc(c, INK, JAR.x, JAR.y, 15);
+    disc(c, "#DDF3FF", JAR.x, JAR.y, 13);
+    disc(c, "#2B1B4E", JAR.x, JAR.y, 9);
+    for (let i = 0; i < count; i += 1) disc(c, theme.color, JAR.x - 4 + i * 4, JAR.y + 2 - (i % 2) * 3, 3);
+    rect(c, "#FFFFFF", JAR.x - 11, JAR.y - 9, 3, 2);
+
+    // Pasak
+    for (const peg of PEGS) {
+      disc(c, "#00000033", peg.x + 2, peg.y + 3, peg.r);
+      disc(c, INK, peg.x, peg.y, peg.r + 1);
+      disc(c, peg.color, peg.x, peg.y, peg.r - 1);
+      rect(c, "#FFFFFF", peg.x - peg.r / 2, peg.y - peg.r / 2, 2, 2);
+    }
+
+    // Garis bidik
+    if (mode === "aim") {
+      const dx = m.x - aim.x;
+      const dy = m.y - aim.y;
+      const pull = Math.min(70, Math.hypot(dx, dy));
+      const n = Math.hypot(dx, dy) || 1;
+      for (let i = 1; i <= Math.floor(pull / 7) + 1; i += 1) rect(c, "#FFF4E0", m.x + (dx / n) * i * 9 - 1, m.y + (dy / n) * i * 9 - 1, 3, 3);
+      for (let i = 1; i <= 4; i += 1) rect(c, "#FFE9A8", m.x - (dx / n) * i * (pull / 5) - 1, m.y - (dy / n) * i * (pull / 5) - 1, 2, 2);
+    }
+
+    // Kelereng
+    if (!(mode === "wait" && waitT > 90)) {
+      const r = mode === "sink" ? Math.max(1, Math.round(MARBLE_R * (1 - sinkT / 0.45))) : appear > 0 ? Math.round(MARBLE_R * (1 - appear / 0.3) + 1) : MARBLE_R;
+      disc(c, "#00000040", m.x + 1, m.y + 2, r);
+      disc(c, INK, m.x, m.y, r + 1);
+      disc(c, theme.color, m.x, m.y, r);
+      if (r > 2) rect(c, "#FFFFFF", m.x - 2, m.y - 2, 2, 2);
+    }
+    if (mode === "ready" && t < 6 && count === 0) label(c, "Tarik ke belakang, lepas!", 80, 184, "#FFE9A8", 8);
+    drawSparks(c, sparks);
+  });
+
+  return () => {
+    stop();
+    roll.stop();
+    window.clearTimeout(timer);
+    canvas.removeEventListener("pointerdown", down);
+    canvas.removeEventListener("pointermove", move);
+    canvas.removeEventListener("pointerup", up);
+    canvas.removeEventListener("pointercancel", up);
+  };
+};
+
+export function Kelereng({ onWin, t, theme }: P) {
+  return <SceneCanvas aria="Game jentik kelereng" caption={t("Tarik kelereng ke belakang lalu lepas. Masukkan 3 kelereng ke toples hati.")} setup={setupKelereng} onWin={onWin} theme={theme} />;
+}
+
+/* ───────────── 4. Minta Maaf: Siram Bunga Layu (air mengalir) ───────────── */
+
+const ZONES: ReadonlyArray<readonly [number, number]> = [[0.45, 0.65], [0.55, 0.72], [0.4, 0.55]];
+const GAUGE = { x: 136, top: 72, h: 80 };
+
+const setupSiram: SceneSetup = (c, canvas, to, opts) => {
+  const pour = startPour();
+  const sparks: Spark[] = [];
+  const drops: Spark[] = [];
+  let holding = false;
+  let locked = false;
+  let m = 0;
+  let stage = 0;
+  let drain = false;
+  let pose = 0;
+  let msg = "";
+  let msgT = 0;
+  let dropT = 0;
+  let timer = 0;
+
+  const say = (s: string) => {
+    msg = s;
+    msgT = 1.3;
+  };
+  const down = (e: PointerEvent) => {
+    to(e);
+    if (stage >= 3 || drain || locked) return;
+    holding = true;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // abaikan
+    }
+  };
+  const up = () => {
+    locked = false;
+    if (!holding) return;
+    holding = false;
+    if (m < 0.06) return;
+    const [lo, hi] = ZONES[stage] ?? [0.5, 0.7];
+    if (m >= lo && m <= hi) {
+      stage += 1;
+      sfx("grow");
+      drain = true;
+      burst(sparks, 80, 100, [opts.current.theme.color, SUN, "#FFFFFF", "#7CFFB2"], 36, 80, 90);
+      if (stage >= 3) timer = window.setTimeout(() => opts.current.onWin(), 1700);
+    } else if (m < lo) {
+      sfx("oops");
+      say("Kurang sedikit lagi");
+    }
+  };
+  canvas.addEventListener("pointerdown", down);
+  window.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+
+  const stop = loop((dt, t) => {
+    const theme = opts.current.theme;
+    pose = clamp(pose + (holding ? dt * 6 : -dt * 6), 0, 1);
+    pour.set(holding ? 1 : 0);
+    if (holding) {
+      m += 0.3 * dt;
+      dropT -= dt;
+      if (dropT <= 0) {
+        dropT = 0.035;
+        const tx = lerp(8, 50, pose) + 27;
+        const ty = lerp(60, 84, pose) + 11;
+        drops.push({ x: tx + (Math.random() - 0.5) * 2, y: ty, vx: 8 + Math.random() * 6, vy: 30, life: 2, max: 2, color: "#7CC8FF", size: 2, grav: 240 });
+      }
+      if (m >= 1) {
+        holding = false;
+        locked = true;
+        m = 0;
+        sfx("splash");
+        burst(sparks, 80, 120, ["#7CC8FF", "#FFFFFF"], 24, 70, 260);
+        say("Kebanyakan! Coba lagi");
+      }
+    }
+    if (drain) {
+      m = Math.max(0, m - dt * 0.9);
+      if (m <= 0) drain = false;
+    }
+    stepSparks(sparks, dt);
+    stepSparks(drops, dt);
+    for (const d of drops) {
+      if (d.y >= 119 && d.life > 0) {
+        d.life = 0;
+        if (Math.random() < 0.6) burst(sparks, d.x, 119, ["#BFE6FF", "#FFFFFF"], 2, 26, 160);
+      }
+    }
+    msgT = Math.max(0, msgT - dt);
+
+    // Langit mengikuti tahap bunga
+    const skies = ["#9AA3B5", "#BFCBE0", "#A9DDF5", "#8FD6FF"];
+    rect(c, skies[stage] ?? "#8FD6FF", 0, 0, W, 112);
+    if (stage >= 3) {
+      disc(c, SUN, 130, 28, 11);
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * Math.PI * 2 + t * 0.5;
+        rect(c, SUN, 130 + Math.cos(a) * 17, 28 + Math.sin(a) * 17, 3, 3);
+      }
+    }
+    const cloud = stage === 0 ? "#6F788C" : "#FFFFFF";
+    for (const [cx, cy] of [[20, 24], [92, 38], [118, 14]] as const) {
+      const ox = Math.round(((cx + t * 3) % 190) - 15);
+      rect(c, cloud, ox, cy, 30, 8);
+      rect(c, cloud, ox + 6, cy - 5, 16, 6);
+      rect(c, cloud, ox + 20, cy - 3, 10, 5);
+    }
+    // Bukit dan pagar
+    for (let i = 0; i < 6; i += 1) disc(c, i % 2 ? "#7CCB78" : "#9BDB8A", 14 + i * 30, 126, 28);
+    rect(c, "#7CCB78", 0, 112, W, 20);
+    for (let i = 0; i < 16; i += 1) {
+      rect(c, INK, i * 10 + 1, 104, 7, 22);
+      rect(c, "#FFF4E0", i * 10 + 2, 105, 5, 20);
+    }
+    rect(c, "#8FD36B", 0, 126, W, 66);
+    rect(c, INK, 0, 125, W, 2);
+    for (let i = 0; i < 12; i += 1) rect(c, "#3FAE4A", i * 14 + 4, 168 + (i % 3) * 6, 2, 5);
+
+    // Pot dan tanah
+    for (let row = 0; row < 32; row += 1) {
+      const w = 44 - Math.floor((row * 12) / 32);
+      rect(c, INK, 80 - w / 2 - 1, 124 + row, w + 2, 1);
+      rect(c, row < 3 ? "#E58B5C" : "#C4673A", 80 - w / 2, 124 + row, w, 1);
+    }
+    rect(c, INK, 54, 120, 52, 8);
+    rect(c, "#D9784A", 55, 121, 50, 6);
+    rect(c, mix("#9B7B55", "#4B3322", m / 0.7), 60, 118, 40, 4);
+
+    // Bunga sesuai tahap
+    const bx = 80;
+    const by = 118;
+    const sway = Math.round(Math.sin(t * 2) * (stage >= 1 ? 1 : 0));
+    const green = stage === 0 ? "#8A8F5A" : "#3FAE4A";
+    if (stage === 0) {
+      for (let i = 0; i < 18; i += 1) rect(c, green, bx - 1, by - i, 3, 1);
+      for (let i = 0; i < 14; i += 1) rect(c, green, bx - 1 + i, by - 18 + Math.floor(i / 3), 3, 2);
+      disc(c, INK, bx + 16, by - 10, 6);
+      disc(c, "#A89C8A", bx + 16, by - 10, 5);
+      disc(c, "#7B6A58", bx + 16, by - 10, 2);
+      rect(c, "#8A8F5A", bx - 8, by - 6, 6, 3);
+    } else {
+      const top = [0, 22, 32, 40][stage] ?? 40;
+      for (let i = 0; i < top; i += 1) rect(c, green, bx - 1 + sway, by - i, 3, 1);
+      rect(c, green, bx - 9 + sway, by - 10, 8, 3);
+      rect(c, green, bx + 3 + sway, by - 16, 8, 3);
+      const hy = by - top;
+      if (stage === 1) disc(c, "#7FD36B", bx + sway, hy, 3);
+      if (stage === 2) {
+        disc(c, "#3FAE4A", bx + sway, hy + 2, 5);
+        disc(c, "#FF8FB8", bx + sway, hy - 1, 5);
+      }
+      if (stage === 3) {
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i / 8) * Math.PI * 2;
+          disc(c, i % 2 ? theme.color : "#FF8FB8", bx + sway + Math.cos(a) * 9, hy + Math.sin(a) * 9, 5);
+        }
+        disc(c, INK, bx + sway, hy, 6);
+        disc(c, SUN, bx + sway, hy, 5);
+      }
+    }
+
+    // Poci
+    const cx = Math.round(lerp(8, 50, pose));
+    const cy = Math.round(lerp(60, 84, pose));
+    rect(c, INK, cx - 6, cy + 1, 7, 11);
+    rect(c, "#9CC4E8", cx - 4, cy + 3, 3, 7);
+    rect(c, INK, cx - 1, cy - 1, 21, 16);
+    rect(c, "#6FA8DC", cx + 1, cy + 1, 17, 12);
+    rect(c, "#A8D0F0", cx + 1, cy + 1, 17, 3);
+    for (let i = 0; i < 4; i += 1) {
+      const sy = pose > 0.5 ? cy + 5 + i * 2 : cy + 3 - i * 2;
+      rect(c, INK, cx + 19 + i * 3, sy - 1, 5, 5);
+      rect(c, "#6FA8DC", cx + 20 + i * 3, sy, 3, 3);
+    }
+
+    // Tetes air
+    for (const d of drops) if (d.life > 0) rect(c, d.color, d.x, d.y, 2, 4);
+    drawSparks(c, sparks);
+
+    // Pengukur air
+    const [lo, hi] = ZONES[Math.min(stage, 2)] ?? [0.5, 0.7];
+    rect(c, INK, GAUGE.x - 2, GAUGE.top - 2, 16, GAUGE.h + 4);
+    rect(c, "#FFFFFF", GAUGE.x, GAUGE.top, 12, GAUGE.h);
+    rect(c, "#7CFF8A", GAUGE.x, GAUGE.top + GAUGE.h * (1 - hi), 12, GAUGE.h * (hi - lo));
+    rect(c, "#3A9BE8", GAUGE.x, GAUGE.top + GAUGE.h * (1 - Math.min(1, m)), 12, GAUGE.h * Math.min(1, m));
+    rect(c, INK, GAUGE.x - 4, GAUGE.top + GAUGE.h * (1 - Math.min(1, m)) - 1, 4, 3);
+    label(c, "AIR", GAUGE.x + 6, GAUGE.top - 6, "#FFFFFF", 7);
+    for (let i = 0; i < 3; i += 1) {
+      rect(c, INK, 5 + i * 11, 5, 10, 10);
+      rect(c, i < stage ? "#FF8FB8" : "#FFFFFF", 6 + i * 11, 6, 8, 8);
+    }
+    if (msgT > 0) label(c, msg, 80, 100, "#FFFFFF", 8);
+    else if (t < 5 && stage === 0 && m === 0) label(c, "Tahan untuk menyiram!", 80, 100, "#FFFFFF", 8);
+    else if (t < 9 && stage === 0) label(c, "Lepas saat air di zona hijau", 80, 100, "#FFFFFF", 7);
+  });
+
+  return () => {
+    stop();
+    pour.stop();
+    window.clearTimeout(timer);
+    canvas.removeEventListener("pointerdown", down);
+    window.removeEventListener("pointerup", up);
+    canvas.removeEventListener("pointercancel", up);
+  };
+};
+
+export function Siram({ onWin, t, theme }: P) {
+  return <SceneCanvas aria="Game siram bunga layu" caption={t("Tahan layar untuk menyiram, lepas saat air tepat di zona hijau. Hidupkan bunganya 3 kali.")} setup={setupSiram} onWin={onWin} theme={theme} />;
+}
+
+/* ───────────── 5. Wisuda: Lempar Toga (topi melambung, sorak penonton) ───────────── */
+
+const GRAD = ["..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", "gggggggg", "gggyyggg", "gggyyggg", "gggggggg", "gggggggg", ".gg..gg.", ".kk..kk."];
+const CAP_HOME = { x: 80, y: 130 };
+const TOGA_NEED = 3;
+
+const setupToga: SceneSetup = (c, canvas, to, opts) => {
+  const sparks: Spark[] = [];
+  const cap = { y: CAP_HOME.y, vy: 0, fly: false, hit: false };
+  const star = { x: 20, dir: 1, alive: true, back: 0 };
+  let hits = 0;
+  let misses = 0;
+  let cheerT = 0;
+  let timer = 0;
+  let done = false;
+
+  const down = (e: PointerEvent) => {
+    to(e);
+    if (cap.fly || done) return;
+    cap.fly = true;
+    cap.hit = false;
+    cap.y = CAP_HOME.y;
+    cap.vy = -275;
+    sfx("whoosh");
+  };
+  canvas.addEventListener("pointerdown", down);
+
+  const capSprite = (x: number, y: number, a: number) => {
+    const w = Math.round(6 + Math.abs(Math.cos(a)) * 8);
+    rect(c, INK, x - w / 2 - 1, y - 1, w + 2, 5);
+    rect(c, "#2B2B3A", x - w / 2, y, w, 3);
+    rect(c, INK, x - 4, y + 3, 8, 4);
+    rect(c, "#22264B", x - 3, y + 3, 6, 3);
+    rect(c, SUN, x + w / 2 - 1, y + 3, 1, 6);
+  };
+
+  const stop = loop((dt, t) => {
+    const theme = opts.current.theme;
+    cheerT = Math.max(0, cheerT - dt);
+
+    // Bintang bergerak
+    if (star.alive) {
+      star.x += star.dir * (36 + hits * 8) * dt;
+      if (star.x > 142) star.dir = -1;
+      if (star.x < 18) star.dir = 1;
+    } else {
+      star.back -= dt;
+      if (star.back <= 0) {
+        star.alive = true;
+        star.x = star.dir > 0 ? 18 : 142;
+      }
+    }
+    const starY = 34 + Math.round(Math.sin(t * 2) * 3);
+
+    if (cap.fly) {
+      cap.vy += 420 * dt;
+      cap.y += cap.vy * dt;
+      const tol = 15 + Math.min(14, misses * 5);
+      if (!cap.hit && star.alive && !done && cap.y < starY + 16 && cap.y > starY - 8 && Math.abs(CAP_HOME.x - star.x) < tol) {
+        cap.hit = true;
+        hits += 1;
+        star.alive = false;
+        star.back = 0.7;
+        cheerT = 1.2;
+        sfx("ting");
+        sfx("applause", hits);
+        burst(sparks, star.x, starY + 8, [SUN, "#FFFFFF", "#FF8FB8", theme.color], 30, 85, 180);
+        if (hits >= TOGA_NEED) {
+          done = true;
+          sfx("cheer");
+          burst(sparks, 80, 60, [SUN, "#FFFFFF", "#FF8FB8", "#5CC8FF", "#7CFFB2", theme.color], 80, 120, 120);
+          timer = window.setTimeout(() => opts.current.onWin(), 1700);
+        }
+      }
+      if (cap.vy > 0 && cap.y >= CAP_HOME.y) {
+        cap.fly = false;
+        cap.y = CAP_HOME.y;
+        sfx("catch");
+        if (!cap.hit) misses += 1;
+      }
+    }
+    stepSparks(sparks, dt);
+
+    // Langit, gedung kampus, lapangan
+    bands(c, ["#8FD6FF", "#A9E0FF", "#C4EAFF", "#DDF3FF"], 0, 96);
+    for (const [cx, cy] of [[30, 20], [112, 12]] as const) {
+      const ox = Math.round(((cx + t * 4) % 190) - 15);
+      rect(c, "#FFFFFF", ox, cy, 28, 7);
+      rect(c, "#FFFFFF", ox + 6, cy - 4, 14, 5);
+    }
+    rect(c, "#E9DCC0", 8, 76, 144, 54);
+    for (let i = 0; i < 14; i += 1) rect(c, "#C9B58A", 8, 70 + Math.floor(i / 2), 144 - i * 0, 1);
+    rect(c, "#C9B58A", 8, 70, 144, 7);
+    rect(c, INK, 8, 69, 144, 1);
+    for (let i = 0; i < 6; i += 1) {
+      rect(c, "#FFFFFF", 14 + i * 24, 80, 8, 50);
+      rect(c, "#CFC3A5", 20 + i * 24, 80, 2, 50);
+    }
+    rect(c, "#5C4A32", 62, 100, 36, 30);
+    rect(c, "#7A6446", 64, 102, 32, 28);
+    // Spanduk
+    rect(c, INK, 20, 52, 120, 16);
+    rect(c, SUN, 22, 54, 116, 12);
+    label(c, "SELAMAT WISUDA!", 80, 64, INK, 9);
+    rect(c, "#6B5B4B", 22, 46, 2, 8);
+    rect(c, "#6B5B4B", 136, 46, 2, 8);
+    rect(c, "#7BC96F", 0, 130, W, 62);
+    rect(c, INK, 0, 129, W, 2);
+    for (let i = 0; i < 10; i += 1) rect(c, "#5FAE55", i * 18 + 4, 180 + (i % 2) * 4, 8, 2);
+
+    // Penonton
+    const arms = cheerT > 0 && Math.floor(t * 8) % 2 === 0;
+    for (let i = 0; i < 11; i += 1) {
+      const x = i < 5 ? 8 + i * 12 : 104 + (i - 5) * 9 + 4;
+      if (x > 62 && x < 98) continue;
+      const bob = cheerT > 0 ? Math.round(Math.abs(Math.sin(t * 9 + i)) * 3) : 0;
+      const body = ["#22264B", "#1F6F5C", "#7C5CFF", "#C9356E"][i % 4] ?? "#22264B";
+      rect(c, INK, x - 1, 152 - bob, 11, 21);
+      rect(c, body, x, 153 - bob, 9, 19);
+      disc(c, INK, x + 4, 148 - bob, 5);
+      disc(c, ["#F2C9A0", "#C98B5E", "#8A5A3A"][i % 3] ?? "#F2C9A0", x + 4, 148 - bob, 4);
+      rect(c, INK, x - 1, 142 - bob, 11, 3);
+      if (arms) {
+        rect(c, body, x - 2, 142 - bob, 2, 8);
+        rect(c, body, x + 9, 142 - bob, 2, 8);
+      }
+    }
+
+    // Bintang sasaran
+    if (star.alive) {
+      bits(c, SPRITES.bintang, star.x - 10, starY, 3, SUN);
+      if (Math.floor(t * 4) % 2) rect(c, "#FFFFFF", star.x - 12, starY - 3, 2, 2);
+    }
+    // Garis panduan
+    if (!cap.fly && !done) for (let y = CAP_HOME.y - 8; y > 44; y -= 12) if (Math.floor(t * 3 + y / 12) % 2) rect(c, "#FFFFFF", CAP_HOME.x, y, 2, 4);
+
+    // Wisudawan
+    sprite(c, GRAD, 68, 134, 3, { h: "#5A3A22", s: "#F2C9A0", k: INK, g: "#22264B", y: SUN });
+    if (cap.fly || cheerT > 0) {
+      rect(c, "#22264B", 62, 148 - (cap.fly ? 8 : 0), 6, 4);
+      rect(c, "#22264B", 92, 148 - (cap.fly ? 8 : 0), 6, 4);
+    }
+    capSprite(cap.fly ? CAP_HOME.x : CAP_HOME.x, cap.fly ? cap.y : CAP_HOME.y, cap.fly ? t * 14 : 0);
+    drawSparks(c, sparks);
+
+    for (let i = 0; i < TOGA_NEED; i += 1) {
+      rect(c, INK, 5 + i * 11, 5, 10, 10);
+      rect(c, i < hits ? SUN : "#FFFFFF", 6 + i * 11, 6, 8, 8);
+    }
+    if (t < 5 && hits === 0) label(c, "Ketuk saat bintang mendekat!", 80, 106, "#FFFFFF", 7);
+  });
+
+  return () => {
+    stop();
+    window.clearTimeout(timer);
+    canvas.removeEventListener("pointerdown", down);
+  };
+};
+
+export function Toga({ onWin, t, theme }: P) {
+  return <SceneCanvas aria="Game lempar toga" caption={t("Ketuk untuk melempar topi toga. Kenai bintang 3 kali sampai penonton bersorak!")} setup={setupToga} onWin={onWin} theme={theme} />;
+}

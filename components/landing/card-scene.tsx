@@ -120,6 +120,66 @@ function Scene({ kind, theme }: { kind: OpenerId; theme: PixelTheme }) {
         </>
       );
     }
+    case "kunci":
+      return (
+        <>
+          <R x={0} y={38} w={64} h={10} c="#6B4A3A" />
+          <R x={14} y={5} w={36} h={36} c={INK} />
+          <R x={16} y={7} w={32} h={32} c="#E8627C" />
+          <R x={16} y={7} w={32} h={2} c="#F59AAE" />
+          <Spr name="hati" x={37} y={10} c={t.color} />
+          <R x={20} y={12} w={14} h={6} c={PAPER} /><R x={22} y={14} w={2} h={2} c={INK} /><R x={26} y={14} w={2} h={2} c={INK} /><R x={30} y={14} w={2} h={2} c={INK} />
+          <R x={19} y={20} w={26} h={12} c={INK} /><R x={20} y={21} w={24} h={10} c="#F2B13D" />
+          {[0, 1, 2].map((i) => <g key={i}><R x={21 + i * 8} y={22} w={7} h={8} c={PAPER} /><R x={23 + i * 8} y={24} w={3} h={4} c={INK} /></g>)}
+          <R x={23} y={34} w={18} h={3} c="#6B5B7B" />
+          <R x={52} y={8} w={6} h={4} c="#C98B5E" /><R x={55} y={7} w={3} h={2} c="#FFB020" />
+        </>
+      );
+    case "pinata":
+      return (
+        <>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <R key={i} x={i * 8} y={0} w={4} h={3} c={[PINK, SUN, SKY, LIME][i % 4] ?? PINK} />)}
+          <R x={32} y={2} w={1} h={10} c="#6B5B4B" />
+          <Spr name="bintang" x={25} y={11} s={2} c={t.color} />
+          <R x={20} y={20} w={2} h={2} c={SUN} /><R x={44} y={24} w={2} h={2} c={SKY} /><R x={38} y={30} w={2} h={2} c={PINK} /><R x={24} y={32} w={2} h={2} c={LIME} />
+          <R x={0} y={38} w={64} h={10} c="#B77B4A" />
+          <R x={6} y={34} w={14} h={2} c={INK} /><R x={4} y={32} w={4} h={6} c={t.color} />
+        </>
+      );
+    case "kelereng":
+      return (
+        <>
+          {[0, 1, 2, 3].map((i) => <R key={i} x={0} y={i * 12} w={64} h={11} c={i % 2 ? "#C98B4E" : "#BD7F44"} />)}
+          <R x={22} y={3} w={20} h={14} c={INK} /><R x={24} y={5} w={16} h={10} c="#DDF3FF" /><R x={27} y={7} w={10} h={6} c="#2B1B4E" />
+          <R x={10} y={22} w={8} h={8} c="#FF6A9A" /><R x={44} y={26} w={8} h={8} c={SKY} />
+          <R x={31} y={20} w={2} h={2} c={PAPER} /><R x={31} y={26} w={2} h={2} c={PAPER} />
+          <R x={29} y={33} w={6} h={6} c={INK} /><R x={30} y={34} w={4} h={4} c={t.color} /><R x={30} y={34} w={1} h={1} c="#FFFFFF" />
+        </>
+      );
+    case "siram":
+      return (
+        <>
+          <R x={0} y={0} w={64} h={32} c="#A9DDF5" />
+          <R x={0} y={32} w={64} h={16} c="#8FD36B" />
+          <R x={26} y={34} w={14} h={10} c="#C4673A" /><R x={24} y={32} w={18} h={3} c="#D9784A" />
+          <R x={32} y={18} w={2} h={14} c="#3FAE4A" /><R x={27} y={24} w={5} h={2} c="#3FAE4A" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <R key={i} x={27 + (i % 4) * 3} y={11 + Math.floor(i / 4) * 4} w={3} h={3} c={i % 2 ? t.color : PINK} />)}
+          <R x={31} y={14} w={4} h={3} c={SUN} />
+          <R x={4} y={12} w={14} h={9} c={INK} /><R x={5} y={13} w={12} h={7} c="#6FA8DC" /><R x={18} y={17} w={6} h={2} c="#6FA8DC" />
+          <R x={24} y={20} w={1} h={3} c={SKY} /><R x={26} y={24} w={1} h={3} c={SKY} /><R x={25} y={28} w={1} h={3} c={SKY} />
+        </>
+      );
+    case "toga":
+      return (
+        <>
+          <R x={0} y={0} w={64} h={30} c="#A9DDF5" />
+          <R x={8} y={18} w={48} h={14} c="#E9DCC0" /><R x={12} y={9} w={40} h={5} c={SUN} />
+          <Spr name="bintang" x={8} y={2} c={SUN} /><Spr name="bintang" x={48} y={3} c={SUN} />
+          <R x={24} y={14} w={16} h={3} c={INK} /><R x={28} y={17} w={8} h={3} c="#22264B" /><R x={39} y={17} w={1} h={5} c={SUN} />
+          <R x={0} y={32} w={64} h={16} c="#7BC96F" />
+          {[4, 14, 24, 36, 46, 54].map((x, i) => <g key={i}><R x={x} y={34} w={6} h={5} c="#F2C9A0" /><R x={x - 1} y={39} w={8} h={9} c={i % 2 ? "#1F6F5C" : "#22264B"} /></g>)}
+        </>
+      );
     case "balon":
       return (
         <>

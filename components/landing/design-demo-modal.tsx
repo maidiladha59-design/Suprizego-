@@ -5,13 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { EnvelopeArt } from "@/components/ui/envelope-art";
 import { OpenerGame } from "@/components/surprise/opener-game";
-import { PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
+import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { type GalleryItem } from "@/lib/gallery";
 import { pixelTheme } from "@/lib/pixel-themes";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
 
-const PIXEL: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta"];
 const identity = (text: string) => text;
 
 function buildHref(item: GalleryItem) {
@@ -22,7 +21,7 @@ function buildHref(item: GalleryItem) {
 
 function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
   const noop = () => {};
-  if (PIXEL.includes(item.opener)) {
+  if (PIXEL_KINDS.includes(item.opener)) {
     return (
       <PixelGame
         moment={item.moment}
