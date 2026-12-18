@@ -290,3 +290,9 @@ Permintaan pengguna: beranda seperti contoh (tiap game punya thumbnail sesuai ga
 - Pemilih desain di editor memakai thumbnail yang sama: components/editor/game-picker.tsx.
 - Status: hanya tsc untuk berkas baru (dengan tipe React tiruan); 43 SVG berhasil dihasilkan dan valid XML; BELUM dilihat di layar, BELUM di-build penuh, belum dicoba di HP. components/landing/card-scene.tsx kini tidak terpakai (boleh dihapus).
 - Belum (tahap berikut): (2) mesin game baru per kategori dan surat/kata muncul di tiap langkah serta amplop yang didapat membuka isi surat, sehingga isi game cocok dengan thumbnail; (3) adegan dalam game beresolusi halus; (4) kartu kenangan penutup, kata mutiara, alur amplop-chat; logo dan teks umum tidak berpatokan amplop; terjemahan English teks baru.
+
+## Revision 116b (18 Des 2026) - perbaikan error build Tahap 1
+- Error TS2322 `number | undefined` pada design-art-a.tsx (baris 94) dan design-art-b.tsx (baris 15): array koordinat `[[x, y], ...].map(([x, y]) => <Sparkle x={x} y={y} />)` dianggap `number[][]`, sehingga x dan y bisa undefined. Diperbaiki dengan `x={x as number} y={y as number}`.
+- Pola array bersarang lain di design-art-a/b/c sudah memakai `as number` atau `!`, jadi tidak perlu diubah.
+- Status: belum di-build penuh di sini (tanpa node_modules); mohon jalankan `npm run build` lagi.
+- Tahap 2-4 dan peningkatan game ke HD (tidak 8-bit lagi) masih menunggu aba-aba pengguna.

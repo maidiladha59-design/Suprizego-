@@ -91,7 +91,7 @@ export function Atap() {
       <Skyline y={258} c="#150f33" win="#ffcf80" seed={9} density={0.4} />
       <g transform="translate(150 70)" stroke="#ff9ec0" strokeWidth="2" fill="#ff9ec0">
         <path d="M-60 40L-28 0L0 22L30 -8L62 36" fill="none" /><path d="M-60 40L0 96L62 36" fill="none" strokeDasharray="3 4" />
-        {[[-60, 40], [-28, 0], [0, 22], [30, -8], [62, 36], [0, 96]].map(([x, y], i) => <Sparkle key={i} x={x} y={y} s={7} c="#fff" />)}
+        {[[-60, 40], [-28, 0], [0, 22], [30, -8], [62, 36], [0, 96]].map(([x, y], i) => <Sparkle key={i} x={x as number} y={y as number} s={7} c="#fff" />)}
         <Heart x={0} y={50} s={1.5} c="#ff5c8a" />
       </g>
       <Ground y={288} a="#1c1536" b="#33284f" />

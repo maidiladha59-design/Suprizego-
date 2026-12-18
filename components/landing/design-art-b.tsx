@@ -12,7 +12,7 @@ export function RasiKita() {
       <Stars n={90} seed={61} maxY={220} />
       <Glow x={150} y={110} r={110} c="#ff8fb8" o={0.5} />
       <g stroke="#ffb3d0" strokeWidth="2" fill="none"><path d="M150 76C132 40 84 60 100 104C112 136 140 150 150 164C160 150 188 136 200 104C216 60 168 40 150 76Z" strokeDasharray="4 4" /></g>
-      {[[150, 76], [100, 104], [124, 142], [150, 164], [176, 142], [200, 104], [78, 70], [222, 70]].map(([x, y], i) => <Sparkle key={i} x={x} y={y} s={i < 6 ? 8 : 5} c="#fff6c9" />)}
+      {[[150, 76], [100, 104], [124, 142], [150, 164], [176, 142], [200, 104], [78, 70], [222, 70]].map(([x, y], i) => <Sparkle key={i} x={x as number} y={y as number} s={i < 6 ? 8 : 5} c="#fff6c9" />)}
       <Heart x={150} y={112} s={1.8} c="#ff5c8a" />
       <Skyline y={262} c="#150f33" win="#ffcf80" seed={19} density={0.4} />
       <Ground y={290} a="#1c1536" b="#33284f" />
