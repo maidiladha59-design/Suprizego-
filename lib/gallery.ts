@@ -19,16 +19,15 @@ export type GalleryItem = {
   fitDays?: readonly SpecialDayId[];
 };
 
-export const GALLERY_CATEGORIES: readonly { id: GalleryCategoryId; label: string; icon: string; intro?: string }[] = [
-  { id: "pengakuan", label: "Pengakuan", icon: "💌" },
-  { id: "ulang-tahun", label: "Ulang Tahun", icon: "🎂" },
-  { id: "anniversary", label: "Anniversary", icon: "💍" },
-  { id: "minta-maaf", label: "Minta Maaf", icon: "🩹" },
-  { id: "wisuda", label: "Wisuda", icon: "🎓" },
+export const GALLERY_CATEGORIES: readonly { id: GalleryCategoryId; label: string; intro?: string }[] = [
+  { id: "pengakuan", label: "Pengakuan" },
+  { id: "ulang-tahun", label: "Ulang Tahun" },
+  { id: "anniversary", label: "Anniversary" },
+  { id: "minta-maaf", label: "Minta Maaf" },
+  { id: "wisuda", label: "Wisuda" },
   {
     id: "kenangan",
     label: "Kenangan",
-    icon: "🎁",
     intro: "Tiap game dibuat untuk beberapa hari spesial sekaligus, dan tetap bisa dipakai kapan saja.",
   },
 ];
@@ -124,14 +123,6 @@ export const GALLERY: readonly GalleryItem[] = [
     opener: "balon", moment: "pengakuan", themeDay: "persahabatan", fitDays: ["persahabatan", "imlek", "halloween"],
   },
 ];
-
-export const DAY_EMOJI: Record<SpecialDayId, string> = {
-  "hari-guru": "🎓", valentine: "💘", imlek: "🏮", lebaran: "🌙", halloween: "🎃", natal: "🎄",
-  "tahun-baru": "🎆", "hari-ayah": "👔", "hari-ibu": "🌷", "hari-anak": "🎈", kartini: "👘",
-  hardiknas: "📚", kemerdekaan: "🇮🇩", batik: "🧵", "sumpah-pemuda": "✊", pahlawan: "⭐",
-  persahabatan: "🤝", ramadan: "🌙", "idul-adha": "🐐", "tahun-baru-islam": "🕌",
-  "maulid-nabi": "🕌", "kebangkitan-nasional": "🔔", pancasila: "🦅", "hari-santri": "📿",
-};
 
 export function galleryOf(category: GalleryCategoryId): GalleryItem[] {
   return GALLERY.filter((item) => item.category === category);

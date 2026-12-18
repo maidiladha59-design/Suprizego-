@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
+import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
@@ -175,9 +176,9 @@ function Harta({ onWin, t, theme }: GameProps) {
 
 const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
 
-type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void };
+type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
 
-export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone }: Props) {
+export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone, hideSound = false }: Props) {
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
   const Game = GAMES[kind];
   const [name, hint] = TITLE[kind];
@@ -196,14 +197,14 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   return (
     <div style={{ backgroundColor: theme.bg }} className="relative my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
       <span className="border-4 border-ink bg-lime px-3 py-1 text-xs font-bold uppercase text-ink shadow-[4px_4px_0_#111]">{t(name)}</span>
-      <button
+      {hideSound ? null : <button
         type="button"
         aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
         onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) startMusic(theme.mood); else stopMusic(); }}
         className="absolute right-2 top-2 z-10 size-9 border-4 border-ink bg-paper text-sm"
       >
-        {muted ? "🔇" : "🔊"}
-      </button>
+        <SpeakerIcon muted={muted} className="mx-auto size-5" />
+      </button>}
       <span className="mt-2 text-[11px] font-bold uppercase">{t(theme.label)}</span>
       {phase === "title" ? (
         <>

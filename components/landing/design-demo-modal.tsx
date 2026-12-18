@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { EnvelopeArt } from "@/components/ui/envelope-art";
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { type GalleryItem } from "@/lib/gallery";
+import { pixelTheme } from "@/lib/pixel-themes";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
 
@@ -30,6 +32,7 @@ function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
         t={identity}
         onTap={noop}
         onDone={onDone}
+        hideSound
       />
     );
   }
@@ -114,7 +117,7 @@ export function DesignDemoModal({
         aria-modal="true"
         aria-label={`Demo ${categoryLabel}`}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[1.75rem] border-4 border-ink bg-paper md:rounded-[1.75rem]"
+        className="flex h-[94dvh] w-full max-w-md flex-col md:h-[min(880px,92dvh)] overflow-hidden rounded-t-[1.75rem] border-4 border-ink bg-paper md:rounded-[1.75rem]"
       >
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div>
@@ -149,7 +152,8 @@ export function DesignDemoModal({
           ))}
         </div>
 
-        <div className="relative flex h-[min(520px,62dvh)] min-h-0 flex-col bg-[#2a1d33] px-4 py-4">
+        <div className="relative flex min-h-0 flex-1 flex-col px-3 py-3"
+          style={{ backgroundColor: `color-mix(in srgb, ${pixelTheme(item.moment, item.themeDay ?? null).color} 25%, #140d1c)` }}>
           <button
             type="button"
             aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
@@ -160,9 +164,9 @@ export function DesignDemoModal({
             }}
             className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
           >
-            {muted ? "🔇" : "🔊"}
+            <SpeakerIcon muted={muted} className="size-6" />
           </button>
-          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="relative flex min-h-0 flex-1 flex-col pt-1">
             <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} />
             {done ? (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-ink/85 p-6 text-center text-paper">

@@ -235,3 +235,13 @@ Zip terakhir pengguna memuat pixel-adventure.tsx tetapi lib/pixel-themes.ts, lib
 - openers: "Petualangan 8-Bit"; pixel-game: jenis petualangan, tombol suara, musik main/berhenti saat menang; surprise-reader: petualangan ikut dibuka sebagai game; kamus English: 5 entri.
 - Galeri beranda: tiap momen +1 kartu "Lari Menuju ..." (Petualangan 8-Bit), Kenangan +1 ("Lari Merah Putih").
 Status: tsc tanpa error untuk berkas ini; BELUM di-build penuh dan belum dicoba di HP. Bila Anda masih punya berkas asli Revision 103, pakai yang asli untuk lima berkas itu.
+
+## Revision 105 (18 Des 2026) - galeri: ikon sendiri, thumbnail beda, bingkai demo lebih panjang
+| Permintaan | Yang dikerjakan | Berkas |
+|---|---|---|
+| Emoji jangan punya Google | Semua emoji galeri diganti ikon piksel buatan sendiri: ikon 6 kategori, ikon "Cocok untuk" (memakai SpecialDayIcon yang sudah ada), ikon speaker piksel | components/landing/gallery-icon.tsx, components/ui/speaker-icon.tsx, lib/gallery.ts, lib/pixel-themes.ts (sprite kado) |
+| Thumbnail game sama semua | Tiap jenis pembuka punya adegan piksel sendiri (amplop, labirin, hujan, kartu, galian, rasi bintang, balon, petualangan) dan mengikuti warna/tema momen atau hari spesial. Footer kartu berwarna sesuai tema | components/landing/card-scene.tsx, components/landing/design-gallery.tsx |
+| Game terpotong di demo | Bingkai demo dipanjangkan (94% tinggi layar di HP), panggung mengisi sisa ruang, tombol suara ganda dihapus (satu saja), latar panggung mengikuti tema | components/landing/design-demo-modal.tsx, components/surprise/pixel-game.tsx |
+| Chip momen | Label diperkecil dan diberi ruang agar "Anniversary" tidak terpotong | components/landing/design-gallery.tsx |
+Status: tsc bersih untuk berkas ini; BELUM dilihat di browser/HP. Cek: thumbnail 6 kartu per kategori berbeda, Kartu Kembar utuh di demo, satu tombol suara.
+Belum: adegan penuh beresolusi tinggi seperti referensi (butuh ilustrasi per game), pratinjau dinamis.
