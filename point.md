@@ -245,3 +245,39 @@ Status: tsc tanpa error untuk berkas ini; BELUM di-build penuh dan belum dicoba 
 | Chip momen | Label diperkecil dan diberi ruang agar "Anniversary" tidak terpotong | components/landing/design-gallery.tsx |
 Status: tsc bersih untuk berkas ini; BELUM dilihat di browser/HP. Cek: thumbnail 6 kartu per kategori berbeda, Kartu Kembar utuh di demo, satu tombol suara.
 Belum: adegan penuh beresolusi tinggi seperti referensi (butuh ilustrasi per game), pratinjau dinamis.
+
+## Revision 109 (18 Des 2026) - bingkai penuh, maskot, alur catatan, alur bikin game
+Basis: SuprizeGo-1.zip (sudah Revision 106). Belum di-build penuh dan belum dicoba di HP.
+- Bingkai game adegan memenuhi lebar jendela demo/halaman (tanpa padding, tanpa kotak bertepi), dialog bisa digulir sehingga tidak terpotong.
+- Maskot piksel di tepi atas (kucing / anjing / kelinci sesuai game): berkedip, ekor goyang, bisa dielus (suara meong + hati).
+- Alur main per game: tarik amplop ke bawah -> game -> baca catatan satu per satu (kartu krem, "Catatan 1 / 4") -> gunting amplop rahasia -> surat. Isi catatan diambil dari kolom Alasan pembuat, bila kosong pakai kalimat bawaan per game.
+- Suara baru: page, snip, meow, note (lib/scene-sound.ts).
+- Editor: kartu "Alur game ini" muncul saat desain pembuka berupa game adegan (beda dari amplop).
+- Berkas baru: lib/scene-story.ts, components/surprise/scene-stage.tsx, scene-mascot.tsx, components/editor/scene-flow-card.tsx.
+- Berkas diubah: lib/scene-sound.ts, scene-kit.tsx, pixel-game.tsx, surprise-reader.tsx, design-demo-modal.tsx, editor-workspace.tsx.
+- Belum: adegan beresolusi halus per game, geser foto, geser jawaban Mau/Belum, kartu kenangan; ketiganya masih memakai layar reader yang ada.
+
+## Revision 110 (18 Des 2026) - pertanyaan geser hati
+- Game adegan kini punya layar pertanyaan bergaya game: geser hati ke kiri (belum/tidak) atau kanan (mau), suara detak dan gunting. Berkas baru components/surprise/scene-question.tsx; surprise-reader.tsx dipakai untuk memilihnya.
+- Belum: geser foto di dalam game, kartu kenangan bergaya game, wizard bikin per langkah.
+
+## Revision 111 (18 Des 2026) - foto bergaya game
+- Langkah foto untuk game adegan: bingkai krem, geser kiri/kanan, "Foto 1 / N", tombol Lanjut muncul setelah semua foto dilihat. Berkas baru components/surprise/scene-photos.tsx; surprise-reader.tsx memilihnya.
+- Belum: kartu kenangan bergaya game, wizard bikin per langkah.
+
+## Revision 112 (18 Des 2026) - wizard bikin per langkah untuk game
+- Saat desain pembuka berupa game adegan, editor tampil sebagai wizard "Langkah X dari 4" (Pilih desain, Siapa ke siapa, Cerita & surat, Paket & selesai) dengan bilah progres, pil langkah, tombol Kembali/Lanjut. Bagian yang tidak aktif disembunyikan (isian tetap tersimpan). Amplop klasik tetap satu halaman panjang seperti dulu. Berkas: components/editor/editor-workspace.tsx.
+- Belum: kartu kenangan penutup bergaya game; kolom khusus (kode brankas, tanggal pertama kenal, anonim) belum ada di data halaman.
+
+## Revision 113 (18 Des 2026) - game polos diganti adegan beranimasi
+- Prinsip pengguna: game 8-bit harus punya latar belakang animasi, objek, suara tema; jangan polos (contoh bagus: Petualangan 8-Bit). Game lama yang polos diperbaiki.
+- Labirin Surat, Hujan Hati, Kartu Kembar, Gali Harta kini adegan kanvas: langit/bintang/awan bergerak, bukit bergeser, kunang-kunang, obor/lampion/kincir, efek percikan, suara detak/tangkap/denting/sorak. Semuanya memakai bingkai penuh, maskot, alur catatan, amplop rahasia seperti game adegan lain.
+- Berkas baru: components/surprise/scene-games-2.tsx. Diubah: lib/scene-story.ts, components/surprise/scene-stage.tsx.
+- Belum: kartu kenangan penutup bergaya game; kolom khusus data (kode brankas, tanggal kenal, anonim).
+
+## Revision 114 (18 Des 2026) - kartu kenangan bergaya game
+- Layar penutup "Kartu kenangan kalian" untuk game adegan: latar gelap bergradasi, piksel warna melayang, maskot di atas (bisa dielus), judul kuning bertepi tebal, kartu dalam bingkai krem berborder kuning. Amplop klasik tidak berubah. Berkas: components/surprise/surprise-reader.tsx.
+- Belum: kolom khusus data (kode brankas, tanggal pertama kenal, kirim anonim).
+
+## Gabungan (18 Des 2026)
+Revision 109-114 digabung dalam satu ZIP proyek penuh (SuprizeGo-Revision-114-Gabungan.zip). Riwayat: Riwayat-Percakapan-Revision-114.md.

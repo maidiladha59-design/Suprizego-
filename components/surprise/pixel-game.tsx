@@ -5,6 +5,8 @@ import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-soun
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
+import { SceneStage } from "@/components/surprise/scene-stage";
+import { isSceneKind } from "@/lib/scene-story";
 import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
@@ -186,9 +188,16 @@ function Harta({ onWin, t, theme }: GameProps) {
 
 const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga };
 
-type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
+type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; notes?: readonly string[]; t: (text: string) => string; onTap: () => void; onDone: () => void; hideSound?: boolean };
 
-export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone, hideSound = false }: Props) {
+export function PixelGame(props: Props) {
+  if (isSceneKind(props.kind)) {
+    return <SceneStage {...props} kind={props.kind} />;
+  }
+  return <ClassicPixelGame {...props} />;
+}
+
+function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone, hideSound = false }: Props) {
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
   const Game = GAMES[kind];
   const [name, hint] = TITLE[kind];

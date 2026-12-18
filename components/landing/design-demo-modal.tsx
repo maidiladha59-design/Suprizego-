@@ -10,6 +10,7 @@ import { type GalleryItem } from "@/lib/gallery";
 import { pixelTheme } from "@/lib/pixel-themes";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
+import { isSceneKind } from "@/lib/scene-story";
 
 const identity = (text: string) => text;
 
@@ -151,7 +152,7 @@ export function DesignDemoModal({
           ))}
         </div>
 
-        <div className="relative flex min-h-0 flex-1 flex-col px-3 py-3"
+        <div className={`relative flex min-h-0 flex-1 flex-col ${isSceneKind(item.opener) ? "" : "px-3 py-3"}`}
           style={{ backgroundColor: `color-mix(in srgb, ${pixelTheme(item.moment, item.themeDay ?? null).color} 25%, #140d1c)` }}>
           <button
             type="button"
@@ -161,14 +162,14 @@ export function DesignDemoModal({
               setMuted(!muted);
               setMutedState(!muted);
             }}
-            className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
+            className="absolute right-3 top-3 z-30 flex size-11 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
           >
             <SpeakerIcon muted={muted} className="size-6" />
           </button>
-          <div className="relative flex min-h-0 flex-1 flex-col pt-1">
+          <div className={`relative flex min-h-0 flex-1 flex-col ${isSceneKind(item.opener) ? "" : "pt-1"}`}>
             <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} />
             {done ? (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-ink/85 p-6 text-center text-paper">
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-ink/85 p-6 text-center text-paper">
                 <p className="font-display text-2xl uppercase">Itu pembukanya!</p>
                 <p className="max-w-[260px] text-sm font-bold">Di halaman asli, setelah ini suratmu terbuka lengkap dengan foto, musik, dan ceritamu.</p>
                 <button type="button" onClick={restart} className="rounded-xl border-4 border-ink bg-sun px-5 py-2 font-bold uppercase text-ink shadow-[3px_3px_0_#fff]">

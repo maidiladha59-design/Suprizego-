@@ -132,7 +132,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme }: CanvasProps)
     return setup(c, canvas, to, opts);
   }, [setup]);
   return (
-    <div className="flex w-full flex-col items-center">
+    <div className="flex w-full flex-col items-center [&_.scene-cap]:hidden">
       <canvas
         ref={ref}
         width={W}
@@ -140,9 +140,9 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme }: CanvasProps)
         role="img"
         aria-label={aria}
         style={{ imageRendering: "pixelated", touchAction: "none" }}
-        className="aspect-[160/192] w-full max-w-[290px] border-4 border-ink bg-paper shadow-[4px_4px_0_#111]"
+        className="block aspect-[160/192] w-full bg-paper"
       />
-      <p className="mt-3 max-w-[270px] text-xs font-bold">{caption}</p>
+      <p className="scene-cap mt-3 max-w-[270px] text-xs font-bold">{caption}</p>
     </div>
   );
 }

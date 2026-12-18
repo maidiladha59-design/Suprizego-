@@ -15,6 +15,10 @@ import { EnvelopePage } from "@/components/ui/envelope-page";
 import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { normalizeOpener } from "@/lib/openers";
+import { SCENE_STORY, isSceneKind, type Pet, type SceneKind } from "@/lib/scene-story";
+import { SceneMascot } from "@/components/surprise/scene-mascot";
+import { ScenePhotos } from "@/components/surprise/scene-photos";
+import { SceneQuestion } from "@/components/surprise/scene-question";
 import { getEnvelopeColor } from "@/lib/envelope-colors";
 import { PartyLogo } from "@/components/ui/party-logo";
 import {
@@ -340,7 +344,7 @@ export function SurpriseReader({
 
         <div
           key={`${runId}-${activeStep}`}
-          className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
+          className={`sg-stage relative flex min-h-0 flex-1 flex-col ${activeStep === "envelope" && isSceneKind(normalizeOpener(page.opener)) ? "" : "px-5 pb-6"}`}
         >
           {activeStep === "envelope" && PIXEL_KINDS.includes(normalizeOpener(page.opener)) ? (
             <PixelGame
@@ -349,6 +353,7 @@ export function SurpriseReader({
               moment={page.moment}
               specialDay={page.specialDay}
               recipient={recipient}
+              notes={reasons}
               t={t}
               onTap={tapEnvelope}
               onDone={() => {
@@ -419,7 +424,21 @@ export function SurpriseReader({
             />
           ) : null}
 
-          {activeStep === "photo" ? (
+          {activeStep === "photo" && isSceneKind(normalizeOpener(page.opener)) ? (
+            <ScenePhotos
+              photos={page.photoUrls.map((url, index) => ({
+                id: `${url}-${index}`,
+                url,
+                caption: page.photoCaptions?.[index] || t("Kenangan {n}", { n: index + 1 }),
+              }))}
+              label={t("Foto")}
+              hint={t("geser")}
+              next={t("Lanjut")}
+              onContinue={next}
+            />
+          ) : null}
+
+          {activeStep === "photo" && !isSceneKind(normalizeOpener(page.opener)) ? (
             <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
               <PhotoReader
                 photos={page.photoUrls.map((url, index) => ({
@@ -486,7 +505,25 @@ export function SurpriseReader({
             />
           ) : null}
 
-          {activeStep === "question" && !answer ? (
+          {activeStep === "question" && !answer && isSceneKind(normalizeOpener(page.opener)) ? (
+            <SceneQuestion
+              recipient={recipient}
+              question={t(getReaderQuestion(page))}
+              dateLabel={getReaderDateLabel(page)}
+              yesLabel={t(specialDay ? "Aku ingat" : AFFIRMATIVE[page.moment])}
+              noLabel={t(specialDay ? "Simpan dulu" : page.moment === "pengakuan" ? "Nggak" : SECONDARY[page.moment])}
+              hint={t("Geser hatinya ke jawabanmu.")}
+              onAnswer={(side) => {
+                const negativeMode = page.moment === "pengakuan" && !specialDay;
+                const choice = side === "yes" ? "yes" : negativeMode ? "no" : "later";
+                playSfx(choice === "yes" ? "yes" : "no");
+                setAnswer(choice);
+                if (choice !== "no") onAnswer?.(0);
+              }}
+            />
+          ) : null}
+
+          {activeStep === "question" && !answer && !isSceneKind(normalizeOpener(page.opener)) ? (
             <QuestionStep
               moment={page.moment}
               specialDay={Boolean(specialDay)}
@@ -519,6 +556,7 @@ export function SurpriseReader({
               senderSignatureUrl={page.signatureUrl ?? null}
               answerLabel={answer && answer !== "no" ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
               chips={resultChips}
+              scenePet={isSceneKind(normalizeOpener(page.opener)) ? SCENE_STORY[normalizeOpener(page.opener) as SceneKind].pet : null}
             />
           ) : null}
 
@@ -728,7 +766,9 @@ function ClosingStep({
   senderSignatureUrl,
   answerLabel,
   chips,
+  scenePet = null,
 }: {
+  scenePet?: Pet | null;
   photoUrls: string[];
   message: string | null;
   senderSignatureUrl: string | null;
@@ -854,9 +894,30 @@ function ClosingStep({
     "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[3px] border-ink px-4 font-display text-[12px] uppercase transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0";
 
   return (
-    <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center">
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">{t("Kartu kenangan kalian")}</h2>
-      <div className="mt-3 w-full max-w-[250px]">
+    <div
+      className={`no-scrollbar relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2 text-center ${scenePet ? "-mx-5 -mb-6 px-5 pb-6 text-paper" : ""}`}
+      style={scenePet ? { background: "linear-gradient(#2b1a3f,#170f22)" } : undefined}
+    >
+      {scenePet ? (
+        <>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden">
+            {Array.from({ length: 14 }, (_, i) => (
+              <span
+                key={i}
+                className="animate-float-soft absolute block size-2"
+                style={{ left: `${(i * 37) % 96}%`, top: `${(i * 53) % 92}%`, animationDelay: `${(i % 5) * 0.5}s`, backgroundColor: ["#FF8FB8", "#FFC857", "#B6F22E", "#8FD6FF"][i % 4] }}
+              />
+            ))}
+          </div>
+          <SceneMascot pet={scenePet} interactive className="relative z-10 mt-1 w-[34%] max-w-[130px]" />
+          <h2 className="relative z-10 mt-2 inline-block -rotate-1 border-4 border-ink bg-[#FFC857] px-3 py-1.5 font-display text-sm uppercase tracking-[0.06em] text-ink shadow-[3px_3px_0_#111]">
+            {t("Kartu kenangan kalian")}
+          </h2>
+        </>
+      ) : (
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">{t("Kartu kenangan kalian")}</h2>
+      )}
+      <div className={`relative z-10 mt-3 w-full max-w-[250px] ${scenePet ? "border-4 border-[#FFC857] bg-[#FFEFD0] p-1.5 shadow-[0_0_0_4px_#2A1B3D]" : ""}`}>
         {card ? (
           // eslint-disable-next-line @next/next/no-img-element -- Blob lokal hasil canvas
           <img
@@ -876,7 +937,7 @@ function ClosingStep({
         )}
       </div>
 
-      <div className="mt-5 w-full max-w-[250px] space-y-3">
+      <div className="relative z-10 mt-5 w-full max-w-[250px] space-y-3">
         <button
           type="button"
           onClick={() => void shareCard()}

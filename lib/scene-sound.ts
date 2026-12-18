@@ -6,7 +6,8 @@ export type SceneSfx =
   | "whack" | "swish" | "candy" | "pop"
   | "launch" | "clink" | "plink"
   | "grow" | "splash" | "oops"
-  | "whoosh" | "catch" | "ting" | "applause" | "cheer";
+  | "whoosh" | "catch" | "ting" | "applause" | "cheer"
+  | "page" | "snip" | "meow" | "note";
 
 let ctx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
@@ -142,6 +143,26 @@ export function sfx(name: SceneSfx, arg = 0) {
         break;
       case "applause":
         applause(c, Math.max(1, Math.min(3, arg || 1)));
+        break;
+      case "page": // kertas ditarik
+        hiss(c, "bandpass", 1800, 900, 0.6, 0, 0.14, 0.2);
+        tone(c, "triangle", 440, 330, 0, 0.05, 0.06);
+        break;
+      case "snip": // gunting memotong
+        hiss(c, "highpass", 4200, 4200, 0.8, 0, 0.04, 0.3);
+        hiss(c, "highpass", 5000, 5000, 0.8, 0.07, 0.05, 0.3);
+        tone(c, "square", 1500, 900, 0, 0.05, 0.06);
+        tone(c, "sine", 880, 880, 0.2, 0.18, 0.12);
+        tone(c, "sine", 1319, 1319, 0.3, 0.3, 0.12);
+        break;
+      case "meow": // mengeong manja
+        tone(c, "triangle", 520, 880, 0, 0.14, 0.12);
+        tone(c, "triangle", 880, 420, 0.14, 0.22, 0.12);
+        break;
+      case "note": // catatan dibuka
+        tone(c, "sine", 988, 988, 0, 0.08, 0.1);
+        tone(c, "sine", 1319, 1319, 0.07, 0.16, 0.1);
+        hiss(c, "bandpass", 2400, 1500, 0.6, 0, 0.08, 0.12);
         break;
       case "cheer":
         tone(c, "sawtooth", 300, 520, 0, 0.45, 0.04);

@@ -14,6 +14,8 @@ import { SpecialDaySection } from "@/components/editor/special-day-section";
 import type { PreviewPhoto } from "@/components/editor/photo-reader";
 import { REASON_TITLES } from "@/lib/reader";
 import { ReasonsSection } from "@/components/editor/reasons-section";
+import { SceneFlowCard } from "@/components/editor/scene-flow-card";
+import { isSceneKind } from "@/lib/scene-story";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
 import { SenderSignature } from "@/components/editor/sender-signature";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
@@ -207,6 +209,7 @@ export function EditorWorkspace({
   const [voice, setVoice] = useState<VoiceNote | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [previewResetKey, setPreviewResetKey] = useState(0);
+  const [wizStep, setWizStep] = useState(1);
   const { push: pushToast } = useToast();
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
@@ -723,6 +726,14 @@ export function EditorWorkspace({
     </button>
   );
 
+  const wizard = isSceneKind(normalizeOpener(draft.opener));
+  const hide = (n: number) => (wizard && wizStep !== n ? " hidden" : "");
+  const wizTitles = ["Pilih desain", "Siapa ke siapa", "Cerita & surat", "Paket & selesai"];
+  function goStep(n: number) {
+    setWizStep(Math.max(1, Math.min(4, n)));
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   const previewPhotos: PreviewPhoto[] = photos.flatMap((photo) =>
     photo.status === "ready" && photo.url
       ? [{ id: photo.id, url: photo.url, caption: photo.caption }]
@@ -753,8 +764,32 @@ export function EditorWorkspace({
           </p>
         </div>
 
+        {wizard ? (
+          <div className="mt-6 px-6 sm:px-7">
+            <p className="text-sm font-bold">
+              Langkah {wizStep} dari 4 · <span className="font-display uppercase">{wizTitles[wizStep - 1]}</span>
+            </p>
+            <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-[3px] border-ink bg-paper">
+              <div className="h-full bg-lime transition-all" style={{ width: `${wizStep * 25}%` }} />
+            </div>
+            <div className="mt-3 flex gap-2 overflow-x-auto">
+              {wizTitles.map((title, i) => (
+                <button
+                  key={title}
+                  type="button"
+                  onClick={() => goStep(i + 1)}
+                  aria-current={wizStep === i + 1}
+                  className={`shrink-0 rounded-full border-[3px] border-ink px-3 py-1.5 text-xs font-bold ${wizStep === i + 1 ? "bg-ink text-paper" : "bg-paper text-ink"}`}
+                >
+                  {i + 1}. {title}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         <div className="mt-6 space-y-6 sm:mt-9">
-          <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(1)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 1
@@ -854,6 +889,8 @@ export function EditorWorkspace({
               })}
             </div>
 
+            <SceneFlowCard opener={normalizeOpener(draft.opener)} reasons={draft.reasons} />
+
             <p className="mt-6 text-xs font-bold uppercase">Warna amplop ({ENVELOPE_COLORS.length} pilihan)</p>
             <div role="group" aria-label="Warna amplop" className="mt-2 grid grid-cols-4 gap-2 p-1.5">
               {ENVELOPE_COLORS.map((color) => {
@@ -886,7 +923,7 @@ export function EditorWorkspace({
             onChange={(specialDay) => update("specialDay", specialDay)}
           />
 
-          <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(2)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 2
@@ -1017,7 +1054,7 @@ export function EditorWorkspace({
             </label>
           </section>
 
-          <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${hide(3)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 3
@@ -1124,6 +1161,7 @@ export function EditorWorkspace({
             <SenderSignature onChange={setSignature} />
           </LetterSection>
 
+          <div className={hide(4).trim()}>
           <PlanSection
             plan={plan}
             onSelect={selectPlan}
@@ -1132,6 +1170,22 @@ export function EditorWorkspace({
             checkoutBusy={checkoutBusy}
             checkoutError={checkoutError}
           />
+          </div>
+
+          {wizard ? (
+            <div className="flex gap-3 px-1">
+              {wizStep > 1 ? (
+                <button type="button" onClick={() => goStep(wizStep - 1)} className="rounded-2xl border-4 border-ink bg-paper px-5 py-3 font-display uppercase text-ink shadow-[4px_4px_0_#111]">
+                  ← Kembali
+                </button>
+              ) : null}
+              {wizStep < 4 ? (
+                <button type="button" onClick={() => goStep(wizStep + 1)} className="flex-1 rounded-2xl border-4 border-ink bg-ink px-5 py-3 font-display uppercase text-paper shadow-[4px_4px_0_#b6f22e]">
+                  Lanjut →
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <details className="mt-8 px-6 sm:px-7 lg:hidden">
