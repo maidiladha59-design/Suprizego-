@@ -6,6 +6,8 @@ import type { PixelTheme } from "@/lib/pixel-themes";
 /** Perkakas bersama game piksel bergaya adegan penuh (kanvas 160 x 192). */
 export const W = 160;
 export const H = 192;
+/** Faktor resolusi kanvas: koordinat game tetap 160 x 192, gambar dirender 4x (640 x 768) agar halus. */
+export const Q = 4;
 
 export type Ctx = CanvasRenderingContext2D;
 export type Pt = { x: number; y: number };
@@ -19,10 +21,51 @@ export function rect(c: Ctx, color: string, x: number, y: number, w: number, h: 
 
 export function disc(c: Ctx, color: string, cx: number, cy: number, r: number) {
   c.fillStyle = color;
-  for (let dy = -r; dy <= r; dy += 1) {
-    const half = Math.floor(Math.sqrt(r * r - dy * dy + 0.25));
-    c.fillRect(Math.round(cx) - half, Math.round(cy) + dy, half * 2 + 1, 1);
-  }
+  c.beginPath();
+  c.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
+  c.fill();
+}
+
+/** Persegi panjang sudut membulat (anti-alias halus). */
+export function rrect(c: Ctx, color: string, x: number, y: number, w: number, h: number, r = 3) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  c.fill();
+}
+
+/** Isi persegi dengan gradasi vertikal dari atas ke bawah. */
+export function vgrad(c: Ctx, from: string, to: string, x: number, y: number, w: number, h: number) {
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, from);
+  g.addColorStop(1, to);
+  c.fillStyle = g;
+  c.fillRect(x, y, w, h);
+}
+
+/** Cahaya lembut berbentuk lingkaran (lampu, bintang, matahari). */
+export function glow(c: Ctx, color: string, cx: number, cy: number, r: number, alpha = 0.6) {
+  const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, `${color}00`);
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(cx, cy, r, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+/** Bayangan lonjong lembut di lantai. */
+export function shadow(c: Ctx, cx: number, cy: number, rx: number, ry: number, alpha = 0.28) {
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = "#000000";
+  c.beginPath();
+  c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
 }
 
 export function sprite(c: Ctx, rows: readonly string[], x: number, y: number, s: number, colors: Record<string, string>) {
@@ -63,7 +106,7 @@ export function digit(c: Ctx, n: number, x: number, y: number, s: number, color:
 }
 
 export function label(c: Ctx, text: string, x: number, y: number, color = "#FFFFFF", size = 8) {
-  c.font = `bold ${size}px monospace`;
+  c.font = `700 ${size}px ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif`;
   c.textAlign = "center";
   c.fillStyle = "#111111";
   c.fillText(text, x + 1, y + 1);
@@ -124,7 +167,9 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     const canvas = ref.current;
     const c = canvas?.getContext("2d");
     if (!canvas || !c) return;
-    c.imageSmoothingEnabled = false;
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    c.setTransform(Q, 0, 0, Q, 0, 0);
     const to = (e: PointerEvent): Pt => {
       const r = canvas.getBoundingClientRect();
       return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
@@ -135,11 +180,11 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     <div className="flex w-full flex-col items-center [&_.scene-cap]:hidden">
       <canvas
         ref={ref}
-        width={W}
-        height={H}
+        width={W * Q}
+        height={H * Q}
         role="img"
         aria-label={aria}
-        style={{ imageRendering: "pixelated", touchAction: "none" }}
+        style={{ touchAction: "none" }}
         className="block aspect-[160/192] w-full bg-paper"
       />
       <p className="scene-cap mt-3 max-w-[270px] text-xs font-bold">{caption}</p>
