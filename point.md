@@ -204,3 +204,14 @@ Basis: SuprizeGo-18.zip.
 - 7 lagu bawaan baru (karangan sendiri, dibuat lewat Web Audio): Pesta Ulang Tahun, Dansa Berdua, Santai Lofi, Langkah Ceria, Piano Rindu, Lagu Bintang, Joget Bareng (lib/music.ts).
 - Email wajib untuk semua paket (gratis dan berbayar), dicek di formulir dan di server; teks privasi dan terjemahan ikut diubah.
 - Status: cek sintaks dan tipe lib/music.ts; BELUM di-build dan belum dicoba di HP.
+
+## Revision 100 (18 Des 2026) - desain pembuka berbasis game
+- Pilihan baru di editor: Amplop, Rasi Bintang, Balon Rahasia. Disimpan di data halaman (`opener`); halaman lama tetap amplop.
+- Termasuk perubahan bingkai Revision 99.
+- Belum di-build dan belum dicoba di HP.
+
+## Revision 101 (18 Des 2026) - 4 game 8-bit
+- Labirin Surat, Hujan Hati, Kartu Kembar, Gali Harta (components/surprise/pixel-game.tsx). Belum di-build/dicoba di HP.
+
+## Revision 102 (18 Des 2026) - tema dan suara game 8-bit
+- Tema mengikuti momen/hari penting (lib/pixel-themes.ts), efek suara 8-bit (lib/pixel-sound.ts). Belum di-build/dicoba di HP.

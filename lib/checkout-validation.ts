@@ -1,3 +1,4 @@
+import { normalizeOpener } from "@/lib/openers";
 import { normalizeMotif } from "@/lib/motifs";
 import { normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import { isValidCustomSlug } from "./custom-slug";
@@ -215,6 +216,7 @@ export function parseCheckoutPayload(value: unknown, now = new Date()): Checkout
     designId,
     motif: normalizeMotif(source.motif),
     envelopeColor: normalizeEnvelopeColor(source.envelopeColor),
+    opener: normalizeOpener(source.opener),
     specialDay,
     planId,
     refCode,

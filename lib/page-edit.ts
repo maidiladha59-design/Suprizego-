@@ -28,6 +28,7 @@ export type EditValues = {
   designId: string;
   motif: string;
   envelopeColor: string;
+  opener?: string;
   musicMood: MusicMood;
   spotifyUrl: string;
 };
@@ -151,6 +152,7 @@ export async function loadEditablePage(slug: string, token: unknown): Promise<Ed
         designId: text(data.designId, 40),
         motif: text(data.motif, 20),
         envelopeColor: text(data.envelopeColor, 20),
+        opener: text(data.opener, 20),
         musicMood: (text(data.musicMood, 10) || "manis") as MusicMood,
         spotifyUrl: text(data.spotifyUrl, 200),
       },
@@ -189,6 +191,7 @@ export async function applyEdit(slug: string, token: unknown, input: unknown): P
       designId: body.designId,
       motif: body.motif,
       envelopeColor: body.envelopeColor,
+      opener: body.opener,
       // Hari Spesial tidak diubah lewat edit; nilai lama dipertahankan di bawah.
       specialDay: null,
       musicMood: body.musicMood,
@@ -218,6 +221,7 @@ export async function applyEdit(slug: string, token: unknown, input: unknown): P
       designId: payload.designId,
       motif: payload.motif,
       envelopeColor: payload.envelopeColor,
+      opener: payload.opener,
     };
 
     const supabase = getSupabaseAdmin();

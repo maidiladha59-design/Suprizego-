@@ -1,5 +1,6 @@
 "use client";
 
+import { OPENERS, normalizeOpener } from "@/lib/openers";
 import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
 import { ENVELOPE_COLORS, normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import { useEffect, useRef, useState } from "react";
@@ -43,6 +44,7 @@ type Draft = {
   design: string;
   motif?: string;
   envelopeColor?: string;
+  opener?: string;
   specialDay: SpecialDayId | null;
   sn: string;
   em: string;
@@ -89,6 +91,7 @@ function PreviewPhone({
   designId,
   motif,
   envelopeColor,
+  opener,
   specialDay,
   recipient,
   sender,
@@ -110,6 +113,7 @@ function PreviewPhone({
   designId: string;
   motif: string;
   envelopeColor?: string;
+  opener?: string;
   specialDay: SpecialDayId | null;
   recipient: string;
   sender: string;
@@ -148,6 +152,7 @@ function PreviewPhone({
     designId,
     motif,
     envelopeColor,
+    opener,
     specialDay,
     voiceUrl: voice?.url ?? null,
     signatureUrl: signature,
@@ -227,6 +232,7 @@ export function EditorWorkspace({
               : baseDraft.design,
             motif: normalizeMotif(stored.motif),
             envelopeColor: normalizeEnvelopeColor(stored.envelopeColor),
+            opener: normalizeOpener(stored.opener),
             specialDay:
               isSpecialDayId(stored.specialDay) && stored.specialDay === activeSpecialDay?.day.id
                 ? stored.specialDay
@@ -594,6 +600,7 @@ export function EditorWorkspace({
         designId: design.id,
         motif: normalizeMotif(draft.motif),
         envelopeColor: normalizeEnvelopeColor(draft.envelopeColor),
+        opener: normalizeOpener(draft.opener),
         specialDay: draft.specialDay,
         planId: plan.id,
         musicMood: draft.song,
@@ -815,6 +822,25 @@ export function EditorWorkspace({
             {draft.specialDay ? (
               <p className="mt-2 text-xs font-bold">Saat Hari Spesial dipilih, pola mengikuti tema hari itu.</p>
             ) : null}
+
+            <p className="mt-6 text-xs font-bold uppercase">Desain pembuka ({OPENERS.length} pilihan)</p>
+            <div role="group" aria-label="Desain pembuka" className="mt-2 grid gap-2">
+              {OPENERS.map((item) => {
+                const selected = item.id === normalizeOpener(draft.opener);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => update("opener", item.id)}
+                    className={`rounded-xl border-[3px] border-ink px-3 py-2 text-left text-ink ${selected ? "bg-lime shadow-[4px_4px_0_#111]" : "bg-paper"}`}
+                  >
+                    <span className="block font-display text-sm uppercase">{item.name}</span>
+                    <span className="block text-xs font-bold">{item.tagline}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             <p className="mt-6 text-xs font-bold uppercase">Warna amplop ({ENVELOPE_COLORS.length} pilihan)</p>
             <div role="group" aria-label="Warna amplop" className="mt-2 grid grid-cols-4 gap-2 p-1.5">
@@ -1107,6 +1133,7 @@ export function EditorWorkspace({
               designId={design.id}
               motif={normalizeMotif(draft.motif)}
               envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
+              opener={normalizeOpener(draft.opener)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}
@@ -1140,6 +1167,7 @@ export function EditorWorkspace({
               designId={design.id}
               motif={normalizeMotif(draft.motif)}
               envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
+              opener={normalizeOpener(draft.opener)}
               specialDay={draft.specialDay}
               recipient={draft.rn}
               sender={draft.sn}

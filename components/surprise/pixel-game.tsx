@@ -1,0 +1,218 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { beep } from "@/lib/pixel-sound";
+import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
+
+/** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
+export type PixelKind = "labirin" | "tangkap" | "kembar" | "harta";
+
+function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
+  return (
+    <svg viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true" className="size-full" fill={color}>
+      {SPRITES[name].flatMap((row, y) =>
+        [...row].map((bit, x) => (bit === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)),
+      )}
+    </svg>
+  );
+}
+
+const TITLE: Record<PixelKind, [string, string]> = {
+  labirin: ["Labirin Surat", "Antar tokohmu ke ujung labirin."],
+  tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
+  kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
+  harta: ["Gali Harta", "Gali tanah dan temukan 3 harta."],
+};
+
+type GameProps = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };
+
+const MAZE = ["0001000", "1101010", "0000010", "0111110", "0100000", "0101110", "0001000"];
+
+function Labirin({ onWin, theme }: GameProps) {
+  const [[x, y], setPos] = useState<[number, number]>([0, 0]);
+  function move(dx: number, dy: number) {
+    const nx = x + dx;
+    const ny = y + dy;
+    if (MAZE[ny]?.[nx] !== "0") return;
+    beep("langkah");
+    setPos([nx, ny]);
+    if (nx === 6 && ny === 6) onWin();
+  }
+  const pad: [string, number, number, string][] = [["▲", 0, -1, "col-start-2"], ["◀", -1, 0, "col-start-1"], ["▼", 0, 1, ""], ["▶", 1, 0, ""]];
+  return (
+    <>
+      <div className="grid w-full max-w-[224px] grid-cols-7 border-4 border-ink bg-paper">
+        {MAZE.flatMap((row, r) =>
+          [...row].map((cell, c) => (
+            <div key={`${r}-${c}`} className={`aspect-square p-0.5 ${cell === "1" ? "bg-ink" : ""}`}>
+              {c === x && r === y ? <Pixel name="orang" color="#7C5CFF" /> : c === 6 && r === 6 ? <Pixel name={theme.goal} color={theme.color} /> : null}
+            </div>
+          )),
+        )}
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {pad.map(([label, dx, dy, col]) => (
+          <button key={label} type="button" onClick={() => move(dx, dy)} className={`${col} size-12 border-4 border-ink bg-sun text-ink shadow-[3px_3px_0_#111] active:translate-y-0.5`}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Tangkap({ onWin, theme }: GameProps) {
+  const [state, setState] = useState({ basket: 2, x: 0, y: 0, score: 0 });
+  const won = state.score >= 8;
+  useEffect(() => {
+    if (won) return;
+    const id = window.setInterval(() => {
+      setState((s) => {
+        if (s.y < 5) return { ...s, y: s.y + 1 };
+        const caught = s.x === s.basket;
+        return { ...s, y: 0, x: (s.x * 3 + 2) % 5, score: s.score + (caught ? 1 : 0) };
+      });
+    }, 260);
+    return () => window.clearInterval(id);
+  }, [won]);
+  useEffect(() => {
+    if (won) onWin();
+  }, [won, onWin]);
+  useEffect(() => {
+    if (state.score > 0 && state.score < 8) beep("ambil");
+  }, [state.score]);
+  const move = (d: number) => setState((s) => ({ ...s, basket: Math.min(4, Math.max(0, s.basket + d)) }));
+  return (
+    <>
+      <p className="mb-2 text-xs font-bold">{state.score}/8</p>
+      <div className="grid w-full max-w-[200px] grid-cols-5 border-4 border-ink bg-ink">
+        {Array.from({ length: 35 }, (_, i) => (
+          <div key={i} className="aspect-square p-1">
+            {i === state.y * 5 + state.x ? <Pixel name={theme.item} color="#FF8FB8" /> : i === 30 + state.basket ? <Pixel name="keranjang" color="#FFD84D" /> : null}
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex gap-6">
+        {[-1, 1].map((d) => (
+          <button key={d} type="button" onClick={() => move(d)} className="h-12 w-20 border-4 border-ink bg-sun text-ink shadow-[3px_3px_0_#111]">
+            {d < 0 ? "◀" : "▶"}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Kembar({ onWin, theme }: GameProps) {
+  const extra = (["hati", "bintang", "surat", "bunga", "kunci", "orang"] as Sprite[]).filter((n) => n !== theme.item && n !== theme.goal);
+  const faces: Sprite[] = [theme.item, theme.goal, ...extra.slice(0, 4)];
+  const CARDS = [0, 3, 2, 4, 5, 1, 3, 0, 4, 2, 1, 5].map((n) => faces[n] ?? "hati");
+  const [open, setOpen] = useState<number[]>([]);
+  const [found, setFound] = useState<Sprite[]>([]);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  function flip(i: number) {
+    const card = CARDS[i];
+    if (!card || open.length === 2 || open.includes(i) || found.includes(card)) return;
+    beep("langkah");
+    const next = [...open, i];
+    setOpen(next);
+    if (next.length < 2) return;
+    const match = CARDS[next[0] ?? 0] === card;
+    timer.current = window.setTimeout(() => {
+      setOpen([]);
+      if (!match) return beep("luput");
+      beep("ambil");
+      setFound([...found, card]);
+      if (found.length === 5) onWin();
+    }, match ? 300 : 700);
+  }
+  return (
+    <div className="grid w-full max-w-[240px] grid-cols-3 gap-2">
+      {CARDS.map((card, i) => {
+        const shown = open.includes(i) || found.includes(card);
+        return (
+          <button key={i} type="button" onClick={() => flip(i)} aria-label={`Kartu ${i + 1}`} className={`aspect-square border-4 border-ink p-2.5 shadow-[3px_3px_0_#111] ${shown ? "bg-paper" : "bg-pink"}`}>
+            {shown ? <Pixel name={card} color={theme.color} /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const KEYS = [4, 11, 18];
+
+function Harta({ onWin, t, theme }: GameProps) {
+  const [dug, setDug] = useState<number[]>([]);
+  const count = dug.filter((i) => KEYS.includes(i)).length;
+  function dig(i: number) {
+    if (dug.includes(i)) return;
+    beep(KEYS.includes(i) ? "ambil" : "langkah");
+    setDug([...dug, i]);
+    if (KEYS.includes(i) && count === 2) onWin();
+  }
+  return (
+    <>
+      <p className="mb-2 text-xs font-bold">{count}/3</p>
+      <div className="grid w-full max-w-[240px] grid-cols-5 gap-1">
+        {Array.from({ length: 20 }, (_, i) => (
+          <button key={i} type="button" onClick={() => dig(i)} aria-label={`Petak ${i + 1}`} className={`aspect-square border-[3px] border-ink p-1 ${dug.includes(i) ? "bg-paper" : "bg-[#B5713C]"}`}>
+            {dug.includes(i) ? (
+              KEYS.includes(i) ? <Pixel name={theme.item} color={theme.color} /> : (
+                <span className="text-xs font-bold text-ink">{Math.min(...KEYS.map((k) => Math.abs((k % 5) - (i % 5)) + Math.abs(Math.floor(k / 5) - Math.floor(i / 5))))}</span>
+              )
+            ) : null}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] font-bold">{t("Angka = jarak ke harta terdekat")}</p>
+    </>
+  );
+}
+
+const GAMES = { labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
+
+type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void };
+
+export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone }: Props) {
+  const [phase, setPhase] = useState<"title" | "play" | "won">("title");
+  const Game = GAMES[kind];
+  const [name, hint] = TITLE[kind];
+  const theme = pixelTheme(moment, specialDay);
+  const win = useRef(() => {
+    beep("menang");
+    setPhase("won");
+  }).current;
+
+  return (
+    <div style={{ backgroundColor: theme.bg }} className="my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
+      <span className="border-4 border-ink bg-lime px-3 py-1 text-xs font-bold uppercase text-ink shadow-[4px_4px_0_#111]">{t(name)}</span>
+      <span className="mt-2 text-[11px] font-bold uppercase">{t(theme.label)}</span>
+      {phase === "title" ? (
+        <>
+          <p className="mt-4 text-xs font-bold uppercase">{t("Ada titipan buat…")}</p>
+          <h1 data-no-translate className="max-w-full break-words font-display text-4xl uppercase">{recipient}</h1>
+          <div className="my-5 size-28 animate-float-soft"><Pixel name={theme.goal} color={theme.color} /></div>
+          <p className="mb-4 max-w-[240px] text-sm font-bold">{t(hint)}</p>
+          <button type="button" onClick={() => { beep("mulai"); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
+            ▶ {t("Mulai")}
+          </button>
+        </>
+      ) : phase === "play" ? (
+        <>
+          <p className="my-3 max-w-[260px] text-xs font-bold">{t(hint)}</p>
+          <Game onWin={win} t={t} theme={theme} />
+        </>
+      ) : (
+        <>
+          <div className="my-6 size-32 animate-float-soft"><Pixel name={theme.goal} color={theme.color} /></div>
+          <p className="mb-5 text-sm font-bold uppercase">{t("Level selesai! Suratnya ketemu.")}</p>
+          <button type="button" onClick={onDone} className="border-4 border-ink bg-lime px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
+            {t("Buka suratnya")}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

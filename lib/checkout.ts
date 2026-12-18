@@ -20,6 +20,7 @@ export type CheckoutPayload = {
   designId: string;
   motif: string;
   envelopeColor: string;
+  opener?: string;
   specialDay: SpecialDayId | null;
   planId: PlanId;
   /** Kode ajakan teman (dari tombol "Bikin juga buat dia"), atau null. */

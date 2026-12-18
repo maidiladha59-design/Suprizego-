@@ -200,6 +200,7 @@ export async function POST(request: Request) {
       designId: payload.designId,
       motif: payload.motif,
       envelopeColor: payload.envelopeColor,
+      opener: payload.opener,
       specialDay: payload.specialDay,
       voicePath,
       voiceDuration: payload.voiceDuration,

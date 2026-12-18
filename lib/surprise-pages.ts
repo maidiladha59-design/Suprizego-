@@ -1,3 +1,4 @@
+import { normalizeOpener } from "@/lib/openers";
 import { normalizeMotif } from "@/lib/motifs";
 import { normalizeEnvelopeColor } from "@/lib/envelope-colors";
 import "server-only";
@@ -132,6 +133,7 @@ export const getSurprisePageState = cache(async (slug: string): Promise<Surprise
       designId: designValid ? designId : EDITOR_CONFIG[moment].designs[0]!.id,
       motif: normalizeMotif(data.motif),
       envelopeColor: normalizeEnvelopeColor(data.envelopeColor),
+      opener: normalizeOpener(data.opener),
       specialDay: isSpecialDayId(data.specialDay) ? data.specialDay : null,
       voiceUrl,
       signatureUrl,

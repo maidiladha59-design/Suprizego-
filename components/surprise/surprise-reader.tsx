@@ -12,6 +12,9 @@ import {
 import { SiteHeader } from "@/components/site/site-header";
 import { PhotoReader } from "@/components/editor/photo-reader";
 import { EnvelopePage } from "@/components/ui/envelope-page";
+import { PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
+import { OpenerGame } from "@/components/surprise/opener-game";
+import { normalizeOpener } from "@/lib/openers";
 import { getEnvelopeColor } from "@/lib/envelope-colors";
 import { PartyLogo } from "@/components/ui/party-logo";
 import {
@@ -339,7 +342,33 @@ export function SurpriseReader({
           key={`${runId}-${activeStep}`}
           className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
-          {activeStep === "envelope" ? (
+          {activeStep === "envelope" && ["labirin", "tangkap", "kembar", "harta"].includes(normalizeOpener(page.opener)) ? (
+            <PixelGame
+              key={normalizeOpener(page.opener)}
+              kind={normalizeOpener(page.opener) as PixelKind}
+              moment={page.moment}
+              specialDay={page.specialDay}
+              recipient={recipient}
+              t={t}
+              onTap={tapEnvelope}
+              onDone={() => {
+                markOpened();
+                next();
+              }}
+            />
+          ) : activeStep === "envelope" && normalizeOpener(page.opener) !== "amplop" ? (
+            <OpenerGame
+              key={normalizeOpener(page.opener)}
+              kind={normalizeOpener(page.opener) === "balon" ? "balon" : "bintang"}
+              recipient={recipient}
+              t={t}
+              onTap={tapEnvelope}
+              onDone={() => {
+                markOpened();
+                next();
+              }}
+            />
+          ) : activeStep === "envelope" ? (
             <EnvelopePage
               kicker={specialTheme?.openingKicker ?? t("Ada titipan buat…")}
               recipient={recipient}
