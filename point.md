@@ -1,5 +1,5 @@
 # Poin Diskusi SuprizeGo (lanjutan)
-Terakhir diperbarui: 17 Desember 2026
+Terakhir diperbarui: 18 Desember 2026
 
 ## Konteks
 - SuprizeGo: web kejutan digital (Next.js 16 + Tailwind 4, Vercel), domain suprizego.us.ci, repo lokal C:\Users\User\Documents\Suprize...
@@ -281,3 +281,12 @@ Basis: SuprizeGo-1.zip (sudah Revision 106). Belum di-build penuh dan belum dico
 
 ## Gabungan (18 Des 2026)
 Revision 109-114 digabung dalam satu ZIP proyek penuh (SuprizeGo-Revision-114-Gabungan.zip). Riwayat: Riwayat-Percakapan-Revision-114.md.
+
+## Revision 116 (18 Des 2026) - Tahap 1: beranda/galeri seperti contoh
+Permintaan pengguna: beranda seperti contoh (tiap game punya thumbnail sesuai game-nya); tiap kategori 7 desain (Kenangan 8) dengan jenis game berbeda; game polos (tangkap hujan, kartu kembar, amplop biasa) dihapus dari galeri; gambar lebih halus, tidak terpatok 8-bit; web tidak berpatokan pada amplop; logo nanti diubah umum; dikerjakan bertahap.
+- Katalog baru: Confess 7, Ulang Tahun 7, Anniversary 7, Minta Maaf 7, Wisuda 7, Kenangan 8. Tiap kategori memakai 7 mesin game berbeda (kunci, labirin, harta, petualangan, bintang, balon, kelereng, pinata, siram, toga). Tangkap, kembar, amplop tidak ada di galeri. Berkas: lib/gallery.ts.
+- Thumbnail vektor halus per desain (43 gambar, tiap desain adegannya sendiri, judul di gambar). Berkas baru: components/landing/design-art.tsx, design-art-kit.tsx, design-art-a.tsx (Confess, Ulang Tahun), design-art-b.tsx (Anniversary, Minta Maaf), design-art-c.tsx (Wisuda, Kenangan).
+- Galeri beranda: kartu bergambar geser ke samping (2 kartu terlihat di HP), "Geser untuk lihat game lain", judul "Mau bikin untuk momen apa?", chip "Confess"; bagian lipat "Desain klasik (lama) - tidak disarankan" berisi tautan amplop klasik. Berkas: components/landing/design-gallery.tsx.
+- Pemilih desain di editor memakai thumbnail yang sama: components/editor/game-picker.tsx.
+- Status: hanya tsc untuk berkas baru (dengan tipe React tiruan); 43 SVG berhasil dihasilkan dan valid XML; BELUM dilihat di layar, BELUM di-build penuh, belum dicoba di HP. components/landing/card-scene.tsx kini tidak terpakai (boleh dihapus).
+- Belum (tahap berikut): (2) mesin game baru per kategori dan surat/kata muncul di tiap langkah serta amplop yang didapat membuka isi surat, sehingga isi game cocok dengan thumbnail; (3) adegan dalam game beresolusi halus; (4) kartu kenangan penutup, kata mutiara, alur amplop-chat; logo dan teks umum tidak berpatokan amplop; terjemahan English teks baru.

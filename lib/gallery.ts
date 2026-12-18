@@ -2,7 +2,7 @@ import type { MomentId } from "@/lib/moments";
 import type { OpenerId } from "@/lib/openers";
 import type { SpecialDayId } from "@/lib/special-days";
 
-/** Galeri desain di beranda: tiap kartu = satu desain pembuka + tema. */
+/** Galeri desain di beranda: tiap kartu = satu game dengan thumbnail sendiri. */
 export type GalleryCategoryId = MomentId | "kenangan";
 
 export type GalleryItem = {
@@ -10,6 +10,7 @@ export type GalleryItem = {
   category: GalleryCategoryId;
   name: string;
   blurb: string;
+  /** Mesin game yang dipakai. Satu kategori tidak memakai mesin yang sama dua kali. */
   opener: OpenerId;
   /** Momen yang dipakai tema game dan tujuan tombol Bikin. */
   moment: MomentId;
@@ -20,7 +21,7 @@ export type GalleryItem = {
 };
 
 export const GALLERY_CATEGORIES: readonly { id: GalleryCategoryId; label: string; intro?: string }[] = [
-  { id: "pengakuan", label: "Pengakuan" },
+  { id: "pengakuan", label: "Confess" },
   { id: "ulang-tahun", label: "Ulang Tahun" },
   { id: "anniversary", label: "Anniversary" },
   { id: "minta-maaf", label: "Minta Maaf" },
@@ -38,72 +39,63 @@ function build(moment: MomentId, rows: Row[]): GalleryItem[] {
   return rows.map(([id, name, opener, blurb]) => ({ id: `${moment}-${id}`, category: moment, name, blurb, opener, moment }));
 }
 
+/**
+ * Game polos (tangkap hujan, kartu kembar, amplop biasa) tidak lagi ada di galeri utama.
+ * Amplop klasik hanya ada di bagian "Desain klasik (lama)".
+ */
 export const GALLERY: readonly GalleryItem[] = [
   ...build("pengakuan", [
-    ["brankas", "Brankas Surat", "kunci", "Putar roda angka sampai brankas terbuka dan suratmu muncul."],
-    ["lari", "Lari Menuju Surat", "petualangan", "Lompati rintangan, kumpulkan hati, sampai ke surat."],
-    ["amplop", "Amplop Rahasia", "amplop", "Ketuk amplopnya, lalu surat perasaanmu terbuka."],
-    ["lorong", "Lorong Surat", "labirin", "Antar tokoh kecil lewat lorong sampai ke surat."],
-    ["hujan", "Hujan Hati", "tangkap", "Tangkap hati yang jatuh sebelum surat muncul."],
-    ["kartu", "Kartu Jodoh", "kembar", "Cocokkan pasangan gambar, temukan pesannya."],
-    ["harta", "Harta Perasaan", "harta", "Gali tanah, cari tiga kunci menuju isi hati."],
-    ["rasi", "Rasi Hati", "bintang", "Sambung bintang sampai membentuk hati."],
+    ["loker", "Loker Rahasia", "kunci", "Sore jadi malam di lorong kampus: putar kode, buka loker, ambil suratnya."],
+    ["jendela", "Jendela Seberang", "labirin", "Dua jendela berhadapan di malam hari. Susuri lorongnya sampai ke kamu."],
+    ["kotak-pos", "Kotak Pos Tengah Malam", "harta", "Gali di bawah lampu jalan, temukan tiga amplop yang tertinggal."],
+    ["atap", "Atap Bintang", "bintang", "Dari atap gedung, sambungkan bintang sampai jadi namamu."],
+    ["lorong", "Lari di Lorong Buku", "petualangan", "Lompati tumpukan buku, kumpulkan catatan kecil sampai ke ujung rak."],
+    ["halte", "Halte Senja", "balon", "Menunggu bus di halte, balon-balon membawa pesan yang belum terucap."],
+    ["lampion", "Lampion Malam", "kelereng", "Jentik kelereng menyalakan lampion satu per satu."],
   ]),
   ...build("ulang-tahun", [
-    ["pinata", "Pukul Piñata", "pinata", "Ayun tongkat, permen berhamburan, lalu doa terbuka."],
-    ["lari", "Lari Menuju Kue", "petualangan", "Lompati rintangan, kumpulkan bintang, sampai ke kue."],
-    ["kado", "Kotak Kado", "amplop", "Buka kado dan baca doa yang disiapkan."],
-    ["labirin", "Labirin Pesta", "labirin", "Cari jalan menuju kue ulang tahun."],
-    ["bintang", "Tangkap Bintang", "tangkap", "Tangkap bintang harapan yang berjatuhan."],
-    ["kue", "Kartu Kue", "kembar", "Temukan pasangan gambar pesta."],
-    ["gali", "Gali Kado", "harta", "Gali tiga kado yang tersembunyi."],
-    ["balon", "Balon Doa", "balon", "Pecahkan balon, susun kata rahasianya."],
+    ["kue", "Kue Tengah Malam", "kunci", "Dapur jam 23.40: buka lemari, keluarkan kue sebelum dia bangun."],
+    ["balon", "Balon Kejutan", "balon", "Pesta di ruang tamu: pompa dan pecahkan balon sampai doanya muncul."],
+    ["pinata", "Pukul Piñata", "pinata", "Ayun tongkat, permen berhamburan, kartu doa jatuh satu per satu."],
+    ["kado", "Kado Bertumpuk", "harta", "Gali tumpukan kado, cari yang pita emasnya."],
+    ["toples", "Toples Permen", "kelereng", "Jentik kelereng ke toples sampai penuh, lalu baca doanya."],
+    ["kereta", "Kereta Pesta", "petualangan", "Lari di atas rel pesta, kumpulkan bintang menuju kue."],
+    ["taman", "Taman Lampu", "labirin", "Cari jalan di taman lampu hias sampai ke meja kue."],
   ]),
   ...build("anniversary", [
-    ["kelereng", "Kelereng Kita", "kelereng", "Jentik kelereng bergelinding ke toples hati kalian."],
-    ["lari", "Lari Menuju Cincin", "petualangan", "Lompati rintangan, kumpulkan hati, sampai ke cincin."],
-    ["surat", "Surat Kita", "amplop", "Surat perjalanan kalian, dibuka dengan satu ketukan."],
-    ["jalan", "Jalan Berdua", "labirin", "Temani tokoh kecil menempuh jalan sampai cincin."],
-    ["hujan", "Hujan Kenangan", "tangkap", "Tangkap kenangan yang jatuh satu per satu."],
-    ["serasi", "Pasangan Serasi", "kembar", "Cocokkan gambar, seperti kalian berdua."],
-    ["peti", "Peti Kenangan", "harta", "Gali peti berisi tiga kunci kenangan."],
-    ["rasi", "Rasi Kita", "bintang", "Sambung bintang jadi hati untuk kalian."],
+    ["rasi", "Rasi Kita", "bintang", "Lewat lensa teleskop di atap: sambung bintang jadi hati kalian."],
+    ["rumah", "Rumah Kita", "labirin", "Bangun rumah kalian lantai demi lantai, lewati lorongnya."],
+    ["cincin", "Kotak Cincin", "kunci", "Putar kode tanggal jadian, buka kotak kecil di dalamnya."],
+    ["bianglala", "Bianglala Berdua", "petualangan", "Naik bianglala, kumpulkan hati sampai puncak malam."],
+    ["toples", "Toples Kenangan", "kelereng", "Satu kelereng, satu kenangan. Isi toplesnya sampai penuh."],
+    ["mercusuar", "Mercusuar Senja", "harta", "Gali pasir pantai, cari tiga kunci menuju lampu mercusuar."],
+    ["piknik", "Piknik Senja", "balon", "Balon-balon di taman: pecahkan, susun ucapan untuk kalian."],
   ]),
   ...build("minta-maaf", [
-    ["siram", "Siram Bunga Layu", "siram", "Tuang air pelan-pelan sampai bunga mekar lagi."],
-    ["lari", "Lari Membawa Bunga", "petualangan", "Lompati rintangan, kumpulkan bunga, sampai ke surat maaf."],
-    ["surat", "Surat Maaf", "amplop", "Surat yang jujur, dibuka dengan pelan."],
-    ["pulang", "Jalan Pulang", "labirin", "Cari jalan pulang menuju surat maaf."],
-    ["bunga", "Tangkap Bunga", "tangkap", "Tangkap bunga yang jatuh sebagai tanda damai."],
-    ["damai", "Kartu Damai", "kembar", "Cocokkan gambar sampai semua berdamai."],
-    ["gali", "Gali Maaf", "harta", "Gali tiga petak untuk menemukan maafnya."],
-    ["janji", "Balon Janji", "balon", "Pecahkan balon, susun janji untuk berubah."],
+    ["hujan", "Hujan Reda", "labirin", "Dari balik jendela kafe: usap embun, cari jalan pulang."],
+    ["mangkuk", "Mangkuk Emas", "harta", "Mangkuk yang pecah: putar dan pasang kepingannya dengan emas."],
+    ["bunga", "Bunga Layu", "siram", "Siram pelan-pelan sampai bunga mekar lagi."],
+    ["perahu", "Perahu Kertas", "petualangan", "Dayung perahu kertas di sungai, bawa surat maaf ke seberang."],
+    ["payung", "Payung Bersama", "balon", "Berteduh berdua, pecahkan balon janji satu per satu."],
+    ["jembatan", "Jembatan Damai", "kunci", "Putar kode di gembok jembatan, seberangi untuk berdamai."],
+    ["beruang", "Beruang Bertambal", "bintang", "Tambal boneka beruang dengan bintang-bintang kecil."],
   ]),
   ...build("wisuda", [
-    ["lempar", "Lempar Toga", "toga", "Lempar topi toga setinggi bintang, penonton bersorak."],
-    ["lari", "Lari Menuju Toga", "petualangan", "Lompati rintangan, kumpulkan buku, raih toga."],
-    ["toga", "Surat Toga", "amplop", "Ketuk amplop, ucapan selamat terbuka."],
-    ["jalan", "Jalan Menuju Toga", "labirin", "Antar wisudawan kecil ke ujung perjalanan."],
-    ["buku", "Hujan Buku", "tangkap", "Tangkap buku-buku yang berjatuhan."],
-    ["studi", "Kartu Studi", "kembar", "Cocokkan gambar kampus dan perjuangan."],
-    ["ijazah", "Gali Ijazah", "harta", "Gali tiga kunci menuju kejutan kelulusan."],
-    ["balon", "Balon Selamat", "balon", "Pecahkan balon, susun ucapan selamat."],
+    ["toga", "Hari Toga", "toga", "Di panggung wisuda: lempar topi setinggi bintang, penonton bersorak."],
+    ["roket", "Roket Cita-Cita", "petualangan", "Daratkan roket di tiap planet sampai ke bintang tujuan."],
+    ["panggung", "Panggung Selamat", "balon", "Pecahkan balon di panggung, susun ucapan selamatnya."],
+    ["gerbang", "Gerbang Kampus", "labirin", "Susuri taman kampus sampai gerbang terakhir."],
+    ["perpus", "Perpustakaan Terakhir", "harta", "Cari tiga buku yang menyimpan kenangan kuliah."],
+    ["ijazah", "Gulungan Ijazah", "kunci", "Putar kode angkatan, buka peti gulungan ijazah."],
+    ["piala", "Piala Juara", "bintang", "Sambung bintang jadi piala untuk si wisudawan."],
   ]),
   {
-    id: "kenangan-lari", category: "kenangan", name: "Lari Merah Putih", blurb: "Game lari bertema hari spesial yang sedang musim.",
-    opener: "petualangan", moment: "pengakuan", themeDay: "kemerdekaan", fitDays: ["kemerdekaan", "natal", "lebaran", "hari-guru"],
+    id: "kenangan-loteng", category: "kenangan", name: "Kotak di Loteng", blurb: "Kardus tua di loteng: kelupas pita, gali isinya satu per satu.",
+    opener: "harta", moment: "pengakuan", themeDay: "hari-ayah", fitDays: ["hari-ayah", "hari-ibu", "hari-guru"],
   },
   {
-    id: "kenangan-pohon", category: "kenangan", name: "Kado di Pohon", blurb: "Gali kado yang terkubur di bawah pohon terang.",
-    opener: "harta", moment: "pengakuan", themeDay: "natal", fitDays: ["natal", "tahun-baru"],
-  },
-  {
-    id: "kenangan-bunga", category: "kenangan", name: "Hujan Bunga", blurb: "Tangkap bunga yang jatuh untuk orang tersayang.",
-    opener: "tangkap", moment: "pengakuan", themeDay: "hari-ibu", fitDays: ["hari-ibu", "kartini", "hari-anak"],
-  },
-  {
-    id: "kenangan-rapor", category: "kenangan", name: "Rapor Kenangan", blurb: "Cocokkan kartu buku dan toga untuk para guru.",
-    opener: "kembar", moment: "pengakuan", themeDay: "hari-guru", fitDays: ["hari-guru", "hardiknas"],
+    id: "kenangan-salju", category: "kenangan", name: "Bola Salju", blurb: "Kotak musik bola salju: putar kelereng sampai lagunya utuh.",
+    opener: "kelereng", moment: "pengakuan", themeDay: "natal", fitDays: ["natal", "tahun-baru"],
   },
   {
     id: "kenangan-lentera", category: "kenangan", name: "Lentera Rindu", blurb: "Sambung bintang dan hilal untuk hari raya.",
@@ -111,23 +103,30 @@ export const GALLERY: readonly GalleryItem[] = [
     fitDays: ["lebaran", "ramadan", "idul-adha", "tahun-baru-islam", "maulid-nabi", "hari-santri"],
   },
   {
-    id: "kenangan-ayah", category: "kenangan", name: "Jalan Pulang Ayah", blurb: "Antar tokoh kecil lewat labirin menuju surat untuk ayah.",
-    opener: "labirin", moment: "pengakuan", themeDay: "hari-ayah", fitDays: ["hari-ayah"],
-  },
-  {
-    id: "kenangan-merah-putih", category: "kenangan", name: "Merah Putih Kita", blurb: "Tangkap bintang dan kibarkan bendera.",
-    opener: "tangkap", moment: "pengakuan", themeDay: "kemerdekaan",
+    id: "kenangan-merah-putih", category: "kenangan", name: "Lari Merah Putih", blurb: "Lari membawa bendera, kumpulkan bintang sampai tiang terakhir.",
+    opener: "petualangan", moment: "pengakuan", themeDay: "kemerdekaan",
     fitDays: ["kemerdekaan", "sumpah-pemuda", "pahlawan", "pancasila", "kebangkitan-nasional", "batik"],
   },
   {
-    id: "kenangan-kotak-surat", category: "kenangan", name: "Cinta di Kotak Surat", blurb: "Ketuk amplop merah muda dari kotak surat.",
-    opener: "amplop", moment: "pengakuan", themeDay: "valentine", fitDays: ["valentine"],
+    id: "kenangan-taman-ibu", category: "kenangan", name: "Taman Ibu", blurb: "Siram bunga di taman kecil untuk orang tersayang.",
+    opener: "siram", moment: "pengakuan", themeDay: "hari-ibu", fitDays: ["hari-ibu", "kartini", "hari-anak"],
   },
   {
-    id: "kenangan-balon", category: "kenangan", name: "Balon Perayaan", blurb: "Pecahkan balon, susun ucapan untuk sahabat.",
+    id: "kenangan-papan-tulis", category: "kenangan", name: "Papan Tulis Guru", blurb: "Putar kode di lemari guru, buka surat terima kasih.",
+    opener: "kunci", moment: "pengakuan", themeDay: "hari-guru", fitDays: ["hari-guru", "hardiknas"],
+  },
+  {
+    id: "kenangan-kotak-surat", category: "kenangan", name: "Kotak Surat Merah Muda", blurb: "Susuri lorong kota sampai kotak surat merah muda.",
+    opener: "labirin", moment: "pengakuan", themeDay: "valentine", fitDays: ["valentine"],
+  },
+  {
+    id: "kenangan-pesta-sahabat", category: "kenangan", name: "Pesta Sahabat", blurb: "Pecahkan balon, susun ucapan untuk sahabat.",
     opener: "balon", moment: "pengakuan", themeDay: "persahabatan", fitDays: ["persahabatan", "imlek", "halloween"],
   },
 ];
+
+/** Desain klasik (lama): hanya amplop, tidak disarankan, ditaruh di bagian lipat. */
+export const CLASSIC_OPENER: OpenerId = "amplop";
 
 export function galleryOf(category: GalleryCategoryId): GalleryItem[] {
   return GALLERY.filter((item) => item.category === category);
