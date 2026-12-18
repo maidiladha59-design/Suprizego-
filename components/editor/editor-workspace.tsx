@@ -172,10 +172,14 @@ export function EditorWorkspace({
   moment,
   initialPlanId,
   specialDays,
+  initialOpener = null,
+  initialSpecialDay = null,
 }: {
   moment: Moment;
   initialPlanId: PlanId | null;
   specialDays: SpecialDayOccurrence[];
+  initialOpener?: string | null;
+  initialSpecialDay?: string | null;
 }) {
   const router = useRouter();
   const config = EDITOR_CONFIG[moment.id];
@@ -262,6 +266,14 @@ export function EditorWorkspace({
         }
       } catch {
         // localStorage bisa diblokir; editor tetap jalan tanpa draf tersimpan.
+      }
+      // Desain dari galeri beranda menimpa draf tersimpan.
+      if (initialOpener) {
+        const chosen = normalizeOpener(initialOpener);
+        setDraft((current) => ({ ...current, opener: chosen }));
+      }
+      if (isSpecialDayId(initialSpecialDay) && specialDays.some((item) => item.status === "musim" && item.day.id === initialSpecialDay)) {
+        setDraft((current) => ({ ...current, specialDay: initialSpecialDay }));
       }
       hydrated.current = true;
     }, 0);

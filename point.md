@@ -216,14 +216,14 @@ Basis: SuprizeGo-18.zip.
 ## Revision 102 (18 Des 2026) - tema dan suara game 8-bit
 - Tema mengikuti momen/hari penting (lib/pixel-themes.ts), efek suara 8-bit (lib/pixel-sound.ts). Belum di-build/dicoba di HP.
 
-## Revision 103 (18 Des 2026) - Petualangan 8-Bit bertema + suara
-Basis: SuprizeGo.zip (sudah berisi Revision 100-102). Permintaan: desain pembuka berbasis game confess seperti proposigo.app, game 8-bit disesuaikan dengan momen/hari penting (contoh wisuda), lengkap dengan suara.
+## Revision 104 (18 Des 2026) - galeri desain beranda ala "pilih momen, coba demo"
+Basis: SuprizeGo.zip (sudah berisi Revision 100-102; Revision 103 TIDAK ada di zip ini). Permintaan: beranda dibuat seperti referensi tangkapan layar (chip momen, kartu desain, tombol Demo, jendela demo bertab, tombol suara, Bikin pakai ini). Keputusan pengguna: alur galeri dulu (pakai game yang sudah ada), kategori Kenangan ikut. Gambar, nama desain, dan merek referensi TIDAK disalin; semua orisinal.
 | Fitur | Yang dikerjakan | Berkas |
 |---|---|---|
-| Pilihan desain baru "Petualangan 8-Bit" | Game lari otomatis, ketuk layar/tombol/Spasi untuk melompat, kumpulkan 6 benda tema, hindari rintangan, capai hadiah, lalu surat terbuka. Tidak ada kalah: menabrak rintangan hanya membuat tersandung sebentar. Diuji simulasi tanpa browser: bisa selesai ~23 detik (melompat) atau ~32 detik (tanpa melompat) | components/surprise/pixel-adventure.tsx (baru), lib/openers.ts, components/surprise/surprise-reader.tsx |
-| Tema mengikuti momen dan hari penting | 5 momen + 23 hari penting. Tiap tema punya pemandangan (kampus, pesta, bukit, taman, kota, masjid, salju, merdeka), topi karakter (toga, pesta, santa, peci, bunga, ikat kepala), benda, rintangan, hadiah, suasana musik, mode malam, dan kalimat pembuka. Wisuda: kampus, toga, kumpulkan buku, raih toga | lib/pixel-themes.ts |
-| Suara | Efek baru: lompat, koin, tabrak, klik, buka surat, fanfare menang. Musik latar chiptune 6 suasana (ceria, pesta, syahdu, romantis, natal, megah), melodi karangan sendiri, berputar selama bermain dan berhenti saat menang. Tombol 🔊/🔇 di pojok kanan atas (pilihan tersimpan). Berlaku juga untuk 4 game lama | lib/pixel-sound.ts, components/surprise/pixel-game.tsx |
-| Terjemahan English | 51 entri baru (nama game, kalimat pembuka, label Edisi, tombol) | lib/site-en-3.ts |
-Status: logika game diuji simulasi Node (9 tema, hadiah tercapai); tipe diperiksa tanpa error baru; BELUM di-build penuh dan BELUM dicoba di HP/browser.
-Cek setelah deploy: (1) editor > Desain pembuka > Petualangan 8-Bit; (2) coba momen Wisuda dan beberapa Hari Spesial (Natal, Lebaran, Kemerdekaan); (3) dengarkan musik dan efek di HP (suara baru mulai setelah tombol Mulai diketuk); (4) tombol 🔊/🔇; (5) ketuk di layar tidak menggulir halaman.
-Belum: pratinjau mini tema di kartu pilihan editor; musik tidak otomatis berhenti saat tab disembunyikan.
+| Galeri beranda | Menggantikan bagian "Momen apa?". 6 chip (5 momen + Kenangan), 6 kartu desain per momen (30), 8 kartu Kenangan dengan "Cocok untuk: ..." (24 hari spesial tercakup). Kartu: ilustrasi piksel bertema, label jenis, tombol Demo, tombol Bikin | components/landing/design-gallery.tsx, lib/gallery.ts, app/page.tsx |
+| Jendela Demo | Bottom sheet di HP / tengah di desktop: judul "Demo interaktif", tombol ulang dan tutup, tab desain (geser), panggung game sungguhan (game 8-bit, Rasi Bintang, Balon, Amplop), tombol suara, layar "Itu pembukanya!" + Main lagi, tombol "Bikin pakai ini" | components/landing/design-demo-modal.tsx |
+| Suara | Tombol mute tersimpan (localStorage) memengaruhi efek 8-bit dan efek umum | lib/pixel-sound.ts, lib/sfx.ts |
+| Ke editor | Tombol Bikin membawa ?desain=<pembuka>&hari=<hari>; editor langsung memilih desain pembuka (menimpa draf tersimpan); hari spesial hanya dipasang bila sedang musim | app/buat/[momen]/page.tsx, components/editor/editor-workspace.tsx |
+Catatan: teks baru belum ada terjemahan English. Kartu Kenangan memakai momen Pengakuan sebagai dasar editor. Status: tsc untuk berkas baru bersih (selain noise tipe React karena node_modules tidak ada); BELUM di-build dan belum dicoba di HP.
+Cek setelah deploy: (1) beranda di HP: chip ganti kategori, kartu rapi; (2) Demo tiap jenis (amplop, bintang, balon, 4 game) dan ganti tab; (3) tombol suara; (4) "Bikin pakai ini" membuka editor dengan desain pembuka terpilih; (5) Kenangan: "Cocok untuk".
+Belum: game dengan ilustrasi adegan penuh per tema (loker, panggung, dll.) dan game baru per momen; pratinjau mini di kartu editor.

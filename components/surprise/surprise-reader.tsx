@@ -342,7 +342,7 @@ export function SurpriseReader({
           key={`${runId}-${activeStep}`}
           className="sg-stage relative flex min-h-0 flex-1 flex-col px-5 pb-6"
         >
-          {activeStep === "envelope" && ["petualangan", "labirin", "tangkap", "kembar", "harta"].includes(normalizeOpener(page.opener)) ? (
+          {activeStep === "envelope" && ["labirin", "tangkap", "kembar", "harta"].includes(normalizeOpener(page.opener)) ? (
             <PixelGame
               key={normalizeOpener(page.opener)}
               kind={normalizeOpener(page.opener) as PixelKind}

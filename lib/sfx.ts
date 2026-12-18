@@ -1,3 +1,4 @@
+import { isMuted } from "@/lib/pixel-sound";
 /** Efek suara pendek dibuat langsung dengan Web Audio, tanpa berkas. */
 export type Sfx = "tap" | "msg" | "win" | "yes" | "no" | "envelope"
   | "kartu" | "gosok" | "roda" | "pasangan" | "tangkap" | "ketuk" | "kata" | "angka" | "sepaham" | "puzzle";
@@ -73,6 +74,7 @@ function rustle(ctx: AudioContext, out: AudioNode) {
 
 export function playSfx(name: Sfx) {
   if (typeof window === "undefined" || !window.AudioContext) return;
+  if (isMuted()) return;
   try {
     context ??= new window.AudioContext();
     // Browser menahan audio sebelum ada ketukan pertama.

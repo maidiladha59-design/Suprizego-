@@ -1,0 +1,192 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { EnvelopeArt } from "@/components/ui/envelope-art";
+import { OpenerGame } from "@/components/surprise/opener-game";
+import { PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
+import { type GalleryItem } from "@/lib/gallery";
+import { isMuted, setMuted } from "@/lib/pixel-sound";
+import { playSfx } from "@/lib/sfx";
+
+const PIXEL: readonly string[] = ["labirin", "tangkap", "kembar", "harta"];
+const identity = (text: string) => text;
+
+function buildHref(item: GalleryItem) {
+  const query = new URLSearchParams({ desain: item.opener });
+  if (item.themeDay) query.set("hari", item.themeDay);
+  return `/buat/${item.moment}?${query.toString()}`;
+}
+
+function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
+  const noop = () => {};
+  if (PIXEL.includes(item.opener)) {
+    return (
+      <PixelGame
+        moment={item.moment}
+        specialDay={item.themeDay ?? null}
+        kind={item.opener as PixelKind}
+        recipient="Dinda"
+        t={identity}
+        onTap={noop}
+        onDone={onDone}
+      />
+    );
+  }
+  if (item.opener === "amplop") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center text-paper">
+        <span className="sticker -rotate-2 bg-lime px-3 py-1.5 text-[11px] text-ink">Ada titipan buat…</span>
+        <h3 className="mt-4 font-display text-4xl uppercase">Dinda</h3>
+        <button
+          type="button"
+          onClick={() => {
+            playSfx("envelope");
+            onDone();
+          }}
+          aria-label="Ketuk amplop"
+          className="mt-6 w-56 animate-float-soft"
+        >
+          <EnvelopeArt />
+        </button>
+        <p className="mt-6 text-sm font-bold">Ketuk amplopnya ↑</p>
+      </div>
+    );
+  }
+  return (
+    <div className="flex min-h-0 flex-1 flex-col text-paper">
+      <OpenerGame
+        kind={item.opener === "balon" ? "balon" : "bintang"}
+        recipient="Dinda"
+        t={identity}
+        onTap={noop}
+        onDone={onDone}
+      />
+    </div>
+  );
+}
+
+export function DesignDemoModal({
+  items,
+  startId,
+  categoryLabel,
+  onClose,
+}: {
+  items: GalleryItem[];
+  startId: string;
+  categoryLabel: string;
+  onClose: () => void;
+}) {
+  const [activeId, setActiveId] = useState(startId);
+  const [runKey, setRunKey] = useState(0);
+  const [done, setDone] = useState(false);
+  const [muted, setMutedState] = useState(false);
+  const item = items.find((entry) => entry.id === activeId) ?? items[0];
+
+  useEffect(() => {
+    setMutedState(isMuted());
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const restart = useCallback(() => {
+    setDone(false);
+    setRunKey((key) => key + 1);
+  }, []);
+
+  if (!item) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-ink/70 md:items-center md:p-6"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Demo ${categoryLabel}`}
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[1.75rem] border-4 border-ink bg-paper md:rounded-[1.75rem]"
+      >
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">Demo interaktif</p>
+            <h2 className="font-display text-3xl uppercase leading-none text-ink">{categoryLabel}</h2>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={restart} aria-label="Ulangi demo" className="size-11 rounded-xl border-[3px] border-ink bg-paper text-xl text-ink shadow-[3px_3px_0_#111]">
+              ↺
+            </button>
+            <button type="button" onClick={onClose} aria-label="Tutup demo" className="size-11 rounded-xl border-[3px] border-ink bg-pink text-xl text-ink shadow-[3px_3px_0_#111]">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Desain" className="flex gap-2 overflow-x-auto border-y-4 border-ink bg-paper px-3 py-3">
+          {items.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={entry.id === item.id}
+              onClick={() => {
+                setActiveId(entry.id);
+                restart();
+              }}
+              className={`shrink-0 whitespace-nowrap rounded-xl border-[3px] border-ink px-3 py-2 text-sm font-bold text-ink ${entry.id === item.id ? "bg-lime shadow-[3px_3px_0_#111]" : "bg-white"}`}
+            >
+              {entry.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative flex h-[min(520px,62dvh)] min-h-0 flex-col bg-[#2a1d33] px-4 py-4">
+          <button
+            type="button"
+            aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
+            aria-pressed={!muted}
+            onClick={() => {
+              setMuted(!muted);
+              setMutedState(!muted);
+            }}
+            className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
+          >
+            {muted ? "🔇" : "🔊"}
+          </button>
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} />
+            {done ? (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-ink/85 p-6 text-center text-paper">
+                <p className="font-display text-2xl uppercase">Itu pembukanya!</p>
+                <p className="max-w-[260px] text-sm font-bold">Di halaman asli, setelah ini suratmu terbuka lengkap dengan foto, musik, dan ceritamu.</p>
+                <button type="button" onClick={restart} className="rounded-xl border-4 border-ink bg-sun px-5 py-2 font-bold uppercase text-ink shadow-[3px_3px_0_#fff]">
+                  Main lagi
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="border-t-4 border-ink bg-paper p-3">
+          <Link
+            href={buildHref(item)}
+            className="flex w-full items-center justify-center rounded-2xl border-4 border-ink bg-ink px-4 py-3.5 font-display text-base uppercase tracking-[0.04em] text-paper shadow-[4px_4px_0_#b6f22e]"
+          >
+            Bikin pakai ini →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export { buildHref };

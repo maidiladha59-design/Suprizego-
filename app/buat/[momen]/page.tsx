@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EditorWorkspace } from "@/components/editor/editor-workspace";
 import { SiteHeader } from "@/components/site/site-header";
+import { normalizeOpener } from "@/lib/openers";
 import { MOMENT_IDS, getMoment, isMomentId } from "@/lib/moments";
 import { isPlanId, type PlanId } from "@/lib/plans";
 import { getSpecialDayOccurrences } from "@/lib/special-days";
 
 type PageProps = {
   params: Promise<{ momen: string }>;
-  searchParams: Promise<{ paket?: string | string[] }>;
+  searchParams: Promise<{ paket?: string | string[]; desain?: string | string[]; hari?: string | string[] }>;
 };
 
 export function generateStaticParams() {
@@ -40,6 +41,11 @@ export default async function EditorPage({ params, searchParams }: PageProps) {
   const planParam = (await searchParams).paket;
   const requestedPlan = Array.isArray(planParam) ? planParam[0] : planParam;
   const initialPlanId: PlanId | null = isPlanId(requestedPlan) ? requestedPlan : null;
+  const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value);
+  const query = await searchParams;
+  const designParam = first(query.desain);
+  const initialOpener = designParam ? normalizeOpener(designParam) : null;
+  const dayParam = first(query.hari) ?? null;
   const specialDays = getSpecialDayOccurrences();
 
   return (
@@ -51,6 +57,8 @@ export default async function EditorPage({ params, searchParams }: PageProps) {
           moment={getMoment(momen)}
           initialPlanId={initialPlanId}
           specialDays={specialDays}
+          initialOpener={initialOpener}
+          initialSpecialDay={dayParam}
         />
       </main>
     </div>

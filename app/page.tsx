@@ -1,7 +1,7 @@
 import { AnnouncementBar } from "@/components/landing/announcement-bar";
 import { Hero } from "@/components/landing/hero";
 import { MarqueeBand } from "@/components/landing/marquee-band";
-import { MomentsSection } from "@/components/landing/moments-section";
+import { DesignGallery } from "@/components/landing/design-gallery";
 import { SpecialDaysSection } from "@/components/landing/special-days-section";
 import { StepsSection } from "@/components/landing/steps-section";
 import { FeaturesSection } from "@/components/landing/features-section";
@@ -24,7 +24,7 @@ export default function HomePage() {
         <AnnouncementBar occurrences={occurrences} />
         <Hero />
         <MarqueeBand />
-        <MomentsSection />
+        <DesignGallery />
         <SpecialDaysSection initialOccurrences={getSpecialDayOccurrences()} />
         <StepsSection />
         <FeaturesSection />
