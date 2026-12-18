@@ -308,6 +308,13 @@ export const SITE_EN_3: Record<string, string> = {
   "Berkilau seperti malam cerah.": "Sparkling like a clear night.",
   "Joget Bareng": "Dance Along",
   "Heboh buat rayakan sesuatu.": "Lively, for celebrating.",
+  'Coba Gratis': 'Free Trial',
+  'Promo Hari Ibu': "Mother's Day Promo",
+  'Promo Valentine': 'Valentine Promo',
+  'Gratis 1 amplop tambahan untuk Hari Ibu, aktif 48 jam': "1 extra free envelope for Mother's Day, active for 48 hours",
+  'Gratis 1 amplop tambahan untuk Valentine, aktif 48 jam': "1 extra free envelope for Valentine's, active for 48 hours",
+  'Hari terakhir!': 'Last day!',
+  'Halaman penerima diberi tanda "Dibuat dengan SuprizeGo". Mau lebih lama, tanpa tanda, plus voice note dan lagu pilihan? Pilih paket Plus.': 'The recipient page shows a "Made with SuprizeGo" mark. Want it longer, without the mark, plus a voice note and your own song? Choose the Plus plan.',
 };
 
 const MONTHS: [string, string][] = [
@@ -316,6 +323,7 @@ const MONTHS: [string, string][] = [
 ];
 
 export const SITE_EN_3_PATTERNS: [RegExp, string][] = [
+  [/^Sisa (\d+) hari\.$/, "$1 days left."],
   ...MONTHS.flatMap(([id, en]): [RegExp, string][] => [
     [new RegExp(`^Musim (\\d+) ${id}$`, "i"), `Season: ${en} $1`],
     [new RegExp(`^(\\d+) ${id}$`, "i"), `${en} $1`],

@@ -244,7 +244,7 @@ export function OpeningEnvelope({
             </g>
             {/* Garis tepi luar saja (kiri, bawah, kanan) */}
             <path
-              d="M16 100V214Q16 228 30 228H250Q264 228 264 214V100"
+              d="M16 110V214Q16 228 30 228H250Q264 228 264 214V110"
               fill="none"
               stroke="#111"
               strokeWidth="5"
