@@ -1525,7 +1525,9 @@ div[data-reader-frame="embedded"]:has(> [data-reader-screen][data-grow]) {
 
 /* 1) Tinggi bingkai tetap. Halaman penuh = ukuran amplop yang sudah disetujui. */
 div[data-reader-frame="full"] {
-  height: max(700px, calc(100svh - 5.5rem)) !important;
+  /* Sama persis dengan bingkai contoh di halaman utama. */
+  width: min(340px, calc(100vw - 2.75rem)) !important;
+  height: 640px !important;
   min-height: 0 !important;
 }
 div[data-reader-frame="embedded"],
