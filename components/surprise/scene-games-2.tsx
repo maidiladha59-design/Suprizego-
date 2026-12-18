@@ -4,7 +4,7 @@ import { sfx } from "@/lib/scene-sound";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import { catchSkin, digSkin, matchOrder, matchSkin, mazeFor, mazePalette, sceneMode, treasuresFor } from "@/lib/scene-skins";
 import { hasBunting, sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
-import { SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, label, loop, rect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /** Empat game adegan beranimasi: Labirin, Hujan Hati, Kartu Kembar, Gali Harta. Latar, benda, dan letak tiap game mengikuti tema (lihat lib/scene-skins.ts). */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -28,38 +28,65 @@ function backdrop(c: Ctx, t: number, mode: Mode, accent: string, horizon = 100) 
     for (let i = 0; i < 26; i += 1) {
       const sx = (i * 37) % W;
       const sy = (i * 19) % (horizon - 30);
-      if (Math.floor(t * 2.2 + i * 1.7) % 5) rect(c, PAPER, sx, sy, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1);
+      const k = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.7);
+      glow(c, PAPER, sx, sy, i % 6 === 0 ? 3.2 : 1.8, 0.35 + k * 0.5);
     }
+    glow(c, "#FFF2C9", 128, 24, 24, 0.45);
     disc(c, "#FFF2C9", 128, 24, 9);
+    c.save();
+    c.globalAlpha = 0.5;
     disc(c, "#E8D6A0", 125, 21, 2);
+    disc(c, "#E8D6A0", 131, 27, 1.4);
+    c.restore();
   } else {
+    glow(c, "#FFF1A8", 128, 24, 30, 0.7);
     disc(c, "#FFE680", 128, 24, 10);
+    c.save();
+    c.strokeStyle = "#FFE680";
+    c.lineWidth = 1.2;
+    c.lineCap = "round";
+    c.globalAlpha = 0.8;
+    c.beginPath();
     for (let k = 0; k < 8; k += 1) {
       const a = t * 0.6 + (k * Math.PI) / 4;
-      rect(c, "#FFE680", 128 + Math.cos(a) * 15, 24 + Math.sin(a) * 15, 2, 2);
+      c.moveTo(128 + Math.cos(a) * 13.5, 24 + Math.sin(a) * 13.5);
+      c.lineTo(128 + Math.cos(a) * 17, 24 + Math.sin(a) * 17);
     }
+    c.stroke();
+    c.restore();
   }
   const cloud = mode === "night" ? "#5A4C9A" : mode === "dusk" ? "#F2B0A0" : "#FFFFFF";
+  c.save();
+  c.globalAlpha = mode === "day" ? 0.95 : 0.75;
   for (let i = 0; i < 4; i += 1) {
     const cx = ((t * (4 + i * 1.5) + i * 58) % (W + 50)) - 25;
     const cy = 18 + i * 14;
-    rect(c, cloud, cx, cy, 22, 5);
-    rect(c, cloud, cx + 4, cy - 3, 12, 4);
-    rect(c, cloud, cx + 14, cy - 1, 10, 3);
+    disc(c, cloud, cx + 6, cy + 2, 4.6);
+    disc(c, cloud, cx + 12, cy - 1, 5.6);
+    disc(c, cloud, cx + 19, cy + 2, 4.2);
+    rrect(c, cloud, cx + 2, cy + 1.5, 21, 5, 2.5);
   }
+  c.restore();
   const far = mode === "day" ? "#7BC47F" : mode === "dusk" ? "#4A2A5E" : "#1C1A4A";
   const near = mode === "day" ? "#4FAE5A" : mode === "dusk" ? "#34204A" : "#121038";
-  for (let x = 0; x < W; x += 2) {
-    const h1 = 10 + Math.sin((x + t * 4) * 0.07) * 5 + Math.sin(x * 0.19) * 2;
-    rect(c, far, x, horizon - h1, 2, h1 + 2);
-    const h2 = 6 + Math.sin((x - t * 9) * 0.1) * 3;
-    rect(c, near, x, horizon - h2 + 6, 2, h2 + 2);
-  }
+  const hill = (color: string, amp: number, base: number, ph: number, f: number) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, horizon + 4);
+    for (let x = 0; x <= W; x += 3) c.lineTo(x, horizon - base - Math.sin((x + ph) * f) * amp - Math.sin(x * 0.19) * 1.2);
+    c.lineTo(W, horizon + 4);
+    c.closePath();
+    c.fill();
+  };
+  hill(far, 5, 10, t * 4, 0.07);
+  hill(near, 3, 3, -t * 9, 0.1);
   if (mode !== "day") {
     for (let i = 0; i < 9; i += 1) {
       const fx = (i * 29 + Math.sin(t * 0.8 + i) * 8 + W) % W;
       const fy = horizon + 6 + ((i * 17 + Math.cos(t * 0.9 + i * 2) * 6) % 70);
-      if (Math.floor(t * 3 + i) % 3) rect(c, accent, fx, fy, 2, 2);
+      const k = 0.5 + 0.5 * Math.sin(t * 3 + i);
+      glow(c, accent, fx, fy, 4, 0.3 + k * 0.5);
+      disc(c, accent, fx, fy, 0.9);
     }
   }
 }

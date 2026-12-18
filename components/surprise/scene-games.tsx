@@ -3,7 +3,7 @@
 import { sfx, startPour, startRoll } from "@/lib/scene-sound";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
-  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, label, loop, rect, sprite, stepSparks,
+  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, sprite, stepSparks, vgrad,
   type Spark, type SceneSetup,
 } from "@/components/surprise/scene-kit";
 
@@ -120,16 +120,26 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
     for (let i = 0; i < 20; i += 1) {
       const sx = (i * 41) % W;
       const sy = (i * 17) % 48;
-      if (Math.floor(t * 2 + i) % 4) rect(c, "#FFF4E0", sx, sy, 1, 1);
+      const k = 0.5 + 0.5 * Math.sin(t * 2 + i);
+      glow(c, "#FFF4E0", sx, sy, 2.2, 0.3 + k * 0.5);
     }
+    glow(c, "#FFF2C9", 132, 22, 26, 0.5);
     disc(c, "#FFF2C9", 132, 22, 9);
+    c.save();
+    c.globalAlpha = 0.5;
     disc(c, "#EAD9A8", 129, 19, 2);
     disc(c, "#EAD9A8", 136, 26, 2);
+    c.restore();
     // Garis kota
     for (let i = 0; i < 12; i += 1) {
       const bh = 14 + ((i * 29) % 26);
-      rect(c, "#2A1840", i * 14 - 2, 100 - bh, 13, bh);
-      for (let k = 0; k < 3; k += 1) if ((i + k) % 3 === 0) rect(c, "#FFE680", i * 14 + 1 + k * 4, 100 - bh + 4 + (k % 2) * 8, 2, 2);
+      vgrad(c, "#3A2458", "#1E1033", i * 14 - 2, 100 - bh, 13, bh);
+      for (let k = 0; k < 3; k += 1) {
+        if ((i + k) % 3 === 0) {
+          glow(c, "#FFE680", i * 14 + 2 + k * 4, 100 - bh + 5 + (k % 2) * 8, 4, 0.4);
+          rrect(c, "#FFE680", i * 14 + 1 + k * 4, 100 - bh + 4 + (k % 2) * 8, 2.4, 2.4, 0.6);
+        }
+      }
     }
     // Lantai
     rect(c, "#6B4A3A", 0, 160, W, 32);
@@ -901,9 +911,14 @@ const setupToga: SceneSetup = (c, canvas, to, opts) => {
     // Langit, gedung kampus, lapangan
     bands(c, ["#8FD6FF", "#A9E0FF", "#C4EAFF", "#DDF3FF"], 0, 96);
     for (const [cx, cy] of [[30, 20], [112, 12]] as const) {
-      const ox = Math.round(((cx + t * 4) % 190) - 15);
-      rect(c, "#FFFFFF", ox, cy, 28, 7);
-      rect(c, "#FFFFFF", ox + 6, cy - 4, 14, 5);
+      const ox = ((cx + t * 4) % 190) - 15;
+      c.save();
+      c.globalAlpha = 0.95;
+      disc(c, "#FFFFFF", ox + 8, cy + 3, 4.6);
+      disc(c, "#FFFFFF", ox + 14, cy, 5.6);
+      disc(c, "#FFFFFF", ox + 21, cy + 3, 4.2);
+      rrect(c, "#FFFFFF", ox + 3, cy + 2.5, 22, 5, 2.5);
+      c.restore();
     }
     rect(c, "#E9DCC0", 8, 76, 144, 54);
     for (let i = 0; i < 14; i += 1) rect(c, "#C9B58A", 8, 70 + Math.floor(i / 2), 144 - i * 0, 1);
