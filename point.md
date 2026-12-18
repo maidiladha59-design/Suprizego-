@@ -227,3 +227,11 @@ Basis: SuprizeGo.zip (sudah berisi Revision 100-102; Revision 103 TIDAK ada di z
 Catatan: teks baru belum ada terjemahan English. Kartu Kenangan memakai momen Pengakuan sebagai dasar editor. Status: tsc untuk berkas baru bersih (selain noise tipe React karena node_modules tidak ada); BELUM di-build dan belum dicoba di HP.
 Cek setelah deploy: (1) beranda di HP: chip ganti kategori, kartu rapi; (2) Demo tiap jenis (amplop, bintang, balon, 4 game) dan ganti tab; (3) tombol suara; (4) "Bikin pakai ini" membuka editor dengan desain pembuka terpilih; (5) Kenangan: "Cocok untuk".
 Belum: game dengan ilustrasi adegan penuh per tema (loker, panggung, dll.) dan game baru per momen; pratinjau mini di kartu editor.
+
+## Revision 104b (18 Des 2026) - pemulihan Revision 103 + galeri
+Zip terakhir pengguna memuat pixel-adventure.tsx tetapi lib/pixel-themes.ts, lib/pixel-sound.ts, lib/openers.ts, pixel-game.tsx, surprise-reader.tsx, site-en-3.ts masih versi Revision 102 (build Vercel gagal: Hat, Scene, night, scene, hat, obstacle, bunyi lompat/koin/tabrak/buka). Berkas itu DISUSUN ULANG dari kebutuhan pixel-adventure.tsx (bukan salinan asli Revision 103, jadi pemandangan/musik bisa sedikit berbeda dari aslinya).
+- pixel-themes: tipe Scene, Hat, Mood; tiap tema punya scene, hat, night (Ramadan, Tahun Baru malam), obstacle (sprite batu), mood musik.
+- pixel-sound: bunyi lompat, koin, tabrak, buka, klik; musik chiptune 6 suasana (startMusic/stopMusic); mute tersimpan.
+- openers: "Petualangan 8-Bit"; pixel-game: jenis petualangan, tombol suara, musik main/berhenti saat menang; surprise-reader: petualangan ikut dibuka sebagai game; kamus English: 5 entri.
+- Galeri beranda: tiap momen +1 kartu "Lari Menuju ..." (Petualangan 8-Bit), Kenangan +1 ("Lari Merah Putih").
+Status: tsc tanpa error untuk berkas ini; BELUM di-build penuh dan belum dicoba di HP. Bila Anda masih punya berkas asli Revision 103, pakai yang asli untuk lima berkas itu.

@@ -10,7 +10,7 @@ import { pixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 const FLOATERS: Sprite[] = ["bintang", "hati", "bintang", "hati"];
 const KIND_LABEL: Record<string, string> = {
-  amplop: "Klasik", bintang: "Mini game", balon: "Mini game", labirin: "Game 8-bit", tangkap: "Game 8-bit", kembar: "Game 8-bit", harta: "Game 8-bit",
+  amplop: "Klasik", bintang: "Mini game", balon: "Mini game", petualangan: "Game 8-bit", labirin: "Game 8-bit", tangkap: "Game 8-bit", kembar: "Game 8-bit", harta: "Game 8-bit",
 };
 
 function CardArt({ item }: { item: GalleryItem }) {

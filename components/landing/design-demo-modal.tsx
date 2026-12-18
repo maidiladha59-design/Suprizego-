@@ -9,7 +9,7 @@ import { type GalleryItem } from "@/lib/gallery";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
 
-const PIXEL: readonly string[] = ["labirin", "tangkap", "kembar", "harta"];
+const PIXEL: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta"];
 const identity = (text: string) => text;
 
 function buildHref(item: GalleryItem) {

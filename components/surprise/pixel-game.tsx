@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { beep } from "@/lib/pixel-sound";
+import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
+import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "labirin" | "tangkap" | "kembar" | "harta";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta";
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
   return (
@@ -18,6 +19,7 @@ export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }
 }
 
 const TITLE: Record<PixelKind, [string, string]> = {
+  petualangan: ["Petualangan 8-Bit", "Ketuk untuk melompat, kumpulkan 6 benda, capai hadiah."],
   labirin: ["Labirin Surat", "Antar tokohmu ke ujung labirin."],
   tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
   kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
@@ -171,7 +173,7 @@ function Harta({ onWin, t, theme }: GameProps) {
   );
 }
 
-const GAMES = { labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
+const GAMES = { petualangan: Petualangan, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
 
 type Props = { moment: string; specialDay?: string | null; kind: PixelKind; recipient: string; t: (text: string) => string; onTap: () => void; onDone: () => void };
 
@@ -180,14 +182,28 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   const Game = GAMES[kind];
   const [name, hint] = TITLE[kind];
   const theme = pixelTheme(moment, specialDay);
+  const [muted, setMutedState] = useState(false);
+  useEffect(() => {
+    setMutedState(isMuted());
+    return () => stopMusic();
+  }, []);
   const win = useRef(() => {
+    stopMusic();
     beep("menang");
     setPhase("won");
   }).current;
 
   return (
-    <div style={{ backgroundColor: theme.bg }} className="my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
+    <div style={{ backgroundColor: theme.bg }} className="relative my-1 flex min-h-0 flex-1 flex-col items-center overflow-y-auto rounded-2xl border-4 border-ink px-2 py-3 text-center font-mono text-ink [justify-content:safe_center]">
       <span className="border-4 border-ink bg-lime px-3 py-1 text-xs font-bold uppercase text-ink shadow-[4px_4px_0_#111]">{t(name)}</span>
+      <button
+        type="button"
+        aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
+        onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) startMusic(theme.mood); else stopMusic(); }}
+        className="absolute right-2 top-2 z-10 size-9 border-4 border-ink bg-paper text-sm"
+      >
+        {muted ? "🔇" : "🔊"}
+      </button>
       <span className="mt-2 text-[11px] font-bold uppercase">{t(theme.label)}</span>
       {phase === "title" ? (
         <>
@@ -195,7 +211,7 @@ export function PixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
           <h1 data-no-translate className="max-w-full break-words font-display text-4xl uppercase">{recipient}</h1>
           <div className="my-5 size-28 animate-float-soft"><Pixel name={theme.goal} color={theme.color} /></div>
           <p className="mb-4 max-w-[240px] text-sm font-bold">{t(hint)}</p>
-          <button type="button" onClick={() => { beep("mulai"); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
+          <button type="button" onClick={() => { beep("mulai"); startMusic(theme.mood); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
             ▶ {t("Mulai")}
           </button>
         </>
