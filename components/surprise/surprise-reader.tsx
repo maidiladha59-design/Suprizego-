@@ -15,7 +15,7 @@ import { EnvelopePage } from "@/components/ui/envelope-page";
 import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { normalizeOpener } from "@/lib/openers";
-import { getSceneStory, isSceneKind, type Pet, type SceneKind } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, storyNotesFor, type Pet, type SceneKind } from "@/lib/scene-story";
 import { SceneMascot } from "@/components/surprise/scene-mascot";
 import { ScenePhotos } from "@/components/surprise/scene-photos";
 import { SceneQuestion } from "@/components/surprise/scene-question";
@@ -70,6 +70,7 @@ import {
 import { useFlowController } from "./use-flow-controller";
 import { ReactionScreens } from "./reaction-screens";
 import { useLanguage } from "@/components/i18n/language-provider";
+import { ChatRecap, PearlCard } from "@/components/surprise/closing-extras";
 import { playSfx } from "@/lib/sfx";
 
 type SurpriseReaderProps = {
@@ -608,6 +609,8 @@ export function SurpriseReader({
               answerLabel={answer && answer !== "no" ? getAnswerLabel(page.moment, Boolean(specialDay), answer) : null}
               chips={resultChips}
               scenePet={isSceneKind(normalizeOpener(page.opener)) ? getSceneStory(normalizeOpener(page.opener) as SceneKind, page.moment, page.specialDay).pet : null}
+              moment={page.moment}
+              chatNotes={isSceneKind(normalizeOpener(page.opener)) ? storyNotesFor(getSceneStory(normalizeOpener(page.opener) as SceneKind, page.moment, page.specialDay), recipient, reasons) : []}
             />
           ) : null}
 
@@ -818,8 +821,12 @@ function ClosingStep({
   answerLabel,
   chips,
   scenePet = null,
+  moment = null,
+  chatNotes = [],
 }: {
   scenePet?: Pet | null;
+  moment?: string | null;
+  chatNotes?: string[];
   photoUrls: string[];
   message: string | null;
   senderSignatureUrl: string | null;
@@ -961,21 +968,27 @@ function ClosingStep({
             ))}
           </div>
           <SceneMascot pet={scenePet} interactive className="relative z-10 mt-1 w-[34%] max-w-[130px]" />
-          <h2 className="relative z-10 mt-2 inline-block -rotate-1 border-4 border-ink bg-[#FFC857] px-3 py-1.5 font-display text-sm uppercase tracking-[0.06em] text-ink shadow-[3px_3px_0_#111]">
+          <h2 className="relative z-10 mt-2 inline-block rounded-full bg-gradient-to-r from-[#FFC857] to-[#FF8FB8] px-4 py-1.5 font-display text-sm uppercase tracking-[0.06em] text-ink shadow-[0_4px_16px_rgba(255,143,184,0.45)]">
             {t("Kartu kenangan kalian")}
           </h2>
         </>
       ) : (
         <h2 className="text-[11px] font-bold uppercase tracking-[0.22em]">{t("Kartu kenangan kalian")}</h2>
       )}
-      <div className={`relative z-10 mt-3 w-full max-w-[250px] ${scenePet ? "border-4 border-[#FFC857] bg-[#FFEFD0] p-1.5 shadow-[0_0_0_4px_#2A1B3D]" : ""}`}>
+      {scenePet ? (
+        <>
+          <ChatRecap sender={sender} notes={chatNotes} />
+          <PearlCard moment={moment} seed={recipient + sender} />
+        </>
+      ) : null}
+      <div className={`relative z-10 mt-4 w-full max-w-[250px] ${scenePet ? "rounded-3xl bg-white/10 p-2 ring-1 ring-white/25 shadow-[0_12px_40px_rgba(0,0,0,0.45)]" : ""}`}>
         {card ? (
           // eslint-disable-next-line @next/next/no-img-element -- Blob lokal hasil canvas
           <img
             src={card.url}
             alt={t("Kartu kenangan untuk {recipient}", { recipient })}
             draggable={false}
-            className="sg-memory-card aspect-[9/16] w-full rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"
+            className={`sg-memory-card aspect-[9/16] w-full ${scenePet ? "rounded-2xl" : "rounded-lg border-4 border-ink shadow-[6px_6px_0_0_#111]"}`}
           />
         ) : (
           <div

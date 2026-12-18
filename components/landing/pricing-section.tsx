@@ -16,7 +16,7 @@ export function PricingSection() {
           Harganya ringan.
         </h2>
         <p className="mt-3 text-base font-bold leading-6">
-          Sekali bayar. Beda paket, beda lama aktif. Amplop pertama gratis.
+          Sekali bayar. Beda paket, beda lama aktif. Game pertama gratis.
         </p>
         <PromoNote />
 

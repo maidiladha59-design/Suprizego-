@@ -43,7 +43,7 @@ export function Hero() {
                 className="sticker -rotate-3 bg-candy px-[11.2px] py-[3.2px] text-sm"
                 style={{ display: "inline-block", fontWeight: 400, letterSpacing: "normal", lineHeight: "20px" }}
               >
-                Amplop pertama gratis
+                Game pertama gratis
               </span>
             </div>
           </div>

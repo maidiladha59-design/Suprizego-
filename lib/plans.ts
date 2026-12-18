@@ -51,7 +51,7 @@ export const FREE_PLAN: Plan = {
     free: true,
     tagline: "Coba dulu, gratis",
     features: [
-      { label: "Amplop pertama gratis (1 per email)", availability: "ready" },
+      { label: "Kejutan pertama gratis (1 per email)", availability: "ready" },
       { label: "Aktif 24 jam", availability: "ready" },
       { label: "Semua desain, musik bawaan", availability: "ready" },
       { label: "Hingga 3 foto", availability: "ready" },

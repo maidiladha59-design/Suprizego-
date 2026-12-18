@@ -296,3 +296,8 @@ Permintaan pengguna: beranda seperti contoh (tiap game punya thumbnail sesuai ga
 - Pola array bersarang lain di design-art-a/b/c sudah memakai `as number` atau `!`, jadi tidak perlu diubah.
 - Status: belum di-build penuh di sini (tanpa node_modules); mohon jalankan `npm run build` lagi.
 - Tahap 2-4 dan peningkatan game ke HD (tidak 8-bit lagi) masih menunggu aba-aba pengguna.
+
+## Revision 118 (18 Des 2026) - Tahap 4: penutup, kata mutiara, rekap chat, logo umum
+- Penutup game adegan: rekap chat dari catatan yang dibuka, kata mutiara per momen, kartu kenangan bergaya halus (bukan 8-bit). Berkas: components/surprise/closing-extras.tsx, lib/pearl-words.ts, surprise-reader.tsx.
+- Logo diganti lencana hati umum (components/Logo.tsx). Teks "Amplop pertama gratis" jadi "Game pertama gratis" (hero, harga, plans) plus kamus English.
+- Belum: "Si Amplop" (CS), teks amplop di email/formulir/chat CS, gaya gambar di lib/memory-card.ts. Hanya cek sintaks; belum build.

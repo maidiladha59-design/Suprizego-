@@ -118,12 +118,12 @@ export function DesignGallery() {
 
         <details className="mt-6 rounded-2xl border-[3px] border-dashed border-ink/40 px-4 py-3">
           <summary className="cursor-pointer text-sm font-bold text-ink/70">▸ Desain klasik (lama) · tidak disarankan</summary>
-          <p className="mt-3 text-sm font-bold leading-6 text-ink/80">Amplop biasa tanpa game. Masih bisa dipakai, tetapi game di atas lebih seru untuk penerima.</p>
+          <p className="mt-3 text-sm font-bold leading-6 text-ink/80">Versi lama tanpa game. Masih bisa dipakai, tetapi game di atas lebih seru untuk penerima.</p>
           <Link
             href={`/buat/${classicMoment}?desain=${CLASSIC_OPENER}`}
             className="mt-3 inline-flex items-center rounded-xl border-4 border-ink bg-white px-4 py-2 font-display text-sm uppercase text-ink shadow-[3px_3px_0_#111]"
           >
-            Pakai amplop klasik
+            Pakai desain klasik
           </Link>
         </details>
       </div>
