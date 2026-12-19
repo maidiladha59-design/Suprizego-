@@ -363,8 +363,6 @@ export function drawIntro(c: Ctx, s: IntroState) {
       c.fillStyle = "#FFD84D";
       [1, 3, 5].forEach((w, r) => c.fillRect(LEVER_X - Math.floor(w / 2), y + r, w, 1));
     }
-    if (Math.floor(s.t * 2) % 2 === 0) label(c, "DORONG TUAS LUNCUR KE ATAS", 80, 181, "#FFD84D", 7);
-    else label(c, "DORONG TUAS LUNCUR KE ATAS", 80, 181, "#FFFFFF", 7);
   }
   if (s.launching) label(c, "MELUNCUR!", 80, 78, Math.floor(s.t * 8) % 2 ? "#FFD84D" : "#FFFFFF", 12);
 }

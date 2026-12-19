@@ -260,11 +260,6 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     rect(c, "#FFFFFF", 125.6, 8.5, 0.9, 8);
     label(c, "LAJU", 126, 28, "#FFFFFF", 5);
 
-    if (!started && mode === "fly") {
-      label(c, "Tahan: mesin menyala", 82, 62, "#FFFFFF", 7);
-      label(c, "Geser: arahkan roket", 82, 74, "#FFFFFF", 7);
-      label(c, "Mendarat di landasan!", 82, 86, "#FFD84D", 7);
-    }
     if ((mode === "landed" || mode === "crash") && msg) label(c, msg, 80, 112, mode === "landed" ? "#7CFFB2" : "#FF8F8F", 8);
     if (fade > 0) {
       c.globalAlpha = fade;
