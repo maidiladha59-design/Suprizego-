@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { beep } from "@/lib/pixel-sound";
 import { SPRITES, type Hat, type PixelTheme, type Scene } from "@/lib/pixel-themes";
+import { Q, bits, label, prepareHd, rect, sprite as pixels } from "@/components/surprise/scene-kit";
 
 /** Petualangan 8-bit: lari otomatis, ketuk untuk melompat, kumpulkan benda tema, capai hadiah. */
 const W = 160;
@@ -88,40 +89,12 @@ type State = {
 
 const PATTERN = ["low", "obs", "high", "obs", "low", "high", "obs", "low"] as const;
 
-function pixels(c: CanvasRenderingContext2D, rows: readonly string[], x: number, y: number, scale: number, colors: Record<string, string>) {
-  rows.forEach((row, ry) => {
-    [...row].forEach((ch, rx) => {
-      const color = colors[ch];
-      if (!color) return;
-      c.fillStyle = color;
-      c.fillRect(Math.round(x + rx * scale), Math.round(y + ry * scale), scale, scale);
-    });
-  });
-}
-
-function bits(c: CanvasRenderingContext2D, rows: readonly string[], x: number, y: number, scale: number, color: string, outline = true) {
-  const draw = (dx: number, dy: number, fill: string) => {
-    c.fillStyle = fill;
-    rows.forEach((row, ry) => {
-      [...row].forEach((bit, rx) => {
-        if (bit === "1") c.fillRect(Math.round(x + rx * scale + dx), Math.round(y + ry * scale + dy), scale, scale);
-      });
-    });
-  };
-  if (outline) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) draw(dx, dy, "#111111");
-  draw(0, 0, color);
-}
-
-const rect = (c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) => {
-  c.fillStyle = color;
-  c.fillRect(Math.round(x), Math.round(y), w, h);
-};
-
 function hill(c: CanvasRenderingContext2D, cx: number, w: number, h: number, color: string, base = GROUND) {
-  for (let i = 0; i < h; i += 2) {
-    const half = (w / 2) * Math.sqrt(1 - ((h - i) / h) ** 2);
-    rect(c, color, cx - half, base - h + i, half * 2, 2);
-  }
+  c.fillStyle = color;
+  c.beginPath();
+  c.ellipse(cx, base, w / 2, h, 0, Math.PI, 0);
+  c.closePath();
+  c.fill();
 }
 
 function bunting(c: CanvasRenderingContext2D, ox: number, colors: string[], y: number) {
@@ -209,39 +182,78 @@ function drawFar(c: CanvasRenderingContext2D, scene: Scene, p: Palette, night: b
   }
 }
 
+function lighten(hex: string, k: number) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const ch = (i: number) => Math.round(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) + (255 - parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)) * k).toString(16).padStart(2, "0");
+  return `#${ch(0)}${ch(1)}${ch(2)}`;
+}
+
+function circle(c: CanvasRenderingContext2D, color: string, x: number, y: number, r: number, alpha = 1) {
+  c.globalAlpha = alpha;
+  c.fillStyle = color;
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+  c.globalAlpha = 1;
+}
+
+function cloud(c: CanvasRenderingContext2D, x: number, y: number) {
+  c.fillStyle = "rgba(255,255,255,0.92)";
+  c.beginPath();
+  c.ellipse(x + 13, y + 8, 14, 5, 0, 0, Math.PI * 2);
+  c.ellipse(x + 8, y + 5, 7, 5.5, 0, 0, Math.PI * 2);
+  c.ellipse(x + 17, y + 4, 8, 6.5, 0, 0, Math.PI * 2);
+  c.fill();
+}
+
 function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: Palette) {
   const night = theme.night;
-  rect(c, p.sky, 0, 0, W, GROUND);
+  const sky = c.createLinearGradient(0, 0, 0, GROUND);
+  sky.addColorStop(0, night ? "#0B0F2E" : lighten(p.sky, 0.0));
+  sky.addColorStop(1, night ? p.sky : lighten(p.sky, 0.55));
+  c.fillStyle = sky;
+  c.fillRect(0, 0, W, GROUND);
   if (night) {
     for (let i = 0; i < 24; i += 1) {
       const big = (Math.floor(s.t * 2) + i) % 5 === 0;
-      rect(c, "#FFF8C9", (i * 53 + 7) % W, (i * 29 + 5) % 90, big ? 2 : 1, big ? 2 : 1);
+      circle(c, "#FFF8C9", (i * 53 + 7) % W, (i * 29 + 5) % 90, big ? 1.1 : 0.6, big ? 1 : 0.8);
     }
-    rect(c, "#FFF3B0", 124, 22, 12, 12);
-    rect(c, p.sky, 129, 21, 10, 10);
+    circle(c, "#FFF3B0", 130, 28, 20, 0.14);
+    circle(c, "#FFF3B0", 130, 28, 13, 0.22);
+    circle(c, "#FFF6C9", 130, 28, 8);
+    circle(c, p.sky, 134, 26, 7);
   } else {
-    rect(c, "#FFD84D", 122, 16, 14, 14);
-    rect(c, "#FFF3A0", 125, 19, 8, 8);
+    circle(c, "#FFE98A", 129, 23, 24, 0.16);
+    circle(c, "#FFE98A", 129, 23, 16, 0.28);
+    circle(c, "#FFD84D", 129, 23, 9);
+    circle(c, "#FFF3A0", 126.5, 20.5, 4, 0.7);
     for (let i = 0; i < 3; i += 1) {
       const x = ((((i * 70 - s.scroll * 0.1) % 220) + 220) % 220) - 30;
-      const y = 22 + i * 18;
-      rect(c, "#FFFFFF", x, y + 4, 26, 6);
-      rect(c, "#FFFFFF", x + 5, y, 14, 10);
-      rect(c, "#FFFFFF", x + 14, y + 2, 10, 8);
+      cloud(c, x, 22 + i * 18);
     }
   }
   const off = (s.scroll * 0.25) % W;
   for (const ox of [-off - W, -off, W - off]) drawFar(c, theme.scene, p, night, ox, theme);
 
-  rect(c, p.ground, 0, GROUND, W, 6);
-  rect(c, p.dirt, 0, GROUND + 6, W, H - GROUND - 6);
+  const grass = c.createLinearGradient(0, GROUND, 0, GROUND + 8);
+  grass.addColorStop(0, lighten(p.ground, 0.25));
+  grass.addColorStop(1, p.ground);
+  c.fillStyle = grass;
+  c.fillRect(0, GROUND, W, 7);
+  const soil = c.createLinearGradient(0, GROUND + 6, 0, H);
+  soil.addColorStop(0, p.dirt);
+  soil.addColorStop(1, "rgba(27,18,38,0.55)");
+  c.fillStyle = p.dirt;
+  c.fillRect(0, GROUND + 6, W, H - GROUND - 6);
+  c.fillStyle = soil;
+  c.fillRect(0, GROUND + 6, W, H - GROUND - 6);
   for (let i = -1; i < 11; i += 1) {
     const x = i * 16 - (s.scroll % 16);
-    rect(c, "rgba(0,0,0,0.14)", x + 2, GROUND, 2, 2);
-    rect(c, "rgba(0,0,0,0.18)", x + 4, GROUND + 14, 6, 3);
-    rect(c, "rgba(0,0,0,0.18)", x + 12, GROUND + 26, 4, 3);
+    circle(c, "rgba(0,0,0,0.12)", x + 3, GROUND + 1.5, 1.4);
+    circle(c, "rgba(0,0,0,0.16)", x + 7, GROUND + 15, 2.4);
+    circle(c, "rgba(0,0,0,0.16)", x + 14, GROUND + 27, 1.8);
   }
-  for (const f of s.flecks) rect(c, f.color, f.x, f.y, 2, 2);
+  for (const f of s.flecks) circle(c, f.color, f.x, f.y, 1.1, 0.9);
 }
 
 function drawPlayer(c: CanvasRenderingContext2D, s: State, theme: PixelTheme) {
@@ -250,7 +262,10 @@ function drawPlayer(c: CanvasRenderingContext2D, s: State, theme: PixelTheme) {
   const x = PX;
   const y = s.py - 20 + (s.stun > 0 && Math.floor(s.t * 20) % 2 ? -2 : 0);
   if (s.stun > 0 && Math.floor(s.t * 14) % 2) return;
-  rect(c, "rgba(0,0,0,0.2)", x + 2, GROUND + 1, 12, 2);
+  c.fillStyle = "rgba(27,18,38,0.22)";
+  c.beginPath();
+  c.ellipse(x + 8, GROUND + 2, 8 - Math.max(0, (GROUND - s.py) * 0.04), 2, 0, 0, Math.PI * 2);
+  c.fill();
   pixels(c, body, x, y, 2, colors);
   const hat = HATS[theme.hat];
   pixels(c, hat.rows, x, y, 2, hat.colors);
@@ -284,7 +299,7 @@ export function Petualangan({ onWin, t, theme }: Props) {
     const el = canvas.current;
     const c = el?.getContext("2d");
     if (!el || !c) return;
-    c.imageSmoothingEnabled = false;
+    prepareHd(el, c, W, H);
     const p = palette(theme.scene, theme.night);
     const colors = AMBIENT[theme.scene];
     const s: State = {
@@ -419,22 +434,15 @@ export function Petualangan({ onWin, t, theme }: Props) {
         }
       }
       drawPlayer(c, s, theme);
-      for (const q of s.parts) rect(c, q.color, q.x, q.y, 2, 2);
+      for (const q of s.parts) circle(c, q.color, q.x, q.y, 1.4, Math.min(1, q.life * 2.4));
       c.restore();
 
       // HUD: kotak progres
       for (let i = 0; i < NEED; i += 1) {
-        rect(c, "#111111", 5 + i * 11, 5, 10, 10);
-        rect(c, i < s.collected ? theme.color : "#FFFFFF", 6 + i * 11, 6, 8, 8);
+        circle(c, "#1b1226", 10 + i * 11, 10, 5.2);
+        circle(c, i < s.collected ? theme.color : "#FFFFFF", 10 + i * 11, 10, 4);
       }
-      if (s.t < 3 && !s.won) {
-        c.font = "bold 9px monospace";
-        c.textAlign = "center";
-        c.fillStyle = "#111111";
-        c.fillText(hint, W / 2 + 1, 41);
-        c.fillStyle = "#FFFFFF";
-        c.fillText(hint, W / 2, 40);
-      }
+      if (s.t < 3 && !s.won) label(c, hint, W / 2, 40, "#FFFFFF", 8);
 
       raf = window.requestAnimationFrame(frame);
     };
@@ -450,12 +458,12 @@ export function Petualangan({ onWin, t, theme }: Props) {
     <div className="flex w-full flex-col items-center">
       <canvas
         ref={canvas}
-        width={W}
-        height={H}
+        width={W * Q}
+        height={H * Q}
         role="img"
-        aria-label="Game petualangan 8-bit"
+        aria-label="Game petualangan"
         onPointerDown={() => jumpRef.current()}
-        style={{ imageRendering: "pixelated", touchAction: "none" }}
+        style={{ touchAction: "none" }}
         className="aspect-[160/192] w-full max-w-[290px] border-4 border-ink bg-paper shadow-[4px_4px_0_#111]"
       />
       <button

@@ -9,13 +9,15 @@ import { pixelTheme } from "@/lib/pixel-themes";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { Harta, Kembar, Labirin, Tangkap } from "@/components/surprise/scene-games-2";
+import { Balon, Bintang } from "@/components/surprise/scene-games-3";
 import { SceneMascot } from "@/components/surprise/scene-mascot";
+import { gridPathD } from "@/lib/smooth-grid";
 
 /**
  * Bingkai penuh untuk game adegan. Alur: tarik amplop -> main game -> baca catatan satu per satu
  * -> gunting amplop rahasia -> lanjut ke surat. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
-const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta };
+const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon };
 const PLUM = "#2A1B3D";
 const NOTE_COLORS = ["#F6D55C", "#F28BA8", "#6FD3C4", "#F2A65A"];
 const SHADOW_TITLE = "3px 3px 0 #111, -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 0 4px 0 #111";
@@ -36,11 +38,12 @@ type Props = {
   hideSound?: boolean;
 };
 
+const HEART_D = gridPathD(["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]);
+
 function Heart({ className }: { className?: string }) {
-  const rows = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
   return (
-    <svg viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden="true" className={className} fill="#EC4D78">
-      {rows.flatMap((row, y) => [...row].map((bit, x) => (bit === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    <svg viewBox="-0.3 -0.3 7.6 6.6" aria-hidden="true" className={className} fill="#EC4D78" stroke="#EC4D78" strokeWidth="0.14" strokeLinejoin="round">
+      <path d={HEART_D} />
     </svg>
   );
 }

@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 import { sfx } from "@/lib/scene-sound";
+import { gridPathD } from "@/lib/smooth-grid";
+
+const HEART_D = gridPathD(["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]);
 
 /** Pertanyaan besar bergaya game: geser hati ke jawabanmu. Kiri = belum/tidak, kanan = mau. */
 type Props = {
@@ -51,10 +54,8 @@ export function SceneQuestion({ recipient, question, dateLabel, yesLabel, noLabe
       style={{ background: "linear-gradient(#2b1a3f,#170f22)" }}>
       <div className="w-full max-w-[420px] border-4 border-[#FF9DB8] bg-[#FFEFD8] p-1 shadow-[0_0_0_4px_#2A1B3D]">
         <div className="border-4 px-4 py-6 text-center" style={{ borderColor: PLUM }}>
-          <svg viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden="true" className="mx-auto h-10" fill="#EC4D78">
-            {["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"].flatMap((row, y) =>
-              [...row].map((bit, x) => (bit === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)),
-            )}
+          <svg viewBox="-0.3 -0.3 7.6 6.6" aria-hidden="true" className="mx-auto h-10" fill="#EC4D78" stroke="#EC4D78" strokeWidth="0.14" strokeLinejoin="round">
+            <path d={HEART_D} />
           </svg>
           <p data-no-translate className="mt-3 text-sm font-bold" style={{ color: "#7a3f5c" }}>{recipient}</p>
           <h2 className="mt-3 break-words font-display text-[1.6rem] uppercase leading-[1.05]" style={{ color: PLUM }}>{question}</h2>
@@ -83,10 +84,8 @@ export function SceneQuestion({ recipient, question, dateLabel, yesLabel, noLabe
               className="absolute top-1 flex h-[44px] w-[52px] items-center justify-center border-4 bg-[#FF7A93]"
               style={{ left: `calc(${p * 100}% - ${p * 52}px)`, borderColor: PLUM }}
             >
-              <svg viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden="true" className="h-6" fill="#FFF4E0">
-                {["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"].flatMap((row, y) =>
-                  [...row].map((bit, x) => (bit === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)),
-                )}
+              <svg viewBox="-0.3 -0.3 7.6 6.6" aria-hidden="true" className="h-6" fill="#FFF4E0" stroke="#FFF4E0" strokeWidth="0.14" strokeLinejoin="round">
+                <path d={HEART_D} />
               </svg>
             </span>
           </div>

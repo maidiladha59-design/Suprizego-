@@ -5,6 +5,8 @@ import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
   SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, sprite, stepSparks, vgrad,
   type Spark, type SceneSetup,
+  cloudAt,
+  starPath,
 } from "@/components/surprise/scene-kit";
 
 /** Lima game 8-bit bergaya adegan penuh. Tiap game punya mekanik dan efek suara sesuai tema. */
@@ -247,10 +249,6 @@ export function Kunci({ onWin, t, theme, code }: P) {
 /* ───────────── 2. Ulang Tahun: Pukul Piñata (tongkat, permen berhamburan) ───────────── */
 
 const KID = ["..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", ".rrrrrr.", "rrrrrrrr", ".rrrrrr.", "..bbbb..", "..b..b..", "..b..b.."];
-const STAR_PINATA = [
-  "......1......", "......1......", ".....111.....", ".....111.....", "1111111111111", ".11111111111.", "..111111111..",
-  "...1111111...", "..111111111..", "..1111.1111..", ".1111...1111.", ".111.....111.", "11.........11",
-];
 const PINATA_COLORS = ["#FF5C8A", SUN, "#5CC8FF", "#7CFFB2"];
 const NEED_HITS = 5;
 
@@ -344,21 +342,38 @@ const setupPinata: SceneSetup = (c, canvas, to, opts) => {
     if (shake > 0) c.translate(Math.round((Math.random() - 0.5) * 3), 0);
     // Tali dan piñata
     if (!popped) {
-      const steps = 14;
-      for (let i = 0; i <= steps; i += 1) rect(c, "#6B5B4B", lerp(anchorX, px, i / steps), lerp(anchorY, py - 13, i / steps), 2, 2);
-      const ox = Math.round(px - 13);
-      const oy = Math.round(py - 13);
-      STAR_PINATA.forEach((row, ry) =>
-        [...row].forEach((ch, rx) => {
-          if (ch !== "1") return;
-          rect(c, INK, ox + rx * 2 - 1, oy + ry * 2 - 1, 4, 4);
-        }),
-      );
-      STAR_PINATA.forEach((row, ry) =>
-        [...row].forEach((ch, rx) => {
-          if (ch === "1") rect(c, PINATA_COLORS[(rx + ry) % 4] ?? SUN, ox + rx * 2, oy + ry * 2, 2, 2);
-        }),
-      );
+      c.strokeStyle = "#6B5B4B";
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(anchorX, anchorY);
+      c.lineTo(px, py - 13);
+      c.stroke();
+      // Piñata bintang: pinggir tinta, kertas warna-warni
+      starPath(c, px, py, 15, 7);
+      c.lineJoin = "round";
+      c.strokeStyle = INK;
+      c.lineWidth = 3.4;
+      c.stroke();
+      c.save();
+      starPath(c, px, py, 15, 7);
+      c.clip();
+      for (let i = 0; i < 10; i += 1) {
+        const a0 = -Math.PI / 2 + (i * Math.PI) / 5;
+        const a1 = a0 + Math.PI / 5;
+        c.fillStyle = PINATA_COLORS[i % 4] ?? SUN;
+        c.beginPath();
+        c.moveTo(px, py);
+        c.lineTo(px + Math.cos(a0) * 18, py + Math.sin(a0) * 18);
+        c.lineTo(px + Math.cos(a1) * 18, py + Math.sin(a1) * 18);
+        c.closePath();
+        c.fill();
+      }
+      const shine = c.createRadialGradient(px - 4, py - 5, 0, px - 4, py - 5, 12);
+      shine.addColorStop(0, "rgba(255,255,255,0.55)");
+      shine.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = shine;
+      c.fillRect(px - 20, py - 20, 40, 40);
+      c.restore();
     }
     c.restore();
 
@@ -718,9 +733,7 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
     const cloud = stage === 0 ? "#6F788C" : "#FFFFFF";
     for (const [cx, cy] of [[20, 24], [92, 38], [118, 14]] as const) {
       const ox = Math.round(((cx + t * 3) % 190) - 15);
-      rect(c, cloud, ox, cy, 30, 8);
-      rect(c, cloud, ox + 6, cy - 5, 16, 6);
-      rect(c, cloud, ox + 20, cy - 3, 10, 5);
+      cloudAt(c, cloud, ox, cy - 4, 30, 12);
     }
     // Bukit dan pagar
     for (let i = 0; i < 6; i += 1) disc(c, i % 2 ? "#7CCB78" : "#9BDB8A", 14 + i * 30, 126, 28);

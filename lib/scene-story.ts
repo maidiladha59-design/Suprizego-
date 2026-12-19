@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -138,6 +138,34 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "{n}, hari ini kamu resmi menyandang gelar sarjana!",
       "Semua begadang dan revisi itu akhirnya terbayar.",
       "Bangga banget sama kamu. Ini baru awal.",
+    ],
+  },
+  bintang: {
+    title: ["RASI", "BINTANG"],
+    hint: "Ketuk bintang 1 sampai 8 berurutan. Tiap bintang memunculkan satu kata.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di langit",
+    shelf: "Ketuk pesan yang jatuh dari bintang.",
+    notes: [
+      "Delapan bintang tersambung, {n}. Hatinya sengaja kubentuk untukmu.",
+      "Kalau malam terasa sepi, lihat ke atas: ada satu rasi yang menyebut namamu.",
+      "Aku tidak pandai merangkai kata, jadi kurangkai bintang.",
+      "Pesan terakhirnya ada di ujung rasi ini.",
+    ],
+  },
+  balon: {
+    title: ["BALON", "RAHASIA"],
+    hint: "Pecahkan balon sesuai nomor. Tiap balon menyimpan satu kata rahasia.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di pita",
+    shelf: "Ketuk pesan yang menyangkut di balon.",
+    notes: [
+      "Kamu berhasil memecahkan semua balonnya, {n}. Kata rahasianya sudah lengkap.",
+      "Ada satu hal yang selama ini kusimpan rapat-rapat di balon-balon ini.",
+      "Tiap balon pecah, rasa di dalamnya ikut berhamburan.",
+      "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
 };
@@ -388,6 +416,105 @@ const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>
         "Semua yang kamu kubur dengan sabar akhirnya tumbuh.",
         "Ijazah ini bukan akhir. Ia kunci untuk pintu-pintu yang belum kamu ketuk.",
         "Sudah, ayo ke bagian berikutnya. Ada ucapan buat kamu.",
+      ],
+    },
+  },
+  bintang: {
+    "ulang-tahun": {
+      title: ["RASI", "ULTAH"],
+      hint: "Sambung 8 bintang jadi hati, tiap bintang memunculkan satu kata doa.",
+      noteLabel: "Doa",
+      back: "Simpan doanya",
+      shelf: "Ketuk doa yang jatuh dari bintang.",
+      notes: [
+        "{n}, delapan bintang ini kuberi satu per satu doa untuk umur barumu.",
+        "Semoga tahun ini selalu ada bintang yang menuntunmu pulang.",
+        "Semoga kamu selalu dikelilingi orang yang tulus.",
+        "Sekarang tiup lilinnya, dan sebut satu harapan.",
+      ],
+    },
+    anniversary: {
+      title: ["RASI", "KITA"],
+      hint: "Sambung 8 bintang jadi hati, tiap bintang menyimpan satu kata tentang kita.",
+      notes: [
+        "Delapan bintang, {n}. Satu untuk tiap cerita yang kita lewati.",
+        "Rasi ini tidak ada di buku astronomi, hanya ada di antara kita.",
+        "Terima kasih sudah tinggal di langitku.",
+        "Kita lanjutkan ceritanya, ya.",
+      ],
+    },
+    "minta-maaf": {
+      title: ["RASI", "MAAF"],
+      hint: "Sambung 8 bintang, tiap bintang membawa satu kata maaf.",
+      noteLabel: "Maaf",
+      back: "Simpan permintaan maaf",
+      shelf: "Ketuk pesan maaf yang jatuh.",
+      notes: [
+        "{n}, aku sambung bintangnya karena aku mau bilang maaf dengan benar.",
+        "Aku sadar caraku kemarin melukai, dan aku menyesal.",
+        "Aku mau belajar supaya tidak mengulanginya.",
+        "Kalau kamu mau, beri aku kesempatan sekali lagi.",
+      ],
+    },
+    wisuda: {
+      title: ["RASI", "WISUDA"],
+      hint: "Sambung 8 bintang, tiap bintang menyimpan satu kata selamat.",
+      noteLabel: "Ucapan",
+      back: "Simpan ucapannya",
+      shelf: "Ketuk ucapan yang jatuh dari bintang.",
+      notes: [
+        "Selamat, {n}! Delapan bintang ini untuk perjuangan yang akhirnya sampai.",
+        "Tiap begadang dan tiap revisi sekarang jadi bintang yang bersinar.",
+        "Aku bangga bisa melihatmu sampai di titik ini.",
+        "Langkah berikutnya, bintang yang lebih tinggi.",
+      ],
+    },
+  },
+  balon: {
+    "ulang-tahun": {
+      title: ["BALON", "PESTA"],
+      hint: "Pecahkan balon sesuai nomor, tiap balon menyimpan satu kata kejutan.",
+      noteLabel: "Doa",
+      back: "Simpan doanya",
+      shelf: "Ketuk doa yang menyangkut di balon.",
+      notes: [
+        "Selamat ulang tahun, {n}! Semua balonnya sudah kamu pecahkan.",
+        "Tiap balon menyimpan satu doa untukmu, semoga semuanya terkabul.",
+        "Pestanya belum selesai, masih ada kejutan sesudah ini.",
+        "Sekarang waktunya tiup lilin.",
+      ],
+    },
+    anniversary: {
+      title: ["BALON", "KITA"],
+      notes: [
+        "{n}, tiap balon ini satu kenangan yang kusimpan buat kita.",
+        "Terima kasih sudah bertahan dan tumbuh bersama sampai hari ini.",
+        "Semoga kita masih terus saling memilih.",
+        "Ada pesan terakhir di balik halaman ini.",
+      ],
+    },
+    "minta-maaf": {
+      title: ["BALON", "MAAF"],
+      noteLabel: "Maaf",
+      back: "Simpan permintaan maaf",
+      shelf: "Ketuk pesan maaf di balon.",
+      notes: [
+        "{n}, aku titip maaf di tiap balon karena kata-kataku sering macet.",
+        "Aku tahu aku salah, dan aku tidak mau membela diri.",
+        "Aku mau memperbaikinya pelan-pelan.",
+        "Terima kasih sudah mau mendengarkan.",
+      ],
+    },
+    wisuda: {
+      title: ["BALON", "WISUDA"],
+      noteLabel: "Ucapan",
+      back: "Simpan ucapannya",
+      shelf: "Ketuk ucapan yang menyangkut di balon.",
+      notes: [
+        "Selamat wisuda, {n}! Balonnya melambung, begitu juga bangga kami.",
+        "Tiap balon satu kata untuk kerja kerasmu.",
+        "Semoga langkah berikutnya sama cerahnya.",
+        "Sekali lagi, selamat!",
       ],
     },
   },

@@ -1,4 +1,4 @@
-/** Tema game 8-bit mengikuti momen atau hari penting. */
+/** Tema game HD mengikuti momen atau hari penting. */
 export const SPRITES = {
   hati: ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"],
   surat: ["1111111", "1100011", "1010101", "1001001", "1000001", "1111111"],

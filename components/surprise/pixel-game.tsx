@@ -7,31 +7,28 @@ import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { SceneStage } from "@/components/surprise/scene-stage";
 import { isSceneKind } from "@/lib/scene-story";
-import { SPRITES, pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
+import { PixelSprite } from "@/components/landing/pixel-sprite";
+import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
-/** Mini game 8-bit. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga";
+/** Mini game HD. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon";
 
 /** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
-const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga"];
+const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon"];
 export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
-  return (
-    <svg viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true" className="size-full" fill={color}>
-      {SPRITES[name].flatMap((row, y) =>
-        [...row].map((bit, x) => (bit === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)),
-      )}
-    </svg>
-  );
+  return <PixelSprite name={name} color={color} />;
 }
 
 const TITLE: Record<PixelKind, [string, string]> = {
-  petualangan: ["Petualangan 8-Bit", "Ketuk untuk melompat, kumpulkan 6 benda, capai hadiah."],
+  petualangan: ["Petualangan", "Ketuk untuk melompat, kumpulkan 6 benda, capai hadiah."],
   labirin: ["Labirin Surat", "Antar tokohmu ke ujung labirin."],
   tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
   kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
   harta: ["Gali Harta", "Gali tanah dan temukan 3 harta."],
+  bintang: ["Rasi Bintang", "Sambung 8 bintang, tiap bintang memunculkan satu kata."],
+  balon: ["Balon Rahasia", "Pecahkan balon sesuai nomor, kata rahasia terkumpul."],
   kunci: ["Brankas Surat", "Putar roda angka sampai brankas terbuka."],
   pinata: ["Pukul Piñata", "Ayun tongkat saat piñata lewat."],
   kelereng: ["Jentik Kelereng", "Jentik kelereng ke toples hati."],
@@ -199,7 +196,7 @@ export function PixelGame(props: Props) {
 
 function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDone, hideSound = false }: Props) {
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
-  const Game = GAMES[kind];
+  const Game = GAMES[kind as keyof typeof GAMES];
   const [name, hint] = TITLE[kind];
   const theme = pixelTheme(moment, specialDay);
   const music = !SCENE_KINDS.includes(kind);

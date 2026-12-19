@@ -1,21 +1,15 @@
-# Revision 118 (Tahap 4: penutup, kata mutiara, rekap chat, logo umum)
-Basis: SuprizeGo-5.zip (sudah Tahap 1-3). ZIP ini hanya berisi berkas yang berubah: ekstrak dan timpa.
+# Revision 118 (HD + Tahap 2: Rasi Bintang dan Balon Rahasia)
+Basis: SuprizeGo-5.zip. ZIP ini hanya berisi berkas yang berubah: ekstrak dan timpa ke proyek. Menggantikan ZIP "Revisi-117-HD" sebelumnya.
 
 ## Yang berubah
-- Layar penutup game adegan: rekap "Pesan dari pengirim" bergaya chat (gelembung muncul satu per satu dari catatan yang tadi dibuka), lalu kartu "Kata mutiara", lalu kartu kenangan.
-- Kartu kenangan penutup tidak lagi bergaya 8-bit: judul pil gradasi, bingkai membulat dengan cahaya lembut.
-- Kata mutiara: 3 kalimat per momen (lib/pearl-words.ts), dipilih tetap dari nama penerima dan pengirim.
-- Logo: lencana hijau membulat dengan hati dan kilau (bukan amplop). Maskot tetap berwajah.
-- Teks umum: "Amplop pertama gratis" jadi "Game pertama gratis" (beranda, harga, daftar paket); "Amplop biasa" jadi "Versi lama" di bagian desain klasik. Terjemahan English ikut ditambahkan.
-
-## Berkas
-components/surprise/closing-extras.tsx (baru), components/surprise/surprise-reader.tsx, components/Logo.tsx, lib/pearl-words.ts (baru), lib/plans.ts, lib/site-en-3.ts, components/landing/hero.tsx, pricing-section.tsx, design-gallery.tsx, point.md, catatan ini.
+- HD: scene-kit.tsx (bentuk sprite halus, ikon vektor, label bertepi; ekspor v5 dipertahankan), scene-games.tsx (piñata vektor, awan toga), pixel-adventure.tsx, scene-mascot.tsx, scene-stage.tsx (hati SVG halus), scene-question.tsx, pixel-game.tsx, pixel-sprite.tsx; baru lib/smooth-grid.ts dan lib/vector-icons.ts.
+- Tahap 2: baru components/surprise/scene-games-3.tsx (Bintang, Balon); diubah scene-stage.tsx (daftar game), pixel-game.tsx, lib/scene-story.ts (cerita dua game, per momen), lib/openers.ts, lib/site-en-3.ts.
 
 ## Pemeriksaan
-Hanya cek sintaks (lolos). BELUM build penuh, BELUM dilihat di layar/HP, sesuai permintaan tidak banyak pengujian.
-Cek setelah deploy: rekap chat dan kata mutiara tampil di bawah judul penutup, kartu kenangan tetap bisa disimpan/dibagikan, logo di header dan ikon tab terbaca.
+- tsc berkas yang berubah lolos (tipe React tiruan). 10 game dirender di Chromium tanpa kepala dan Rasi Bintang/Balon dimainkan otomatis (urutan benar, salah urut, kata muncul, menang), tanpa error konsol. BELUM build penuh, BELUM di HP.
+
+## Cek setelah deploy
+Brankas, piñata, kelereng, siram, toga, labirin, harta, petualangan, rasi bintang, balon: tajam dan teks muat; amplop jatuh tiap 5 ketukan tetap muncul di dua game baru; desain Atap Bintang dan Halte Senja di galeri membuka game baru.
 
 ## Belum
-- Teks "amplop" lain masih ada di jawaban chat CS (Si Amplop), email, dan beberapa label formulir; belum diganti.
-- Nama maskot/CS "Si Amplop" belum diganti.
-- Teks kartu kenangan di dalam gambar (lib/memory-card.ts) belum diubah gayanya.
+Terjemahan English teks baru; mesin baru per desain lain; Tahap 3 dan 4.

@@ -297,7 +297,8 @@ Permintaan pengguna: beranda seperti contoh (tiap game punya thumbnail sesuai ga
 - Status: belum di-build penuh di sini (tanpa node_modules); mohon jalankan `npm run build` lagi.
 - Tahap 2-4 dan peningkatan game ke HD (tidak 8-bit lagi) masih menunggu aba-aba pengguna.
 
-## Revision 118 (18 Des 2026) - Tahap 4: penutup, kata mutiara, rekap chat, logo umum
-- Penutup game adegan: rekap chat dari catatan yang dibuka, kata mutiara per momen, kartu kenangan bergaya halus (bukan 8-bit). Berkas: components/surprise/closing-extras.tsx, lib/pearl-words.ts, surprise-reader.tsx.
-- Logo diganti lencana hati umum (components/Logo.tsx). Teks "Amplop pertama gratis" jadi "Game pertama gratis" (hero, harga, plans) plus kamus English.
-- Belum: "Si Amplop" (CS), teks amplop di email/formulir/chat CS, gaya gambar di lib/memory-card.ts. Hanya cek sintaks; belum build.
+## Revision 118 (19 Des 2026) - HD digabung ke SuprizeGo-5 + Tahap 2 (Rasi Bintang dan Balon Rahasia)
+- Basis: SuprizeGo-5.zip (sudah berisi HD awal dan amplop jatuh saat bermain milik Revision 117 versi Anda). Revision 118 menggantikan ZIP "SuprizeGo-Revisi-117-HD" yang saya kirim sebelumnya; pakai yang ini saja.
+- HD dilanjutkan: sprite kotak dihaluskan jadi bentuk lengkung (lib/smooth-grid.ts), 20 ikon benda tema jadi vektor (lib/vector-icons.ts), piñata bintang vektor, awan toga lengkung, ikon hati SVG halus, Petualangan dan maskot digambar 4x. Ekspor v5 (rrect, vgrad, glow, shadow) dipertahankan di scene-kit.tsx.
+- Tahap 2 (sebagian): dua mesin game HD baru di components/surprise/scene-games-3.tsx. Rasi Bintang: 8 bintang jadi hati, tiap bintang yang benar memunculkan satu kata dan kalimat tersusun di bawah. Balon Rahasia: pecahkan balon bernomor, tiap balon mengirim satu kata ke pita. Keduanya memakai SceneStage (catatan, amplop jatuh, kartu kenangan) lewat scene-story.ts (cerita dasar dan versi ulang tahun, anniversary, minta maaf, wisuda). Sebelumnya dua mesin ini DOM polos (opener-game.tsx, kini tidak terpakai oleh alur game adegan).
+- Belum: mesin game baru untuk desain lain per thumbnail (labirin, harta, petualangan, kunci, dll masih satu mesin per jenis), terjemahan English teks baru, Tahap 3 (tokoh lebih detail), Tahap 4.

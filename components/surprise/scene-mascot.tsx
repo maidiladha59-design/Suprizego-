@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { sfx } from "@/lib/scene-sound";
 import type { Pet } from "@/lib/scene-story";
+import { Q, prepareHd } from "@/components/surprise/scene-kit";
 
 /** Maskot piksel yang duduk di tepi atas adegan: berkedip, ekor bergoyang, bisa dielus. */
 const MW = 40;
@@ -19,7 +20,22 @@ type Heart = { x: number; y: number; life: number };
 
 function px(c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) {
   c.fillStyle = color;
-  c.fillRect(x, y, w, h);
+  if (w > 30) {
+    c.fillRect(x, y, w, h);
+    return;
+  }
+  c.beginPath();
+  c.roundRect(x, y, w, h, Math.min(1.2, Math.min(w, h) * 0.34));
+  c.fill();
+}
+
+function heart(c: CanvasRenderingContext2D, color: string, x: number, y: number, s: number) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(x + 2.5 * s, y + 4 * s);
+  c.bezierCurveTo(x - 1.5 * s, y + 1.2 * s, x + 0.2 * s, y - 1.2 * s, x + 2.5 * s, y + 0.8 * s);
+  c.bezierCurveTo(x + 4.8 * s, y - 1.2 * s, x + 6.5 * s, y + 1.2 * s, x + 2.5 * s, y + 4 * s);
+  c.fill();
 }
 
 function outlined(c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) {
@@ -91,11 +107,7 @@ function drawPet(c: CanvasRenderingContext2D, pet: Pet, t: number, blink: boolea
   for (const h of hearts) {
     const a = Math.max(0, Math.min(1, h.life));
     c.globalAlpha = a;
-    px(c, "#FF5D8F", h.x, h.y, 2, 1);
-    px(c, "#FF5D8F", h.x + 3, h.y, 2, 1);
-    px(c, "#FF5D8F", h.x, h.y + 1, 5, 1);
-    px(c, "#FF5D8F", h.x + 1, h.y + 2, 3, 1);
-    px(c, "#FF5D8F", h.x + 2, h.y + 3, 1, 1);
+    heart(c, "#FF5D8F", h.x, h.y, 1);
     c.globalAlpha = 1;
   }
 }
@@ -108,7 +120,7 @@ export function SceneMascot({ pet, interactive, className }: { pet: Pet; interac
     const canvas = ref.current;
     const c = canvas?.getContext("2d");
     if (!canvas || !c) return;
-    c.imageSmoothingEnabled = false;
+    prepareHd(canvas, c, MW, MH);
     let raf = 0;
     let last = performance.now();
     let t = 0;
@@ -131,15 +143,15 @@ export function SceneMascot({ pet, interactive, className }: { pet: Pet; interac
   return (
     <canvas
       ref={ref}
-      width={MW}
-      height={MH}
+      width={MW * Q}
+      height={MH * Q}
       aria-hidden="true"
       onPointerDown={() => {
         if (!interactive) return;
         sfx("meow");
         hearts.current.push({ x: 6 + Math.random() * 10, y: 4, life: 1 }, { x: 18 + Math.random() * 10, y: 2, life: 1 });
       }}
-      style={{ imageRendering: "pixelated" }}
+      style={{ aspectRatio: `${MW} / ${MH}` }}
       className={`${interactive ? "pointer-events-auto" : "pointer-events-none"} ${className ?? ""}`}
     />
   );
