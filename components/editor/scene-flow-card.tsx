@@ -10,8 +10,9 @@ export function SceneFlowCard({ opener, reasons, moment }: { opener: string; rea
     ["Pembuka game", `Layar judul ${story.title.join(" ")} muncul, penerima menyelesaikan pembuka khas game.`],
     ["Main game", story.hint],
     [`${story.noteLabel} tiap tahap`, own ? "Kata di tiap tahap/pendaratan diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan tema ini. Tulis kolom Alasan untuk menggantinya."],
-    ["Foto kenangan", "Tahap terakhir selesai, langsung lanjut ke foto-fotomu."],
-    ["Surat dan kartu kenangan", "Lanjut ke isi suratmu, lalu kartu kenangan di akhir."],
+    ["Foto kenangan", "Game selesai, fotomu muncul dan bisa digeser penerima satu per satu."],
+    ["Penutup game", "Ritual kecil khas game, kamera mundur ke ruangan, lalu perayaan."],
+    ["Pesan dan kartu kenangan", "Isi suratmu muncul, lalu kartu kenangan di akhir seperti kejutan amplop."],
   ] as const;
   return (
     <div className="mt-4 rounded-2xl border-[3px] border-ink bg-ink p-3 text-paper">

@@ -744,11 +744,21 @@ export function EditorWorkspace({
   );
 
   const wizard = isSceneKind(normalizeOpener(draft.opener));
-  const wizTitles = ["Untuk siapa", "Cerita & surat", "Foto & tampilan", "Paket & selesai"];
+  /** Alur bikin game piksel (7 langkah) mengikuti urutan yang dialami penerima di dalam game. Amplop tetap satu halaman. */
+  const wizTitles = ["Pilih game", "Untuk siapa", "Kata tiap langkah", "Foto kenangan", "Surat & pesan", "Tampilan & musik", "Paket & selesai"];
+  const wizHints = [
+    "Pilih game yang akan dimainkan penerima. Lihat alurnya di bawah.",
+    "Siapa pengirim dan penerimanya, plus pengaturan khusus game (mis. kode brankas).",
+    "Kata dari kamu yang muncul di tiap langkah permainan, satu per satu, lalu terkumpul.",
+    "Foto yang muncul setelah game selesai. Penerima bisa menggesernya satu per satu.",
+    "Surat dan pesan penutup. Muncul setelah penutup game, sebelum kartu kenangan.",
+    "Tampilan, musik, dan pengaturan tambahan.",
+    "Pilih paket, cek kontak, lalu kirim. Penerima mendapat kartu kenangan di akhir.",
+  ];
   /** Mode game: tiap blok tampil hanya di langkahnya. Mode amplop: semua blok tampil (satu halaman). */
   const only = (...steps: number[]) => (wizard && !steps.includes(wizStep) ? " hidden" : "");
   function goStep(n: number) {
-    setWizStep(Math.max(1, Math.min(4, n)));
+    setWizStep(Math.max(1, Math.min(7, n)));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -785,10 +795,10 @@ export function EditorWorkspace({
         {wizard ? (
           <div className="mt-6 px-6 sm:px-7">
             <p className="text-sm font-bold">
-              Langkah {wizStep} dari 4 · <span className="font-display uppercase">{wizTitles[wizStep - 1]}</span>
+              Langkah {wizStep} dari 7 · <span className="font-display uppercase">{wizTitles[wizStep - 1]}</span>
             </p>
             <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-[3px] border-ink bg-paper">
-              <div className="h-full bg-lime transition-all" style={{ width: `${wizStep * 25}%` }} />
+              <div className="h-full bg-lime transition-all" style={{ width: `${(wizStep / 7) * 100}%` }} />
             </div>
             <div className="mt-3 flex gap-2 overflow-x-auto">
               {wizTitles.map((title, i) => (
@@ -803,17 +813,18 @@ export function EditorWorkspace({
                 </button>
               ))}
             </div>
+            <p className="mt-3 rounded-xl border-[3px] border-ink bg-pink px-3 py-2 text-xs font-bold">{wizHints[wizStep - 1]}</p>
           </div>
         ) : null}
 
         <div className="mt-6 space-y-6 sm:mt-9">
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(1, 3)}`}>
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(1, 6)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 1
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                {wizard && wizStep === 3 ? "Tampilan" : "Pilih desain"}
+                {wizard && wizStep === 6 ? "Tampilan" : "Pilih desain"}
               </h2>
             </div>
 
@@ -821,7 +832,7 @@ export function EditorWorkspace({
               <GamePicker moment={moment.id} value={normalizeOpener(draft.opener)} onChange={(id) => update("opener", id)} />
             </div>
 
-            <div className={only(3).trim()}>
+            <div className={only(6).trim()}>
             <div
               role="group"
               aria-label="Pilih desain"
@@ -926,7 +937,7 @@ export function EditorWorkspace({
             </div>
           </section>
 
-          <div className={only(3).trim()}>
+          <div className={only(6).trim()}>
             <SpecialDaySection
               occurrences={specialDays}
               value={draft.specialDay}
@@ -934,18 +945,18 @@ export function EditorWorkspace({
             />
           </div>
 
-          <section className="rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7">
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(2, 5, 6, 7)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 2
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                {wizard ? ["Untuk siapa", "Pesan penutup", "Pengaturan lanjutan", "Kontak & link"][wizStep - 1] : "Siapa ke siapa"}
+                {wizard ? ({ 2: "Untuk siapa", 5: "Pesan penutup", 6: "Pengaturan lanjutan", 7: "Kontak & link" } as Record<number, string>)[wizStep] ?? "" : "Siapa ke siapa"}
               </h2>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className={labelClass}>
+              <label className={`${labelClass}${only(2)}`}>
                 Namamu
                 <input
                   type="text"
@@ -956,7 +967,7 @@ export function EditorWorkspace({
                   className={inputClass}
                 />
               </label>
-              <label className={labelClass}>
+              <label className={`${labelClass}${only(2)}`}>
                 Nama penerima
                 <input
                   type="text"
@@ -966,7 +977,7 @@ export function EditorWorkspace({
                   className={inputClass}
                 />
               </label>
-              <div className={`sm:col-span-2${only(4)}`}>
+              <div className={`sm:col-span-2${only(7)}`}>
               <label className={`${labelClass} sm:col-span-2`}>
                 Email kamu (wajib)
                 <input
@@ -1005,7 +1016,7 @@ export function EditorWorkspace({
             </div>
 
             {normalizeOpener(draft.opener) === "kunci" ? (
-              <div className={`${labelClass} mt-4 block${only(1)}`}>
+              <div className={`${labelClass} mt-4 block${only(2)}`}>
                 Kode brankas (opsional)
                 <div className="mt-1 flex items-center gap-3">
                   <input
@@ -1029,7 +1040,7 @@ export function EditorWorkspace({
               </div>
             ) : null}
 
-            <label className={`${labelClass} mt-4 block${only(1)}`}>
+            <label className={`${labelClass} mt-4 block${only(2)}`}>
               {config.dateLabel}
               <input
                 type="date"
@@ -1039,7 +1050,7 @@ export function EditorWorkspace({
               />
             </label>
 
-            <label className={`${labelClass} mt-4 block${only(1)}`}>
+            <label className={`${labelClass} mt-4 block${only(2)}`}>
               Pertanyaan besar
               <input
                 type="text"
@@ -1051,7 +1062,7 @@ export function EditorWorkspace({
               />
             </label>
 
-            <label className={`mt-4 flex items-start gap-3 rounded-2xl border-[3px] border-ink bg-pink p-3 text-ink${only(1)}`}>
+            <label className={`mt-4 flex items-start gap-3 rounded-2xl border-[3px] border-ink bg-pink p-3 text-ink${only(2)}`}>
               <input
                 type="checkbox"
                 checked={draft.anon === true}
@@ -1066,7 +1077,7 @@ export function EditorWorkspace({
               </span>
             </label>
 
-            <label className={`${labelClass} mt-4 block${only(2)}`}>
+            <label className={`${labelClass} mt-4 block${only(5)}`}>
               Kata terakhir (opsional)
               <textarea
                 rows={3}
@@ -1079,7 +1090,7 @@ export function EditorWorkspace({
             </label>
 
             {draft.planId === "abadi" || draft.planId === "hemat" ? (
-              <label className={`${labelClass} mt-4 block${only(3)}`}>
+              <label className={`${labelClass} mt-4 block${only(6)}`}>
                 Kutipan untuk Papan Abadi (opsional)
                 <textarea
                   rows={2}
@@ -1095,7 +1106,7 @@ export function EditorWorkspace({
               </label>
             ) : null}
 
-            <label className={`${labelClass} mt-4 block${only(3)}`}>
+            <label className={`${labelClass} mt-4 block${only(6)}`}>
               Kapsul waktu: baru bisa dibuka tanggal (opsional)
               <input
                 type="date"
@@ -1107,7 +1118,7 @@ export function EditorWorkspace({
             </label>
           </section>
 
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(2)}`}>
+          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(5)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 3
@@ -1165,7 +1176,7 @@ export function EditorWorkspace({
             </div>
           </section>
 
-          <div className={only(2).trim()}>
+          <div className={only(3).trim()}>
           <ReasonsSection
             title={REASON_TITLES[moment.id]}
             values={draft.reasons}
@@ -1175,7 +1186,7 @@ export function EditorWorkspace({
           </div>
 
 
-          <div className={only(3).trim()}>
+          <div className={only(4).trim()}>
           <PhotoSection
             photos={photos}
             maxPhotos={plan.photoLimit}
@@ -1189,7 +1200,7 @@ export function EditorWorkspace({
           </div>
 
 
-          <div className={only(3).trim()}>
+          <div className={only(6).trim()}>
           <MainBerduaSection
             games={draft.games}
             plan={plan}
@@ -1199,7 +1210,7 @@ export function EditorWorkspace({
           </div>
 
 
-          <div className={only(3).trim()}>
+          <div className={only(6).trim()}>
           <MusicSection
             mood={draft.song}
             spotify={plan.spotify ? draft.sp : ""}
@@ -1212,7 +1223,7 @@ export function EditorWorkspace({
           </div>
 
 
-          <div className={only(2).trim()}>
+          <div className={only(5).trim()}>
           <LetterSection
             value={draft.letter}
             onChange={(letter) => update("letter", letter)}
@@ -1229,7 +1240,7 @@ export function EditorWorkspace({
           </div>
 
 
-          <div className={only(4).trim()}>
+          <div className={only(7).trim()}>
           <PlanSection
             plan={plan}
             onSelect={selectPlan}
@@ -1247,7 +1258,7 @@ export function EditorWorkspace({
                   ← Kembali
                 </button>
               ) : null}
-              {wizStep < 4 ? (
+              {wizStep < 7 ? (
                 <button type="button" onClick={() => goStep(wizStep + 1)} className="flex-1 rounded-2xl border-4 border-ink bg-ink px-5 py-3 font-display uppercase text-paper shadow-[4px_4px_0_#b6f22e]">
                   Lanjut →
                 </button>
