@@ -82,7 +82,7 @@ export const GALLERY: readonly GalleryItem[] = [
   ]),
   ...build("wisuda", [
     ["toga", "Hari Toga", "toga", "Di panggung wisuda: lempar topi setinggi bintang, penonton bersorak."],
-    ["roket", "Roket Cita-Cita", "petualangan", "Daratkan roket di tiap planet sampai ke bintang tujuan."],
+    ["roket", "Roket Cita-Cita", "roket", "Daratkan roket di tiap planet sampai ke bintang tujuan."],
     ["panggung", "Panggung Selamat", "balon", "Pecahkan balon di panggung, susun ucapan selamatnya."],
     ["gerbang", "Gerbang Kampus", "labirin", "Susuri taman kampus sampai gerbang terakhir."],
     ["perpus", "Perpustakaan Terakhir", "harta", "Cari tiga buku yang menyimpan kenangan kuliah."],

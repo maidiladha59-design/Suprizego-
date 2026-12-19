@@ -8,6 +8,7 @@ export const OPENERS = [
   { id: "toga", name: "Lempar Toga", tagline: "Game HD: lempar topi, penonton bersorak." },
   { id: "bintang", name: "Rasi Bintang", tagline: "Game HD: sambung bintang, kata muncul tiap langkah." },
   { id: "balon", name: "Balon Rahasia", tagline: "Game HD: pecahkan balon, kata rahasia terkumpul." },
+  { id: "roket", name: "Roket Cita-Cita", tagline: "Game HD: daratkan roket tepat di landasan." },
   { id: "petualangan", name: "Petualangan", tagline: "Game lari: kumpulkan benda tema, capai hadiah." },
   { id: "labirin", name: "Labirin Surat", tagline: "Game HD: cari jalan ke surat." },
   { id: "tangkap", name: "Hujan Hati", tagline: "Game HD: tangkap hati yang jatuh." },

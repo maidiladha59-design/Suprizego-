@@ -10,6 +10,7 @@ import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { Harta, Kembar, Labirin, Tangkap } from "@/components/surprise/scene-games-2";
 import { Balon, Bintang } from "@/components/surprise/scene-games-3";
+import { Roket } from "@/components/surprise/scene-games-4";
 import { SceneMascot } from "@/components/surprise/scene-mascot";
 import { gridPathD } from "@/lib/smooth-grid";
 
@@ -17,7 +18,7 @@ import { gridPathD } from "@/lib/smooth-grid";
  * Bingkai penuh untuk game adegan. Alur: tarik amplop -> main game -> baca catatan satu per satu
  * -> gunting amplop rahasia -> lanjut ke surat. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
-const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon };
+const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket };
 const PLUM = "#2A1B3D";
 const NOTE_COLORS = ["#F6D55C", "#F28BA8", "#6FD3C4", "#F2A65A"];
 const SHADOW_TITLE = "3px 3px 0 #111, -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 0 4px 0 #111";

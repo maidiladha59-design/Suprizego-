@@ -11,10 +11,10 @@ import { PixelSprite } from "@/components/landing/pixel-sprite";
 import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game HD. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket";
 
 /** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
-const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon"];
+const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket"];
 export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
@@ -29,6 +29,7 @@ const TITLE: Record<PixelKind, [string, string]> = {
   harta: ["Gali Harta", "Gali tanah dan temukan 3 harta."],
   bintang: ["Rasi Bintang", "Sambung 8 bintang, tiap bintang memunculkan satu kata."],
   balon: ["Balon Rahasia", "Pecahkan balon sesuai nomor, kata rahasia terkumpul."],
+  roket: ["Roket Cita-Cita", "Tahan layar untuk mesin, daratkan roket di landasan."],
   kunci: ["Brankas Surat", "Putar roda angka sampai brankas terbuka."],
   pinata: ["Pukul Piñata", "Ayun tongkat saat piñata lewat."],
   kelereng: ["Jentik Kelereng", "Jentik kelereng ke toples hati."],

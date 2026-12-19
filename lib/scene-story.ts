@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -168,6 +168,20 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
+  roket: {
+    title: ["ROKET", "CITA-CITA"],
+    hint: "Tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan. Daratkan roket pelan-pelan di landasan.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di roket",
+    shelf: "Ketuk pesan yang jatuh dari langit.",
+    notes: [
+      "{n}, aku mau mendaratkan satu hal di hatimu: perasaan yang selama ini kutahan.",
+      "Mendarat itu susah, harus pelan dan tepat. Begitu juga caraku bilang suka.",
+      "Aku sengaja bikin game ini supaya kamu tahu aku serius, bukan asal terbang.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
 };
 
 export const SCENE_KIND_IDS = Object.keys(SCENE_STORY) as SceneKind[];
@@ -187,6 +201,22 @@ type Override = Partial<SceneStory>;
 
 /** Versi cerita per momen untuk game yang dipakai beberapa momen. Pengakuan memakai cerita dasar di atas. */
 const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>>>> = {
+  roket: {
+    wisuda: {
+      title: ["ROKET", "CITA-CITA"],
+      hint: "Tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan. Daratkan roket pelan-pelan di landasan.",
+      pet: "cat",
+      noteLabel: "Pesan",
+      back: "Simpan di roket",
+      shelf: "Ketuk pesan yang jatuh dari langit.",
+      notes: [
+        "Selamat, {n}! Roketmu akhirnya mendarat tepat di cita-cita yang kamu kejar.",
+        "Tiap begadang dan tiap revisi adalah bahan bakar yang tidak sia-sia.",
+        "Kamu sudah sampai di planet pertama, masih banyak bintang di depan.",
+        "Langkah berikutnya, terbang lebih tinggi. Kami ikut menyalakan mesinnya.",
+      ],
+    },
+  },
   labirin: {
     "ulang-tahun": {
       title: ["LABIRIN", "PESTA"],
