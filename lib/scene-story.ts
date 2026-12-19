@@ -129,7 +129,7 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
   },
   toga: {
     title: ["LEMPAR", "TOGA"],
-    hint: "Ketuk untuk melempar topi toga. Kenai bintang 3 kali sampai penonton bersorak!",
+    hint: "Ketuk di bawah balon: wisudawan berlari dan melempar topinya. Pecahkan 3 balon!",
     pet: "dog",
     noteLabel: "Sorotan",
     back: "Lanjut jalan",
@@ -170,7 +170,7 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
   },
   roket: {
     title: ["ROKET", "CITA-CITA"],
-    hint: "Tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan. Daratkan roket pelan-pelan di landasan.",
+    hint: "Dorong tuas ke atas untuk meluncurkan roket. Lalu tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan, dan daratkan pelan-pelan di landasan.",
     pet: "cat",
     noteLabel: "Pesan",
     back: "Simpan di roket",
@@ -204,7 +204,7 @@ const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>
   roket: {
     wisuda: {
       title: ["ROKET", "CITA-CITA"],
-      hint: "Tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan. Daratkan roket pelan-pelan di landasan.",
+      hint: "Dorong tuas ke atas untuk meluncurkan roket. Lalu tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan, dan daratkan pelan-pelan di landasan.",
       pet: "cat",
       noteLabel: "Pesan",
       back: "Simpan di roket",

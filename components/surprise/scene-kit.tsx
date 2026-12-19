@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { PixelTheme } from "@/lib/pixel-themes";
+import { pixelText } from "@/components/surprise/pixel-font";
 
 /**
  * Perkakas bersama game adegan penuh. Kanvas logis 160 x 192 digambar apa adanya (1 sel = 1 piksel nyata)
@@ -297,19 +298,8 @@ export function digit(c: Ctx, n: number, x: number, y: number, s: number, color:
 }
 
 export function label(c: Ctx, text: string, x: number, y: number, color = "#FFFFFF", size = 8) {
-  c.textAlign = "center";
-  c.textBaseline = "alphabetic";
-  c.lineJoin = "round";
-  c.font = displayFont(size);
-  const room = Math.min(2 * x, 2 * (W - x)) - 6;
-  const wide = c.measureText(text).width;
-  const fit = wide > room && room > 20 ? size * (room / wide) : size;
-  c.font = displayFont(fit);
-  c.strokeStyle = INK;
-  c.lineWidth = Math.max(1.4, fit * 0.32);
-  c.strokeText(text, x, y);
-  c.fillStyle = color;
-  c.fillText(text, x, y);
+  const room = Math.min(2 * x, 2 * (W - x)) - 4;
+  pixelText(c, text, x, y, tint(color), size, Math.max(24, room), INK);
 }
 
 export type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; grav: number };

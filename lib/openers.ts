@@ -5,7 +5,7 @@ export const OPENERS = [
   { id: "pinata", name: "Pukul Piñata", tagline: "Game HD: ayun tongkat, permen berhamburan." },
   { id: "kelereng", name: "Jentik Kelereng", tagline: "Game HD: kelereng bergelinding ke toples." },
   { id: "siram", name: "Siram Bunga Layu", tagline: "Game HD: tuang air sampai bunga mekar." },
-  { id: "toga", name: "Lempar Toga", tagline: "Game HD: lempar topi, penonton bersorak." },
+  { id: "toga", name: "Lempar Toga", tagline: "Lempar topi toga, pecahkan balon di panggung wisuda." },
   { id: "bintang", name: "Rasi Bintang", tagline: "Game HD: sambung bintang, kata muncul tiap langkah." },
   { id: "balon", name: "Balon Rahasia", tagline: "Game HD: pecahkan balon, kata rahasia terkumpul." },
   { id: "roket", name: "Roket Cita-Cita", tagline: "Game HD: daratkan roket tepat di landasan." },

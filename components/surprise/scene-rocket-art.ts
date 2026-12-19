@@ -1,4 +1,5 @@
-import { BAYER4, INK, W, H, bands, rect, sprite, type Ctx } from "@/components/surprise/scene-kit";
+import { BAYER4, INK, W, H, bands, label, rect, sprite, type Ctx } from "@/components/surprise/scene-kit";
+import { drawCap } from "@/components/surprise/scene-toga-art";
 
 /**
  * Gambar piksel untuk game Roket Cita-Cita: roket bersprite, planet berbayang dither, perbukitan berlapis,
@@ -201,4 +202,169 @@ export function drawPad(c: Ctx, pad: number, half: number, groundY: number, t: n
 /** Panah kuning penunjuk landasan (segitiga kotak-kotak). */
 export function drawArrow(c: Ctx, x: number, y: number) {
   [7, 5, 3, 1].forEach((w, k) => rect(c, "#FFD84D", Math.round(x) - Math.floor(w / 2), Math.round(y) + k, w, 1));
+}
+
+/* ───────────── Adegan awal: roket di menara luncur, dorong tuas untuk meluncur ───────────── */
+export const INTRO_GY = 150;
+export const LEVER_X = 130;
+export const LEVER_TOP = 98;
+export const LEVER_BOT = 148;
+export const PAD_X = 72;
+
+let introBack: HTMLCanvasElement | null = null;
+let heroCv: HTMLCanvasElement | null = null;
+
+function tower(c: Ctx) {
+  for (let y = 34; y < INTRO_GY; y += 14) {
+    // silang berselang-seling
+    for (let i = 0; i <= 14; i += 1) {
+      const x = 22 + Math.round((i * 14) / 14);
+      const yy = y + (Math.floor((y - 34) / 14) % 2 === 0 ? i : 14 - i);
+      if (yy < INTRO_GY) {
+        c.fillStyle = INK;
+        c.fillRect(x - 1, yy, 3, 1);
+        c.fillStyle = "#D83A56";
+        c.fillRect(x, yy, 1, 1);
+      }
+    }
+    rect(c, INK, 20, y, 19, 3);
+    rect(c, "#D83A56", 21, y + 1, 17, 1);
+  }
+  rect(c, INK, 19, 34, 4, INTRO_GY - 34);
+  rect(c, "#D83A56", 20, 34, 2, INTRO_GY - 34);
+  rect(c, INK, 36, 34, 4, INTRO_GY - 34);
+  rect(c, "#D83A56", 37, 34, 2, INTRO_GY - 34);
+  rect(c, "#FF7A8E", 20, 34, 1, INTRO_GY - 34);
+  rect(c, "#FF7A8E", 37, 34, 1, INTRO_GY - 34);
+  for (const y of [62, 102]) {
+    rect(c, INK, 39, y, 25, 6);
+    rect(c, "#E8B64A", 40, y + 1, 23, 4);
+    rect(c, "#FFE08A", 40, y + 1, 23, 1);
+    for (let x = 41; x < 62; x += 4) rect(c, "#B8862A", x, y + 3, 2, 1);
+  }
+  rect(c, INK, 18, INTRO_GY - 3, 23, 4);
+  rect(c, "#8A94C4", 19, INTRO_GY - 2, 21, 2);
+}
+
+function hazardPad(c: Ctx) {
+  const x0 = 42;
+  const w = 60;
+  rect(c, INK, x0 - 1, INTRO_GY - 7, w + 2, 9);
+  for (let x = 0; x < w; x += 1) {
+    for (let y = 0; y < 7; y += 1) {
+      const on = ((x + y) % 10) < 5;
+      c.fillStyle = on ? "#FFD84D" : INK;
+      c.fillRect(x0 + x, INTRO_GY - 6 + y, 1, 1);
+    }
+  }
+  rect(c, "#B9B2D0", x0, INTRO_GY + 1, w, 1);
+}
+
+function panel(c: Ctx) {
+  const x0 = 110;
+  const y0 = 84;
+  const w = 44;
+  const h = 84;
+  rect(c, INK, x0 - 1, y0 - 1, w + 2, h + 2);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const thr = ((BAYER4[(y & 3) * 4 + (x & 3)] as number) + 0.5) / 16;
+      c.fillStyle = thr < 0.28 + (x / w) * 0.25 ? "#5E5C8C" : "#7C7AAE";
+      c.fillRect(x0 + x, y0 + y, 1, 1);
+    }
+  }
+  rect(c, "#A6A4D4", x0, y0, w, 1);
+  rect(c, "#A6A4D4", x0, y0, 1, h);
+  rect(c, INK, LEVER_X - 4, LEVER_TOP - 6, 9, LEVER_BOT - LEVER_TOP + 14);
+  rect(c, "#241B3C", LEVER_X - 3, LEVER_TOP - 5, 7, LEVER_BOT - LEVER_TOP + 12);
+  for (const [bx, by] of [[x0 + 2, y0 + 2], [x0 + w - 4, y0 + 2], [x0 + 2, y0 + h - 4], [x0 + w - 4, y0 + h - 4]] as const) rect(c, INK, bx, by, 2, 2);
+}
+
+export function introBackdrop(): HTMLCanvasElement {
+  if (introBack) return introBack;
+  const cvs = document.createElement("canvas");
+  cvs.width = W;
+  cvs.height = H;
+  const c = cvs.getContext("2d") as Ctx;
+  bands(c, ["#2B1B63", "#5A2A82", "#B04A78", "#F2845C", "#FFB26B"], 0, INTRO_GY + 4);
+  for (let k = 0; k < 44; k += 1) {
+    const x = (k * 37 + 7) % W;
+    const y = (k * 19 + 3) % 80;
+    c.fillStyle = k % 4 === 0 ? "#FFF4E0" : "rgba(255,244,224,0.55)";
+    c.fillRect(x, y, 1, 1);
+  }
+  for (let x = 0; x < W; x += 1) {
+    const top = Math.round(INTRO_GY - 12 - Math.abs(Math.sin(x * 0.045 + 1)) * 14 - Math.cos(x * 0.13) * 3);
+    c.fillStyle = "#6A3A7A";
+    c.fillRect(x, top, 1, INTRO_GY + 4 - top);
+    const t2 = Math.round(INTRO_GY - 4 - Math.abs(Math.sin(x * 0.07 + 3)) * 7);
+    c.fillStyle = "#4A2A62";
+    c.fillRect(x, t2, 1, INTRO_GY + 4 - t2);
+  }
+  const g = document.createElement("canvas");
+  g.width = W;
+  g.height = H - INTRO_GY;
+  const gc = g.getContext("2d") as Ctx;
+  bands(gc, ["#6E6A92", "#524E76", "#3A3658"], 0, H - INTRO_GY);
+  c.drawImage(g, 0, INTRO_GY);
+  rect(c, INK, 0, INTRO_GY, W, 1);
+  for (let y = INTRO_GY + 10; y < H; y += 12) rect(c, "rgba(27,18,38,0.5)", 0, y, W, 1);
+  for (let k = 0; k < 40; k += 1) {
+    c.fillStyle = k % 2 ? "rgba(27,18,38,0.45)" : "rgba(255,255,255,0.18)";
+    c.fillRect((k * 53 + 5) % W, INTRO_GY + 3 + ((k * 31) % (H - INTRO_GY - 5)), 2, 1);
+  }
+  tower(c);
+  hazardPad(c);
+  panel(c);
+  // papan nama
+  rect(c, INK, 88, 28, 66, 28);
+  rect(c, "#FFD84D", 89, 29, 64, 26);
+  rect(c, "#1A1A4A", 90, 30, 62, 24);
+  label(c, "MISI", 121, 41, "#C9C2F0", 7);
+  label(c, "WISUDA", 121, 51, "#FFD84D", 7);
+  introBack = cvs;
+  return cvs;
+}
+
+export type IntroState = { t: number; knob: number; showHint: boolean; rocketBottom: number; shake: number; flame: number; launching: boolean };
+
+/** Adegan awal: latar di-cache, roket bertopi toga, tuas dengan bola merah dan lampu indikator. */
+export function drawIntro(c: Ctx, s: IntroState) {
+  c.drawImage(introBackdrop(), 0, 0);
+  // roket dan topi digambar di kanvas kecil lalu diperbesar 2x tanpa penghalusan
+  if (!heroCv) {
+    heroCv = document.createElement("canvas");
+    heroCv.width = 48;
+    heroCv.height = 72;
+  }
+  const hc = heroCv.getContext("2d") as Ctx;
+  hc.clearRect(0, 0, 48, 72);
+  drawRocketPx(hc, 24, 48, 0, s.flame, s.t);
+  drawCap(hc, 24, 48 - ROCKET_H + 1, 0);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(heroCv, Math.round(PAD_X - 48 + s.shake), Math.round(s.rocketBottom - 96), 96, 144);
+  const prog = (LEVER_BOT - s.knob) / (LEVER_BOT - LEVER_TOP);
+  // batang tuas
+  rect(c, "#C9C2F0", LEVER_X - 1, s.knob, 2, LEVER_BOT - s.knob + 4);
+  // lampu indikator (hijau di bawah, merah di atas)
+  const lamp = ["#7CFFB2", "#7CFFB2", "#FFD84D", "#FFD84D", "#FF5C5C", "#FF5C5C"];
+  lamp.forEach((col, i) => {
+    const y = LEVER_BOT - 2 - i * 9;
+    const lit = prog >= (i + 0.5) / 6;
+    rect(c, INK, 115, y - 1, 9, 4);
+    rect(c, lit ? col : "#3B3050", 116, y, 7, 2);
+  });
+  ball(c, LEVER_X, s.knob, 5, ["#FF9AA8", "#E5304F", "#8A1030"]);
+  // panah ajakan ke atas
+  if (s.showHint) {
+    for (let k = 0; k < 3; k += 1) {
+      const ph = (s.t * 2.2 + k * 0.33) % 1;
+      const y = s.knob - 10 - k * 8 - Math.round(ph * 4);
+      c.fillStyle = "#FFD84D";
+      [1, 3, 5].forEach((w, r) => c.fillRect(LEVER_X - Math.floor(w / 2), y + r, w, 1));
+    }
+    if (Math.floor(s.t * 2) % 2 === 0) label(c, "DORONG TUAS LUNCUR KE ATAS", 80, 181, "#FFD84D", 7);
+    else label(c, "DORONG TUAS LUNCUR KE ATAS", 80, 181, "#FFFFFF", 7);
+  }
+  if (s.launching) label(c, "MELUNCUR!", 80, 78, Math.floor(s.t * 8) % 2 ? "#FFD84D" : "#FFFFFF", 12);
 }

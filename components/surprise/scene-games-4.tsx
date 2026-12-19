@@ -3,7 +3,7 @@
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { SceneCanvas, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
-import { backdrop, drawArrow, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
+import { INTRO_GY, LEVER_BOT, LEVER_TOP, LEVER_X, PAD_X, backdrop, drawArrow, drawIntro, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
 
 /**
  * Roket Cita-Cita (desain wisuda): game pendaratan sungguhan. Tahan layar untuk menyalakan mesin,
@@ -28,7 +28,7 @@ const STAGES: readonly Stage[] = [
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-const setupRoket: SceneSetup = (c, canvas, to, opts) => {
+export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
   const sparks: Spark[] = [];
   const r = { x: 36, y: 22, vx: 0, vy: 0, fuel: 1 };
   let stage = 0;
@@ -42,6 +42,16 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
   let timer = 0;
   let done = false;
   let leftover = 0;
+  // adegan awal: dorong tuas ke atas untuk meluncurkan roket
+  let phase: "intro" | "launch" | "play" = "intro";
+  let knob = LEVER_BOT;
+  let grab = 0;
+  let dragging = false;
+  let notch = 0;
+  let launchT = 0;
+  let rocketBottom = INTRO_GY - 6;
+  let rocketV = 0;
+  let fade = 0;
 
   const cur = () => STAGES[stage] ?? STAGES[0]!;
   const assist = () => 1 + Math.min(0.6, fails * 0.2);
@@ -62,16 +72,28 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
 
   const down = (e: PointerEvent) => {
     if (done) return;
+    if (phase !== "play") {
+      const p = to(e);
+      if (phase === "intro" && p.x > 96 && p.y > 70) {
+        dragging = true;
+        grab = knob - p.y;
+        if (Math.abs(grab) > 14) grab = 0;
+        knob = clamp(p.y + grab, LEVER_TOP, LEVER_BOT);
+      }
+      return;
+    }
     holding = true;
     tx = to(e).x;
     if (!started) started = true;
     sfx("whoosh");
   };
   const move = (e: PointerEvent) => {
-    if (holding) tx = to(e).x;
+    if (dragging && phase === "intro") knob = clamp(to(e).y + grab, LEVER_TOP, LEVER_BOT);
+    else if (holding) tx = to(e).x;
   };
   const up = () => {
     holding = false;
+    dragging = false;
   };
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointermove", move);
@@ -123,6 +145,46 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     const st = cur();
     const a = assist();
     stepSparks(sparks, dt);
+
+    if (phase !== "play") {
+      let shake = 0;
+      let fl = 0;
+      if (phase === "intro") {
+        if (!dragging) knob += (LEVER_BOT - knob) * Math.min(1, dt * 7);
+        const n = Math.floor(((LEVER_BOT - knob) / (LEVER_BOT - LEVER_TOP)) * 6);
+        if (n > notch) sfx("tick", n);
+        notch = n;
+        if (knob <= LEVER_TOP + 2) {
+          phase = "launch";
+          dragging = false;
+          knob = LEVER_TOP;
+          sfx("whoosh");
+        }
+      } else {
+        launchT += dt;
+        const smoke = () => sparks.push({ x: PAD_X + (Math.random() - 0.5) * 16, y: INTRO_GY - 4, vx: (Math.random() - 0.5) * 60, vy: -Math.random() * 14, life: 0.8, max: 0.8, color: Math.random() < 0.5 ? "#C9C2D8" : "#FFD84D", size: 3, grav: 0 });
+        if (launchT < 1.3) {
+          shake = Math.round(Math.sin(launchT * 70));
+          fl = Math.min(1, launchT / 0.6);
+          if (Math.random() < 0.8) smoke();
+        } else {
+          rocketV += 240 * dt;
+          rocketBottom -= rocketV * dt;
+          fl = 1;
+          if (Math.random() < 0.9) smoke();
+          if (rocketBottom < -40) {
+            phase = "play";
+            fade = 1;
+            reset();
+          }
+        }
+      }
+      if (phase !== "play") {
+        drawIntro(c, { t, knob, showHint: phase === "intro" && !dragging && knob > LEVER_BOT - 3, rocketBottom, shake, flame: fl, launching: phase === "launch" });
+        drawSparks(c, sparks);
+        return;
+      }
+    }
 
     if (mode === "fly") {
       const thrust = holding && r.fuel > 0;
@@ -183,11 +245,17 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     label(c, "LAJU", 126, 28, "#FFFFFF", 5);
 
     if (!started && mode === "fly") {
-      label(c, "Tahan layar: mesin menyala", 80, 66, "#FFFFFF", 7);
-      label(c, "Geser jari: roket ikut bergeser", 80, 78, "#FFFFFF", 6.5);
-      label(c, "Mendarat pelan di landasan!", 80, 90, "#FFD84D", 6.5);
+      label(c, "Tahan: mesin menyala", 82, 62, "#FFFFFF", 7);
+      label(c, "Geser: arahkan roket", 82, 74, "#FFFFFF", 7);
+      label(c, "Mendarat di landasan!", 82, 86, "#FFD84D", 7);
     }
     if (mode !== "fly" && msg) label(c, msg, 80, 112, mode === "landed" ? "#7CFFB2" : "#FF8F8F", 8);
+    if (fade > 0) {
+      c.globalAlpha = fade;
+      rect(c, "#1B1226", 0, 0, W, 192);
+      c.globalAlpha = 1;
+      fade = Math.max(0, fade - dt * 2.2);
+    }
   });
 
   return () => {
@@ -203,5 +271,5 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
 };
 
 export function Roket({ onWin, t, theme }: P) {
-  return <SceneCanvas aria="Game roket cita-cita" caption={t("Tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan. Daratkan roket pelan-pelan di landasan.")} setup={setupRoket} onWin={onWin} theme={theme} />;
+  return <SceneCanvas aria="Game roket cita-cita" caption={t("Dorong tuas ke atas untuk meluncurkan roket. Lalu tahan layar untuk menyalakan mesin, geser jari untuk mengarahkan, dan daratkan pelan-pelan di landasan.")} setup={setupRoket} onWin={onWin} theme={theme} />;
 }
