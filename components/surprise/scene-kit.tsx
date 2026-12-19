@@ -48,19 +48,20 @@ function luma(color: string) {
   return 0.299 * parseInt(color.slice(1, 3), 16) + 0.587 * parseInt(color.slice(3, 5), 16) + 0.114 * parseInt(color.slice(5, 7), 16);
 }
 
-function mix(a: string, b: string, t: number) {
-  const ch = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
-  const out = [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t));
-  return `rgb(${out[0]},${out[1]},${out[2]})`;
-}
-
-/** Warna di posisi t (0..1) pada deretan warna heksa. */
-function sample(stops: readonly string[], t: number) {
-  if (stops.length === 1) return stops[0] as string;
+/** Warna (r, g, b) di posisi t (0..1) pada deretan warna heksa. */
+function rgbAt(stops: readonly string[], t: number): [number, number, number] {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  if (stops.length === 1) return [ch(stops[0] as string, 0), ch(stops[0] as string, 1), ch(stops[0] as string, 2)];
   const pos = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
   const i = Math.min(Math.floor(pos), stops.length - 2);
-  return mix(stops[i] as string, stops[i + 1] as string, pos - i);
+  const f = pos - i;
+  const a = stops[i] as string;
+  const b = stops[i + 1] as string;
+  return [0, 1, 2].map((k) => ch(a, k) + (ch(b, k) - ch(a, k)) * f) as [number, number, number];
 }
+
+/** Matriks Bayer 4 x 4 untuk dither berpola (gaya piksel lama). */
+export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const;
 
 /** Lingkaran bertepi kotak-kotak (garis demi garis, tanpa anti-alias). */
 function fillCircle(c: Ctx, cx: number, cy: number, r: number) {
@@ -122,25 +123,52 @@ export function rrect(c: Ctx, color: string, x: number, y: number, w: number, h:
   c.fillRect(x0, y0 + n, rw, rh - n * 2);
 }
 
-/** Gradasi bertingkat (pita warna) dari atas ke bawah, tanpa halus. */
+const gradCache = new Map<string, HTMLCanvasElement>();
+/** Tingkat warna per kanal pada gradasi; makin kecil makin tampak pola dither. */
+const GRAD_LEVELS = 8;
+
+/** Gradasi vertikal ber-dither (pola kotak-kotak antar warna), dibuat sekali lalu disalin. */
 function stepped(c: Ctx, stops: readonly string[], x: number, y: number, w: number, h: number) {
   const list = stops.map(tint);
+  const iw = Math.max(1, Math.round(w));
+  const ih = Math.max(1, Math.round(h));
   if (list.length === 0) return;
-  if (!list.every((s) => HEX.test(s))) {
+  if (!list.every((s) => HEX.test(s)) || typeof document === "undefined") {
     c.fillStyle = list[0] as string;
-    c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    c.fillRect(Math.round(x), Math.round(y), iw, ih);
     return;
   }
-  const n = Math.max(2, Math.min(12, Math.round(h / 9)));
-  for (let i = 0; i < n; i += 1) {
-    const y0 = Math.round(y + (h * i) / n);
-    const y1 = Math.round(y + (h * (i + 1)) / n);
-    c.fillStyle = sample(list, n === 1 ? 0 : i / (n - 1));
-    c.fillRect(Math.round(x), y0, Math.round(w), Math.max(1, y1 - y0));
+  const key = `${list.join(",")}|${iw}x${ih}`;
+  let cv = gradCache.get(key);
+  if (!cv) {
+    if (gradCache.size > 40) gradCache.clear();
+    cv = document.createElement("canvas");
+    cv.width = iw;
+    cv.height = ih;
+    const g = cv.getContext("2d");
+    if (!g) return;
+    const img = g.createImageData(iw, ih);
+    for (let yy = 0; yy < ih; yy += 1) {
+      const rgb = rgbAt(list, ih > 1 ? yy / (ih - 1) : 0);
+      for (let xx = 0; xx < iw; xx += 1) {
+        const thr = ((BAYER4[(yy & 3) * 4 + (xx & 3)] as number) + 0.5) / 16;
+        const o = (yy * iw + xx) * 4;
+        for (let k = 0; k < 3; k += 1) {
+          const v = ((rgb[k] as number) / 255) * (GRAD_LEVELS - 1);
+          const lo = Math.floor(v);
+          const q = Math.min(GRAD_LEVELS - 1, lo + (v - lo > thr ? 1 : 0));
+          img.data[o + k] = Math.round((q * 255) / (GRAD_LEVELS - 1));
+        }
+        img.data[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    gradCache.set(key, cv);
   }
+  c.drawImage(cv, Math.round(x), Math.round(y));
 }
 
-/** Isi persegi dengan pita warna dari atas ke bawah. */
+/** Isi persegi dengan gradasi ber-dither dari atas ke bawah. */
 export function vgrad(c: Ctx, from: string, to: string, x: number, y: number, w: number, h: number) {
   stepped(c, [from, to], x, y, w, h);
 }
@@ -254,7 +282,7 @@ export function starPath(c: Ctx, cx: number, cy: number, outer: number, inner: n
   c.closePath();
 }
 
-/** Langit berpita melewati warna-warna yang diberikan. */
+/** Langit ber-dither melewati warna-warna yang diberikan. */
 export function bands(c: Ctx, colors: readonly string[], y0: number, h: number) {
   stepped(c, colors, 0, y0, W, Math.ceil(h) + 1);
 }

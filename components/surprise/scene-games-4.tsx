@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rect, rrect, starPath, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { backdrop, drawArrow, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
 
 /**
  * Roket Cita-Cita (desain wisuda): game pendaratan sungguhan. Tahan layar untuk menyalakan mesin,
@@ -26,67 +27,6 @@ const STAGES: readonly Stage[] = [
 ];
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-
-function tri(c: Ctx, color: string, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) {
-  c.fillStyle = color;
-  c.beginPath();
-  c.moveTo(x1, y1);
-  c.lineTo(x2, y2);
-  c.lineTo(x3, y3);
-  c.closePath();
-  c.fill();
-}
-
-function drawRocket(c: Ctx, x: number, y: number, tilt: number, flame: number, t: number) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(tilt);
-  if (flame > 0) {
-    const len = 6 + flame * 7 + Math.sin(t * 42) * 2;
-    glow(c, "#FFB347", 0, 14, 13, 0.55 * flame);
-    tri(c, "#FF8A2B", -3.4, 11, 3.4, 11, 0, 11 + len);
-    tri(c, "#FFE680", -1.9, 11, 1.9, 11, 0, 11 + len * 0.62);
-  }
-  tri(c, "#E5487D", -5, 3, -10, 13, -5, 11);
-  tri(c, "#E5487D", 5, 3, 10, 13, 5, 11);
-  rrect(c, "#F4F1FA", -5, -9, 10, 20, 4.5);
-  rect(c, "#D5CEE6", 1.8, -8, 2.6, 18);
-  tri(c, "#E5487D", -5, -6.4, 5, -6.4, 0, -16);
-  rect(c, "#E5487D", -5, 5.2, 10, 1.7);
-  disc(c, INK, 0, -1.4, 3.4);
-  disc(c, "#2B7BB3", 0, -1.4, 2.7);
-  disc(c, "#8ED8FF", 0, -1.4, 1.9);
-  disc(c, "#FFFFFF", -0.8, -2.2, 0.7);
-  rrect(c, "#4A4060", -2.8, 10.6, 5.6, 2.2, 0.8);
-  c.restore();
-}
-
-function drawDeco(c: Ctx, st: Stage, t: number) {
-  if (st.deco === "bumi") {
-    glow(c, "#6EC3FF", 126, 56, 22, 0.35);
-    disc(c, "#3A7BD5", 126, 56, 12);
-    disc(c, "#4FAE5A", 122, 53, 4.4);
-    disc(c, "#4FAE5A", 130, 61, 3.4);
-    disc(c, "rgba(255,255,255,0.55)", 124, 60, 2.4);
-  } else if (st.deco === "cincin") {
-    disc(c, "#E8B27A", 124, 56, 10);
-    disc(c, "rgba(120,70,40,0.3)", 121, 58, 6);
-    c.strokeStyle = "#F6D9A8";
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.ellipse(124, 56, 19, 5.2, -0.35, 0, Math.PI * 2);
-    c.stroke();
-    disc(c, "#E8B27A", 124, 52.6, 4.6);
-  } else {
-    glow(c, "#FFE680", 120, 54, 26 + Math.sin(t * 2) * 2, 0.5);
-    starPath(c, 120, 54, 13, 5.6);
-    c.fillStyle = "#FFD84D";
-    c.fill();
-    c.strokeStyle = INK;
-    c.lineWidth = 1;
-    c.stroke();
-  }
-}
 
 const setupRoket: SceneSetup = (c, canvas, to, opts) => {
   const sparks: Spark[] = [];
@@ -203,62 +143,30 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
       if (r.y + BOT >= GROUND_Y) land();
     }
 
-    // langit dan hiasan
-    bands(c, st.sky, 0, GROUND_Y + 4);
-    for (let i = 0; i < 46; i += 1) {
-      const k = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7);
-      glow(c, "#FFF4E0", (i * 37) % W, (i * 23) % (GROUND_Y - 12), i % 7 === 0 ? 2.6 : 1.4, 0.25 + k * 0.5);
+    // latar diam (langit ber-dither, planet, bukit, kawah) disalin dari cache
+    c.drawImage(backdrop(st, stage, GROUND_Y), 0, 0);
+    for (let i = 0; i < 12; i += 1) {
+      if (Math.sin(t * 2.4 + i * 1.9) > 0.2) {
+        const x = (i * 71 + 13) % W;
+        const y = (i * 41 + 9) % (GROUND_Y - 30);
+        rect(c, "#FFFFFF", x - 1, y, 3, 1);
+        rect(c, "#FFFFFF", x, y - 1, 1, 3);
+      }
     }
-    drawDeco(c, st, t);
+    if (st.deco === "bintang") glow(c, "#FFE680", 120, 54, 20 + Math.sin(t * 2) * 3, 0.4);
 
-    // permukaan planet
-    c.fillStyle = st.ground[1];
-    c.beginPath();
-    c.moveTo(0, GROUND_Y + 2);
-    for (let x = 0; x <= W; x += 4) c.lineTo(x, GROUND_Y - 3 - Math.abs(Math.sin(x * 0.05 + stage)) * 5);
-    c.lineTo(W, GROUND_Y + 2);
-    c.closePath();
-    c.fill();
-    vgrad(c, st.ground[0], st.ground[1], 0, GROUND_Y, W, H - GROUND_Y);
-    for (let i = 0; i < 7; i += 1) {
-      c.fillStyle = "rgba(27,18,38,0.22)";
-      c.beginPath();
-      c.ellipse(14 + ((i * 47) % 140), GROUND_Y + 12 + ((i * 17) % 24), 7 + (i % 3) * 3, 2.2 + (i % 2), 0, 0, Math.PI * 2);
-      c.fill();
-    }
-
-    // landasan
+    // landasan dan bendera
     const half = (st.padW * a) / 2;
-    rrect(c, "#F4F1FA", st.pad - half, GROUND_Y - 1.5, half * 2, 4.5, 1.6);
-    rect(c, "#E5487D", st.pad - half, GROUND_Y - 1.5, 4, 4.5);
-    rect(c, "#E5487D", st.pad + half - 4, GROUND_Y - 1.5, 4, 4.5);
-    const blink = Math.sin(t * 6) > 0;
-    glow(c, "#FFD84D", st.pad - half + 2, GROUND_Y - 3, blink ? 5 : 2, 0.7);
-    glow(c, "#FFD84D", st.pad + half - 2, GROUND_Y - 3, blink ? 2 : 5, 0.7);
-    const fx = st.pad + half - 5;
-    rect(c, "#F4F1FA", fx, GROUND_Y - 21, 1, 20);
-    const wave = Math.sin(t * 5) * 1.2;
-    c.fillStyle = "#FF5C8A";
-    c.beginPath();
-    c.moveTo(fx + 1, GROUND_Y - 21);
-    c.quadraticCurveTo(fx + 6, GROUND_Y - 22 + wave, fx + 11, GROUND_Y - 20);
-    c.lineTo(fx + 11, GROUND_Y - 14);
-    c.quadraticCurveTo(fx + 6, GROUND_Y - 16 + wave, fx + 1, GROUND_Y - 15);
-    c.fill();
-    if (mode === "fly") {
-      const bob = Math.sin(t * 4) * 2;
-      c.save();
-      c.globalAlpha = 0.85;
-      tri(c, "#FFD84D", st.pad - 4, GROUND_Y - 36 + bob, st.pad + 4, GROUND_Y - 36 + bob, st.pad, GROUND_Y - 29 + bob);
-      c.restore();
-    }
+    drawPad(c, st.pad, half, GROUND_Y, t);
+    if (mode === "fly") drawArrow(c, st.pad, GROUND_Y - 34 + Math.round(Math.sin(t * 4) * 2));
     label(c, "LANDASAN", st.pad, GROUND_Y + 12, "#FFFFFF", 5.5);
 
-    if (mode !== "crash") drawRocket(c, r.x, r.y, clamp(r.vx / 60, -0.35, 0.35), mode === "fly" ? flame : 0, t);
+    if (mode !== "crash") drawRocketPx(c, r.x, r.y + BOT, clamp(r.vx / 60, -0.35, 0.35), mode === "fly" ? flame : 0, t);
     drawSparks(c, sparks);
 
     // papan bahan bakar (kiri) dan laju (kanan)
-    rrect(c, "rgba(27,18,38,0.75)", 5, 24, 11, 70, 3);
+    rect(c, "#5CC8FF", 4, 23, 13, 72);
+    rect(c, "#102040", 5, 24, 11, 70);
     const lit = Math.ceil(r.fuel * 10 - 0.001);
     for (let i = 0; i < 10; i += 1) {
       const on = 9 - i < lit;

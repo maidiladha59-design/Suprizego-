@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { displayFont, INK } from "@/components/surprise/scene-kit";
+import { BAYER4, displayFont, INK } from "@/components/surprise/scene-kit";
 import { BalonKejutan, Atap, Halte, Jendela, KadoBertumpuk, KeretaPesta, KotakPos, KueMalam, Lampion, Loker, Lorong, PinataPesta, TamanLampu, ToplesPermen } from "@/components/landing/design-art-a";
 import { Bianglala, BeruangTambal, BungaLayu, HujanReda, JembatanDamai, KotakCincin, MangkukEmas, Mercusuar, PayungBersama, PerahuKertas, PiknikSenja, RasiKita, RumahKita, TeplesKenangan } from "@/components/landing/design-art-b";
 import { BolaSalju, GerbangKampus, GulunganIjazah, HariToga, KotakSuratMerahMuda, LenteraRindu, Loteng, MerahPutih, PanggungSelamat, PapanTulis, PerpusTerakhir, PestaSahabat, PialaJuara, RoketCita, TamanIbu } from "@/components/landing/design-art-c";
@@ -57,11 +57,11 @@ export function hasDesignArt(id: string) {
   return id in ART;
 }
 
-/** Ukuran gambar piksel (sumber vektor 300 x 360 dibagi 3) dan jumlah tingkat warna per kanal. */
-const SCALE = 3;
-const PW = 100;
-const PH = 120;
-const LEVELS = 6;
+/** Ukuran gambar piksel (sumber vektor 300 x 360 dibagi 2,5) dan jumlah tingkat warna per kanal. */
+const SCALE = 2.5;
+const PW = 120;
+const PH = 144;
+const LEVELS = 10;
 
 const cache = new Map<string, string>();
 
@@ -110,13 +110,21 @@ async function pixelate(svg: SVGSVGElement): Promise<string> {
   c.imageSmoothingQuality = "high";
   c.drawImage(big, 0, 0, PW, PH);
 
-  // warna dikurangi supaya tampak seperti palet game lama
+  // palet dikurangi dengan dither berpola (Bayer), seperti gambar game lama
   const data = c.getImageData(0, 0, PW, PH);
   const px = data.data;
-  const step = 255 / (LEVELS - 1);
-  for (let i = 0; i < px.length; i += 4) {
-    for (let k = 0; k < 3; k += 1) px[i + k] = Math.round((px[i + k] as number) / step) * step;
-    px[i + 3] = 255;
+  for (let yy = 0; yy < PH; yy += 1) {
+    for (let xx = 0; xx < PW; xx += 1) {
+      const thr = ((BAYER4[(yy & 3) * 4 + (xx & 3)] as number) + 0.5) / 16;
+      const o = (yy * PW + xx) * 4;
+      for (let k = 0; k < 3; k += 1) {
+        const v = ((px[o + k] as number) / 255) * (LEVELS - 1);
+        const lo = Math.floor(v);
+        const q = Math.min(LEVELS - 1, lo + (v - lo > thr ? 1 : 0));
+        px[o + k] = Math.round((q * 255) / (LEVELS - 1));
+      }
+      px[o + 3] = 255;
+    }
   }
   c.putImageData(data, 0, 0);
 
