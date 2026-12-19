@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { sfx } from "@/lib/scene-sound";
 import { pixelTheme } from "@/lib/pixel-themes";
+import { chibi } from "@/components/surprise/scene-chibi";
+import { ceremonyStage } from "@/components/surprise/scene-toga";
+import { drawCap } from "@/components/surprise/scene-toga-art";
 import { FinalLanding } from "@/components/surprise/scene-final-landing";
 import { INK, H, bands, burst, disc, drawSparks, label, loop, rect, SceneCanvas, captionBus, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
@@ -15,6 +18,7 @@ export function hasFinale(kind: string) {
   return FINALES.includes(kind);
 }
 
+const ROOM_FEET = 160;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Topi toga besar, titik (0,0) = tengah papan; digambar dengan transform supaya bisa berputar. */
@@ -55,7 +59,8 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
   const tr = t;
   const sparks: Spark[] = [];
   let tassel = 1;
-  let phase: "tassel" | "throw" | "fly" = "tassel";
+  let phase: "tassel" | "zoom" | "throw" | "fly" = "tassel";
+  let zoomAt = 0;
   let dragging = false;
   let y0: number | null = null;
   let capY = 0;
@@ -79,9 +84,10 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
       if (tassel <= -0.95) {
         tassel = -1;
         dragging = false;
-        phase = "throw";
+        phase = "zoom";
+        zoomAt = t0;
         flipped = t0;
-        setCaption(`${t("Siap lempar toga bareng aku?")}\n${t("Geser topi toga cepat ke atas ↑")}`);
+        setCaption(`${t("Tanda resmi sudah lulus")}\n${t("Kita kembali ke ruang wisuda…")}`);
         sfx("ting");
         burst(sparks, 80, 100, ["#FFD24A", "#FFFFFF", "#FF8FB8"], 30, 80, 130);
       }
@@ -102,9 +108,7 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
   canvas.addEventListener("pointermove", move);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) canvas.addEventListener(ev, up);
 
-  const stop = loop((dt, t) => {
-    t0 = t;
-    stepSparks(sparks, dt);
+  const drawClose = (t: number) => {
     bands(c, ["#1B1030", "#241540"], 0, H);
     for (let r = 120; r > 20; r -= 24) disc(c, r > 90 ? "#2D1B4E" : r > 66 ? "#3A2560" : r > 42 ? "#4A2F72" : "#5A3A82", 80, 118, r);
     // badan: jubah dengan selempang emas
@@ -132,33 +136,55 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
     rect(c, INK, 74, 122, 12, 2);
     // topi
     const bob = Math.sin(t * 2) * 0.6;
-    if (phase !== "fly") {
-      c.save();
-      c.translate(80, 66 + bob);
-      bigCap(c, tassel);
-      c.restore();
-    } else {
-      capVy += 260 * dt;
-      capY += capVy * dt;
-      spin += dt * 9;
-      const k = clamp(1 + capY / 260, 0.25, 1);
-      c.save();
-      c.translate(80 + Math.sin(spin * 0.5) * 6, 66 + capY);
-      c.rotate(Math.sin(spin) * 0.35);
-      c.scale(k, k);
-      bigCap(c, -1);
-      c.restore();
-      if (Math.floor(t * 20) % 3 === 0 && capY > -300) burst(sparks, 80, 66 + capY, ["#FFD24A", "#FFFFFF", "#FF8FB8", "#5CC8FF"], 3, 50, 80);
-      label(c, tr("SELAMAT WISUDA!"), 80, 150, "#FFF4E0", 9);
-    }
-    drawSparks(c, sparks);
+    c.save();
+    c.translate(80, 66 + bob);
+    bigCap(c, tassel);
+    c.restore();
     if (phase === "tassel") {
       const hx = Math.round(80 + tassel * 38 + Math.sin(t * 4) * 3);
       rect(c, "#FFFFFF", hx - 1, 98, 3, 8);
+    }
+  };
+
+  const stop = loop((dt, t) => {
+    t0 = t;
+    stepSparks(sparks, dt);
+    if (phase === "tassel") {
+      drawClose(t);
+      drawSparks(c, sparks);
+      return;
+    }
+    // ruang wisuda (kamera sudah mundur)
+    c.drawImage(ceremonyStage(), 0, 0);
+    const hat = phase === "fly" ? "none" : "toga";
+    chibi(c, 80, ROOM_FEET, 2, { shirt: "#1B1A3A", pants: "#1B1A3A", hair: "#2A1B3D", hat, pose: phase === "fly" ? "cheer" : "stand", step: 0, mouth: phase === "fly" ? "open" : "smile" });
+    if (phase === "fly") {
+      capVy += 260 * dt;
+      capY += capVy * dt;
+      spin += dt * 9;
+      drawCap(c, 80 + Math.sin(spin * 0.5) * 6, ROOM_FEET - 46 + capY, spin);
+      if (Math.floor(t * 20) % 3 === 0 && capY > -300) burst(sparks, 80, ROOM_FEET - 46 + capY, ["#FFD24A", "#FFFFFF", "#FF8FB8", "#5CC8FF"], 3, 50, 80);
+      label(c, tr("SELAMAT WISUDA!"), 80, 20, "#FFF4E0", 9);
+    }
+    if (phase === "zoom") {
+      const p = clamp((t - zoomAt) / 1.3, 0, 1);
+      c.save();
+      c.globalAlpha = 1 - p;
+      c.translate(80, 118);
+      const k = 1 - 0.8 * p;
+      c.scale(k, k);
+      c.translate(-80, -118);
+      drawClose(t);
+      c.restore();
+      if (p >= 1) {
+        phase = "throw";
+        setCaption(`${tr("Siap lempar toga bareng aku?")}\n${tr("Geser topi toga cepat ke atas ↑")}`);
+      }
     } else if (phase === "throw") {
-      const ay = 50 - Math.round((t * 8) % 8);
+      const ay = 90 - Math.round((t * 8) % 8);
       [7, 5, 3, 1].forEach((w, i) => rect(c, "#FFFFFF", 80 - Math.floor(w / 2), ay + i, w, 1));
     }
+    drawSparks(c, sparks);
   });
 
   return () => {

@@ -45,7 +45,7 @@ export function memoryArt(c: Ctx, x: number, y: number, w: number, h: number) {
   }
 }
 
-function ceremonyStage(): HTMLCanvasElement {
+export function ceremonyStage(): HTMLCanvasElement {
   if (stageCv) return stageCv;
   const e = document.createElement("canvas");
   e.width = W;
