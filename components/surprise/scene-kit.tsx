@@ -208,7 +208,27 @@ export function rect(c: Ctx, color: string, x: number, y: number, w: number, h: 
   c.fillStyle = tint(color);
   const x0 = Math.round(x);
   const y0 = Math.round(y);
-  c.fillRect(x0, y0, Math.max(Math.round(x + w) - x0, 1), Math.max(Math.round(y + h) - y0, 1));
+  const rw = Math.max(Math.round(x + w) - x0, 1);
+  const rh = Math.max(Math.round(y + h) - y0, 1);
+  c.fillRect(x0, y0, rw, rh);
+  shade(c, color, x0, y0, rw, rh, 0);
+}
+
+/** Revision 168: kilau satu baris di tepi atas dan bayangan satu baris di tepi bawah tiap objek berukuran sedang, supaya tampak bervolume (bukan datar). */
+function shade(c: Ctx, color: string, x: number, y: number, w: number, h: number, n: number) {
+  if (w < 5 || h < 5 || w > 100 || h > 110) return;
+  const k = color.toLowerCase();
+  if (k.startsWith("rgba") || k.startsWith("rgb(") || k === INK || k === "#000" || k === "#000000" || k.startsWith("#1b12") || k.startsWith("#0")) return;
+  c.fillStyle = "rgba(255,255,255,0.17)";
+  c.fillRect(x + n, y, w - n * 2, 1);
+  c.fillStyle = "rgba(20,8,40,0.24)";
+  c.fillRect(x + n, y + h - 1, w - n * 2, 1);
+  if (w >= 9 && h >= 9) {
+    c.fillStyle = "rgba(255,255,255,0.09)";
+    c.fillRect(x, y + n + 1, 1, h - n * 2 - 2);
+    c.fillStyle = "rgba(20,8,40,0.12)";
+    c.fillRect(x + w - 1, y + n + 1, 1, h - n * 2 - 2);
+  }
 }
 
 /** Persegi panjang dengan sudut dipotong satu atau dua piksel (gaya 8-bit). */
@@ -222,10 +242,12 @@ export function rrect(c: Ctx, color: string, x: number, y: number, w: number, h:
   const n = Math.min(r >= 6 ? 2 : r >= 2 ? 1 : 0, Math.floor(Math.min(rw, rh) / 2));
   if (n === 0) {
     c.fillRect(x0, y0, rw, rh);
+    shade(c, color, x0, y0, rw, rh, 0);
     return;
   }
   c.fillRect(x0 + n, y0, rw - n * 2, rh);
   c.fillRect(x0, y0 + n, rw, rh - n * 2);
+  shade(c, color, x0, y0, rw, rh, n);
 }
 
 const gradCache = new Map<string, HTMLCanvasElement>();
@@ -654,6 +676,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
   const dy = native ? 0 : DY;
   const ref = useRef<HTMLCanvasElement>(null);
   const ambRef = useRef<HTMLCanvasElement>(null);
+  const bloomRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<SceneFx | null>(useContext(SceneFxContext));
   const opts = useRef({ onWin, theme, code });
   useEffect(() => {
@@ -681,6 +704,21 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
           if (!topState.own) autoTop(canvas, c, dy);
         }, false);
     const cleanup = setup(c, canvas, to, opts);
+    // Revision 168: cahaya lembut (bloom): salinan kecil adegan diperbesar halus lalu dicampur 'screen' di atas adegan
+    const bl = bloomRef.current;
+    const bc = bl?.getContext("2d");
+    let bn = 0;
+    const stopBloom = bl && bc ? loop(() => {
+          bn += 1;
+          if (bn % 2) return;
+          try {
+            bc.filter = "brightness(1.15) contrast(1.9) saturate(1.3)";
+          } catch {
+            /* filter tidak didukung */
+          }
+          bc.clearRect(0, 0, bl.width, bl.height);
+          bc.drawImage(canvas, 0, 0, bl.width, bl.height);
+        }, false) : () => {};
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current, h, dy) : () => {};
     // Revision 147: bila ukuran layar baru siap (jendela demo, animasi buka), tajamkan ulang kanvas agar tidak blur
@@ -705,6 +743,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
       canvas.removeEventListener("pointermove", block);
       ro?.disconnect();
       stopExt();
+      stopBloom();
       stopAmb();
       cleanup();
     };
@@ -728,6 +767,14 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
           aria-hidden="true"
           style={{ touchAction: "none", imageRendering: "pixelated" }}
           className="pointer-events-none absolute inset-0 block size-full"
+        />
+        <canvas
+          ref={bloomRef}
+          width={40}
+          height={Math.round(TH / 4)}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block size-full"
+          style={{ mixBlendMode: "screen", opacity: 0.5 }}
         />
         {/* Vinyet lembut seperti thumbnail galeri */}
         <div
