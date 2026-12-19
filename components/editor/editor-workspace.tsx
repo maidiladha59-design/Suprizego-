@@ -775,6 +775,12 @@ export function EditorWorkspace({
   /** Urutan tampil per langkah (blok yang DOM-nya lebih awal dipindah ke bawah lewat CSS order). */
   const late = wizard && (wizStep === 2 || wizStep === 3) ? { order: 5 } : undefined;
   const first = wizard && wizStep === 4 ? { order: -1 } : undefined;
+  const previewPhotos: PreviewPhoto[] = photos.flatMap((photo) =>
+    photo.status === "ready" && photo.url
+      ? [{ id: photo.id, url: photo.url, caption: photo.caption }]
+      : [],
+  );
+
   const previewSteps = buildFlowSteps({
     photo: previewPhotos.length > 0,
     story: draft.story.some((item) => item.trim()),
@@ -798,12 +804,6 @@ export function EditorWorkspace({
     setWizStep(Math.max(1, Math.min(4, n)));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  const previewPhotos: PreviewPhoto[] = photos.flatMap((photo) =>
-    photo.status === "ready" && photo.url
-      ? [{ id: photo.id, url: photo.url, caption: photo.caption }]
-      : [],
-  );
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-7 px-4 pt-8 pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_380px]">
