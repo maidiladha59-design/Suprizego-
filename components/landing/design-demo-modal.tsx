@@ -11,6 +11,7 @@ import { pixelTheme } from "@/lib/pixel-themes";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
 import { isSceneKind } from "@/lib/scene-story";
+import { SceneFinale, hasFinale } from "@/components/surprise/scene-finale";
 
 const identity = (text: string) => text;
 
@@ -22,6 +23,10 @@ function buildHref(item: GalleryItem) {
 
 function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
   const noop = () => {};
+  const [played, setPlayed] = useState(false);
+  if (PIXEL_KINDS.includes(item.opener) && played && hasFinale(item.opener)) {
+    return <SceneFinale kind={item.opener} t={identity} onDone={onDone} />;
+  }
   if (PIXEL_KINDS.includes(item.opener)) {
     return (
       <PixelGame
@@ -31,7 +36,7 @@ function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
         recipient="Dinda"
         t={identity}
         onTap={noop}
-        onDone={onDone}
+        onDone={hasFinale(item.opener) ? () => setPlayed(true) : onDone}
         hideSound
       />
     );

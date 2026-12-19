@@ -128,8 +128,8 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
     ],
   },
   toga: {
-    title: ["LEMPAR", "TOGA"],
-    hint: "Ketuk di bawah balon: wisudawan berlari dan melempar topinya. Pecahkan 3 balon!",
+    title: ["HARI", "TOGA"],
+    hint: "Tarik tali tirai, antar wisudawan ke tiap sorotan sampai meja hakim, lalu tarik layar proyektor.",
     pet: "dog",
     noteLabel: "Sorotan",
     back: "Lanjut jalan",

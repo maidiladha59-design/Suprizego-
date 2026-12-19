@@ -15,6 +15,7 @@ import { EnvelopePage } from "@/components/ui/envelope-page";
 import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pixel-game";
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { normalizeOpener } from "@/lib/openers";
+import { SceneFinale, hasFinale } from "@/components/surprise/scene-finale";
 import { getSceneStory, isSceneKind, storyNotesFor, type Pet, type SceneKind } from "@/lib/scene-story";
 import { ScenePhotos } from "@/components/surprise/scene-photos";
 import { SceneQuestion } from "@/components/surprise/scene-question";
@@ -192,13 +193,16 @@ export function SurpriseReader({
   );
   const hasGames = playableGames.length > 0;
   const reasons = (page.reasons ?? []).map((item) => item.trim()).filter(Boolean);
+  // Game adegan: setelah mendarat/menang langsung ke foto kenangan (tanpa halaman sapaan di antaranya).
+  const [landed, setLanded] = useState(false);
+  const sceneOpener = isSceneKind(normalizeOpener(page.opener));
   const steps = buildFlowSteps({
     photo: page.photoUrls.length > 0,
     story: Boolean(page.story?.trim()),
     reasons: reasons.length > 0,
     voice: Boolean(page.voiceUrl),
     games: hasGames,
-  });
+  }).filter((id) => !(sceneOpener && id === "greeting"));
   const { activeId: activeStep, runId, next, restart } = useFlowController(steps);
   const progress = steps.indexOf(activeStep) + 1;
   // Mode tiap halaman: amplop selalu siang, sisanya mengikuti pilihan.
@@ -516,7 +520,11 @@ export function SurpriseReader({
             <VoiceStep voiceUrl={page.voiceUrl} sender={sender} onContinue={next} />
           ) : null}
 
-          {activeStep === "letter" ? (
+          {activeStep === "letter" && hasFinale(normalizeOpener(page.opener)) && !landed ? (
+            <SceneFinale kind={normalizeOpener(page.opener)} t={t} onDone={() => setLanded(true)} />
+          ) : null}
+
+          {activeStep === "letter" && !(hasFinale(normalizeOpener(page.opener)) && !landed) ? (
             <LetterStep
               letter={page.letter}
               recipient={recipient}

@@ -36,7 +36,7 @@ const TITLE: Record<PixelKind, [string, string]> = {
   pinata: ["Pukul Piñata", "Ayun tongkat saat piñata lewat."],
   kelereng: ["Jentik Kelereng", "Jentik kelereng ke toples hati."],
   siram: ["Siram Bunga Layu", "Tuang air sampai bunga mekar lagi."],
-  toga: ["Lempar Toga", "Lempar topi, pecahkan balon."],
+  toga: ["Hari Toga", "Tarik tirai, berjalan ke meja hakim, lempar topi."],
 };
 
 type GameProps = { onWin: () => void; t: (text: string) => string; theme: PixelTheme };

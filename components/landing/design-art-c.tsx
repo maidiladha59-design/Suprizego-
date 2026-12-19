@@ -8,23 +8,40 @@ const Cap = ({ x, y, r = 0, s = 1 }: { x: number; y: number; r?: number; s?: num
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}><path d="M-22 0L0 -11L22 0L0 11z" fill="#1b1a3a" /><path d="M-12 6v10Q0 22 12 16V6L0 11z" fill="#2a2a5a" /><path d="M0 0L18 5v14" stroke="#ffd24a" strokeWidth="2" fill="none" /><circle cx="18" cy="20" r="2.5" fill="#ffd24a" /></g>
 );
 
-/** Wisuda: tujuh adegan berbeda. */
+/** Wisuda: tujuh adegan berbeda. Hari Toga = panggung seremoni (tirai, spanduk, meja hakim, layar proyektor), sama dengan game-nya. */
 export function HariToga() {
   return (
-    <Frame id="toga" top="#3a0a1a" mid="#6a1228" bottom="#2a0a20">
-      <rect x="0" y="0" width="52" height={H} fill="#b8182e" /><rect x="248" y="0" width="52" height={H} fill="#b8182e" />
-      {[0, 1, 2, 3].map((i) => <path key={i} d={`M${10 + i * 11} 0v${H}`} stroke="#7a0e20" strokeWidth="3" />)}
-      {[0, 1, 2, 3].map((i) => <path key={i} d={`M${254 + i * 11} 0v${H}`} stroke="#7a0e20" strokeWidth="3" />)}
-      <rect x="58" y="22" width="184" height="26" fill="#e5487d" /><text x="150" y="41" textAnchor="middle" fontSize="13" fontFamily="var(--font-display), Impact, sans-serif" fill="#fff4e0">SELAMAT WISUDA</text>
-      <rect x="78" y="58" width="144" height="116" fill="#fff4e0" /><rect x="84" y="64" width="132" height="104" fill="#ffd0e0" />
-      <path d="M84 150q40 -34 80 -6t52 -22v46H84z" fill="#7ad07a" /><circle cx="176" cy="96" r="22" fill="#fff2b0" />
-      <Person x={130} y={140} shirt="#1b1a3a" s={0.7} /><Person x={152} y={142} shirt="#e5487d" s={0.7} />
-      <Glow x={150} y={250} r={110} c="#ffe8a0" o={0.5} /><path d="M110 360L150 178L190 360z" fill="#ffe8a0" opacity="0.22" />
-      <Ground y={300} a="#3a1a2a" b="#5a2a3a" />
-      {[[70, 236, "#5cc8ff"], [230, 226, "#ffd24a"], [100, 270, "#7cffb2"], [204, 268, "#ff9ec0"]].map(([x, y, c], i) => <g key={i}><path d={`M${x} ${Number(y) + 14}v50`} stroke="#fff" strokeWidth="1" opacity="0.7" /><ellipse cx={x as number} cy={y as number} rx="9" ry="12" fill={c as string} /></g>)}
-      <Cap x={150} y={210} r={-18} s={1.5} /><Cap x={200} y={176} r={22} s={1} /><Cap x={96} y={186} r={-30} s={0.9} />
-      <Person x={150} y={286} shirt="#1b1a3a" s={1.1} />
-      <Title lines={["HARI TOGA"]} y={330} c="#ffe08a" size={28} />
+    <Frame id="toga" top="#0f1233" mid="#1f2660" bottom="#161b48">
+      {/* tirai samping + kain atas */}
+      <rect x="0" y="0" width="40" height={H} fill="#b01630" /><rect x="260" y="0" width="40" height={H} fill="#b01630" />
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${6 + i * 8} 0v${H}`} stroke="#7a0e20" strokeWidth="3" />)}
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${262 + i * 8} 0v${H}`} stroke="#7a0e20" strokeWidth="3" />)}
+      <rect x="0" y="0" width={W} height="24" fill="#b8182e" /><rect x="0" y="24" width={W} height="4" fill="#ffd24a" />
+      {/* spanduk marun */}
+      {[52, 214].map((x) => <g key={x}><rect x={x} y="34" width="40" height="112" fill="#7a1230" /><rect x={x} y="34" width="40" height="6" fill="#c9a24a" /><circle cx={x + 20} cy="82" r="13" fill="#c9a24a" /><circle cx={x + 20} cy="82" r="7" fill="#7a1230" /><rect x={x + 18} y="70" width="4" height="24" fill="#c9a24a" /></g>)}
+      {/* layar proyektor dengan foto kenangan */}
+      <rect x="96" y="44" width="108" height="6" fill="#888aa0" />
+      <rect x="100" y="50" width="100" height="78" fill="#1b1226" /><rect x="103" y="53" width="94" height="72" fill="#ff8e5e" />
+      <rect x="103" y="53" width="94" height="24" fill="#ff6a3d" /><rect x="103" y="77" width="94" height="22" fill="#ff93be" />
+      <circle cx="172" cy="78" r="13" fill="#fff2b0" /><path d="M103 125v-14q24 -16 48 -4t46 -8v26z" fill="#8fd13a" />
+      <rect x="126" y="100" width="10" height="20" fill="#1b1a3a" /><rect x="140" y="104" width="9" height="16" fill="#e5487d" />
+      {/* lampu gantung + sorotan */}
+      <path d="M150 28v14" stroke="#1b1226" strokeWidth="3" /><circle cx="150" cy="48" r="6" fill="#ffd98a" />
+      <path d="M144 30L110 296H190L156 30z" fill="#fff8dc" opacity="0.14" />
+      {/* meja hakim + hakim */}
+      <rect x="212" y="214" width="62" height="70" fill="#1b1226" /><rect x="215" y="217" width="56" height="64" fill="#8a5a32" /><rect x="215" y="217" width="56" height="7" fill="#6a4222" />
+      <circle cx="243" cy="252" r="11" fill="#e0b050" /><circle cx="243" cy="252" r="6" fill="#8a5a32" />
+      <rect x="228" y="176" width="32" height="40" fill="#7a1230" /><rect x="242" y="176" width="6" height="40" fill="#c9a24a" />
+      <rect x="232" y="152" width="24" height="24" fill="#f1c9a5" /><rect x="232" y="150" width="24" height="7" fill="#1b1226" />
+      {/* lantai kayu + tanda sorotan */}
+      <Ground y={282} a="#6a3c32" b="#4a2620" />
+      {[0, 1, 2].map((k) => <g key={k} stroke="#ffd24a" strokeWidth="3"><path d={`M${74 + k * 44} 312l12 12M${86 + k * 44} 312l-12 12`} /></g>)}
+      <Person x={72} y={294} shirt="#1b1a3a" s={1.25} />
+      <Cap x={72} y={247} s={0.8} />
+      {/* lampu depan + penonton */}
+      <rect x="0" y="336" width={W} height="24" fill="#1b1226" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => <circle key={i} cx={20 + i * 43} cy="356" r="18" fill="#2a1a34" />)}
+      <Title lines={["HARI TOGA"]} y={324} c="#ffe08a" size={26} />
     </Frame>
   );
 }

@@ -1,18 +1,17 @@
-import { getSceneStory, isSceneKind, sceneSecret, storyNotesFor } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, storyNotesFor } from "@/lib/scene-story";
 
 /** Alur bikin khusus game: menunjukkan urutan yang akan dialami penerima, beda dari versi amplop dan beda tiap tema. */
 export function SceneFlowCard({ opener, reasons, moment }: { opener: string; reasons: readonly string[]; moment: string }) {
   if (!isSceneKind(opener)) return null;
   const story = getSceneStory(opener, moment);
-  const secret = sceneSecret(moment);
   const count = storyNotesFor(story, "", reasons).length;
   const own = reasons.some((item) => item.trim());
   const steps = [
-    [secret.pull, `Layar judul ${story.title.join(" ")} muncul, penerima menarik amplopnya.`],
+    ["Pembuka game", `Layar judul ${story.title.join(" ")} muncul, penerima menyelesaikan pembuka khas game.`],
     ["Main game", story.hint],
-    [`Baca ${count} ${story.noteLabel.toLowerCase()}`, own ? "Isinya diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan tema ini. Tulis kolom Alasan untuk menggantinya."],
-    [secret.title, secret.drag + "."],
-    ["Surat, foto, dan pertanyaan", "Lanjut ke isi suratmu seperti biasa."],
+    [`${story.noteLabel} tiap tahap`, own ? "Kata di tiap tahap/pendaratan diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan tema ini. Tulis kolom Alasan untuk menggantinya."],
+    ["Foto kenangan", "Tahap terakhir selesai, langsung lanjut ke foto-fotomu."],
+    ["Surat dan kartu kenangan", "Lanjut ke isi suratmu, lalu kartu kenangan di akhir."],
   ] as const;
   return (
     <div className="mt-4 rounded-2xl border-[3px] border-ink bg-ink p-3 text-paper">

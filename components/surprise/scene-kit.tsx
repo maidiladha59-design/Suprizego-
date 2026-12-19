@@ -29,6 +29,12 @@ export function reportStep(n: number, total: number, resume?: () => void, back?:
   return stepBus.handler ? stepBus.handler(n, total, resume, back) : false;
 }
 
+/** Keterangan di bawah kanvas yang mengikuti langkah game. withName = awali dengan "Untuk {nama}". */
+export const captionBus: { handler: ((text: string, withName?: boolean) => void) | null } = { handler: null };
+export function setCaption(text: string, withName = false) {
+  captionBus.handler?.(text, withName);
+}
+
 /** Menyiapkan kanvas piksel: ukuran internal = ukuran logis, diperbesar tanpa penghalusan. */
 export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q = Q) {
   canvas.width = w * q;
