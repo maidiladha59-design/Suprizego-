@@ -10,7 +10,10 @@ import { type GalleryItem } from "@/lib/gallery";
 import { pixelTheme } from "@/lib/pixel-themes";
 import { isMuted, setMuted } from "@/lib/pixel-sound";
 import { playSfx } from "@/lib/sfx";
-import { isSceneKind } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, storyNotesFor, type SceneKind } from "@/lib/scene-story";
+import { ScenePhotos } from "@/components/surprise/scene-photos";
+import { LetterStep } from "@/components/surprise/reader-steps";
+import { ClosingStep } from "@/components/surprise/surprise-reader";
 import { SceneFinale, hasFinale } from "@/components/surprise/scene-finale";
 
 const identity = (text: string) => text;
@@ -21,11 +24,64 @@ function buildHref(item: GalleryItem) {
   return `/buat/${item.moment}?${query.toString()}`;
 }
 
-function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
+/** Contoh isi yang "ditarik" pengirim: foto kenangan dan surat penutup. */
+const DEMO_PHOTOS = [
+  { id: "d1", url: "/demo/pantai.svg", caption: "Sore di pantai" },
+  { id: "d2", url: "/demo/halte.svg", caption: "Hujan di halte" },
+  { id: "d3", url: "/demo/bukit.svg", caption: "Naik ke bukit" },
+];
+const DEMO_LETTER = "Dinda, terima kasih sudah memainkan sampai sini.\n\nIni contoh surat dari pengirim. Di halaman aslimu, isinya tulisanmu sendiri.\n\n— Raka";
+
+/** Urutan demo game piksel sama seperti penerima asli: game, foto (geser), penutup, surat, lalu kartu kenangan. */
+type DemoPhase = "game" | "photos" | "finale" | "letter" | "card";
+
+function Stage({ item, onDone, onRestart }: { item: GalleryItem; onDone: () => void; onRestart: () => void }) {
   const noop = () => {};
-  const [played, setPlayed] = useState(false);
-  if (PIXEL_KINDS.includes(item.opener) && played && hasFinale(item.opener)) {
-    return <SceneFinale kind={item.opener} t={identity} onDone={onDone} />;
+  const [phase, setPhase] = useState<DemoPhase>("game");
+  if (PIXEL_KINDS.includes(item.opener) && phase === "photos") {
+    return (
+      <ScenePhotos
+        photos={DEMO_PHOTOS}
+        label="Foto"
+        hint="geser"
+        next="Lanjut"
+        onContinue={() => setPhase(hasFinale(item.opener) ? "finale" : "letter")}
+      />
+    );
+  }
+  if (PIXEL_KINDS.includes(item.opener) && phase === "finale") {
+    return <SceneFinale kind={item.opener} t={identity} onDone={() => setPhase("letter")} />;
+  }
+  if (PIXEL_KINDS.includes(item.opener) && phase === "letter") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-6">
+        <LetterStep letter={DEMO_LETTER} recipient="Dinda" sender="Raka" onContinue={() => setPhase("card")} />
+      </div>
+    );
+  }
+  if (PIXEL_KINDS.includes(item.opener) && phase === "card") {
+    const story = isSceneKind(item.opener) ? getSceneStory(item.opener as SceneKind, item.moment, item.themeDay ?? null) : null;
+    return (
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-6">
+        <ClosingStep
+          recipient="Dinda"
+          sender="Raka"
+          momentLabel="Kejutan"
+          cardColors={{ background: pixelTheme(item.moment, item.themeDay ?? null).color, accent: "#FF5C8A", accentSoft: "#FFC857", surface: "#FFF4E0" }}
+          isExample
+          refCode={null}
+          onRestart={onRestart}
+          photoUrls={DEMO_PHOTOS.map((photo) => photo.url)}
+          message={DEMO_LETTER}
+          senderSignatureUrl={null}
+          answerLabel={null}
+          chips={[]}
+          scenePet={story?.pet ?? null}
+          moment={item.moment}
+          chatNotes={story ? storyNotesFor(story, "Dinda") : []}
+        />
+      </div>
+    );
   }
   if (PIXEL_KINDS.includes(item.opener)) {
     return (
@@ -36,7 +92,7 @@ function Stage({ item, onDone }: { item: GalleryItem; onDone: () => void }) {
         recipient="Dinda"
         t={identity}
         onTap={noop}
-        onDone={hasFinale(item.opener) ? () => setPlayed(true) : onDone}
+        onDone={() => setPhase("photos")}
         hideSound
       />
     );
@@ -172,7 +228,7 @@ export function DesignDemoModal({
             <SpeakerIcon muted={muted} className="size-5" />
           </button>
           <div className={`relative flex min-h-0 flex-1 flex-col ${isSceneKind(item.opener) ? "" : "pt-1"}`}>
-            <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} />
+            <Stage key={`${item.id}-${runKey}`} item={item} onDone={() => setDone(true)} onRestart={restart} />
             {done ? (
               <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-ink/85 p-6 text-center text-paper">
                 <p className="font-display text-2xl uppercase">Itu pembukanya!</p>

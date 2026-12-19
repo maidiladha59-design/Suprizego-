@@ -814,7 +814,7 @@ function BirthdayCandles() {
   );
 }
 
-function ClosingStep({
+export function ClosingStep({
   recipient,
   sender,
   momentLabel,

@@ -17,7 +17,8 @@ import type { PreviewPhoto } from "@/components/editor/photo-reader";
 import { REASON_TITLES } from "@/lib/reader";
 import { ReasonsSection } from "@/components/editor/reasons-section";
 import { SceneFlowCard } from "@/components/editor/scene-flow-card";
-import { isSceneKind } from "@/lib/scene-story";
+import { getSceneStory, isSceneKind, storyNotesFor } from "@/lib/scene-story";
+import { sceneEditorLabels } from "@/lib/scene-editor-labels";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
 import { SenderSignature } from "@/components/editor/sender-signature";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
@@ -745,11 +746,15 @@ export function EditorWorkspace({
 
   const wizard = isSceneKind(normalizeOpener(draft.opener));
   /** Alur bikin game piksel (7 langkah) mengikuti urutan yang dialami penerima di dalam game. Amplop tetap satu halaman. */
-  const wizTitles = ["Pilih game", "Untuk siapa", "Kata tiap langkah", "Foto kenangan", "Surat & pesan", "Tampilan & musik", "Paket & selesai"];
+  const openerNow = normalizeOpener(draft.opener);
+  const sceneNow = isSceneKind(openerNow) ? openerNow : null;
+  const storyNow = sceneNow ? getSceneStory(sceneNow, moment.id, draft.specialDay) : null;
+  const gameLabels = sceneNow && storyNow ? sceneEditorLabels(sceneNow, storyNow.notes.length) : null;
+  const wizTitles = ["Pilih game", "Untuk siapa", gameLabels ? gameLabels.heading : "Kata tiap langkah", "Foto kenangan", "Surat & pesan", "Tampilan & musik", "Paket & selesai"];
   const wizHints = [
     "Pilih game yang akan dimainkan penerima. Lihat alurnya di bawah.",
     "Siapa pengirim dan penerimanya, plus pengaturan khusus game (mis. kode brankas).",
-    "Kata dari kamu yang muncul di tiap langkah permainan, satu per satu, lalu terkumpul.",
+    gameLabels ? gameLabels.hint : "Kata dari kamu yang muncul di tiap langkah permainan, satu per satu, lalu terkumpul.",
     "Foto yang muncul setelah game selesai. Penerima bisa menggesernya satu per satu.",
     "Surat dan pesan penutup. Muncul setelah penutup game, sebelum kartu kenangan.",
     "Tampilan, musik, dan pengaturan tambahan.",
@@ -828,7 +833,7 @@ export function EditorWorkspace({
               </h2>
             </div>
 
-            <div className={`mt-5${only(1)}`}>
+            <div className={`mt-5${only(1)}${openerNow === "amplop" ? " hidden" : ""}`}>
               <GamePicker moment={moment.id} value={normalizeOpener(draft.opener)} onChange={(id) => update("opener", id)} />
             </div>
 
@@ -1178,9 +1183,11 @@ export function EditorWorkspace({
 
           <div className={only(3).trim()}>
           <ReasonsSection
-            title={REASON_TITLES[moment.id]}
-            values={draft.reasons}
-            examples={REASON_EXAMPLES[moment.id]}
+            title={gameLabels ? gameLabels.heading : REASON_TITLES[moment.id]}
+            subtitle={gameLabels ? "Boleh dikosongkan; kolom kosong memakai kalimat bawaan game ini." : undefined}
+            labels={gameLabels?.labels}
+            values={gameLabels ? gameLabels.labels.map((_, i) => draft.reasons[i] ?? "") : draft.reasons}
+            examples={storyNow ? storyNotesFor(storyNow, draft.rn.trim() || "kamu") : REASON_EXAMPLES[moment.id]}
             onChange={(reasons) => update("reasons", reasons)}
           />
           </div>

@@ -1,3 +1,4 @@
+import { sceneEditorLabels } from "@/lib/scene-editor-labels";
 import { getSceneStory, isSceneKind, storyNotesFor } from "@/lib/scene-story";
 
 /** Alur bikin khusus game: menunjukkan urutan yang akan dialami penerima, beda dari versi amplop dan beda tiap tema. */
@@ -6,10 +7,11 @@ export function SceneFlowCard({ opener, reasons, moment }: { opener: string; rea
   const story = getSceneStory(opener, moment);
   const count = storyNotesFor(story, "", reasons).length;
   const own = reasons.some((item) => item.trim());
+  const slots = sceneEditorLabels(opener, count).labels.join(" → ");
   const steps = [
     ["Pembuka game", `Layar judul ${story.title.join(" ")} muncul, penerima menyelesaikan pembuka khas game.`],
     ["Main game", story.hint],
-    [`${story.noteLabel} tiap tahap`, own ? "Kata di tiap tahap/pendaratan diambil dari kolom Alasan yang kamu tulis." : "Sementara memakai kalimat bawaan tema ini. Tulis kolom Alasan untuk menggantinya."],
+    [sceneEditorLabels(opener, count).heading, `${slots}. ${own ? "Isinya dari kolom yang kamu tulis di langkah 3." : "Sementara memakai kalimat bawaan; isi di langkah 3 untuk menggantinya."}`],
     ["Foto kenangan", "Game selesai, fotomu muncul dan bisa digeser penerima satu per satu."],
     ["Penutup game", "Ritual kecil khas game, kamera mundur ke ruangan, lalu perayaan."],
     ["Pesan dan kartu kenangan", "Isi suratmu muncul, lalu kartu kenangan di akhir seperti kejutan amplop."],
