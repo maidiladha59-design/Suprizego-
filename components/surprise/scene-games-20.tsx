@@ -2,7 +2,7 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, topState, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, TOPUP, topState, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { topLoker, topLorong } from "@/components/surprise/scene-top-d";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
@@ -176,7 +176,7 @@ const setupLoker: SceneSetup = (c, canvas, to, opts) => {
     chibi(c, 12, 170, 1.5, { shirt: "#7AB2FF", pants: "#2B2B55", pose: happy ? "cheer" : "stand", mouth: happy ? "open" : "smile" });
     chibi(c, 146, 170, 1.5, { shirt: "#FF7AA8", pants: "#2B2B55", pose: happy ? "cheer" : "stand", flip: true });
     // kode di kertas: angka yang sudah ditemukan
-    rrect(c, "#FFF4E0", 20, 6, 90, 16, 3);
+    rrect(c, "#FFF4E0", 20, 6 - TOPUP, 90, 16, 3);
     label(c, `KODE ${Array.from({ length: 3 }, (_, i) => (i < found ? code[i] : "_")).join(" ")}`, 65, 18, "#6B4A8A", 8, 80);
     drawSparks(c, sparks);
     if (tip > 0) label(c, "Cari angka di loker lain", 80, 130, "#FFFFFF", 5, 120);

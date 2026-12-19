@@ -199,17 +199,28 @@ export function topPiala(c: C, t: number, shine: number) {
 }
 
 /** Hari Toga: lanjutan kain atas panggung wisuda, tali spanduk, dua lampu gantung berkelip. */
-export function topToga(c: C, t: number) {
-  for (let x = 0; x < W; x += 1) {
-    const f = x % 6;
-    rrect(c, f === 0 ? "#7A0E20" : f === 3 ? "#D42A44" : "#B8182E", x, -48, 1, 48, 0);
+/** Revision 166: warna tirai satu pola (periode 8, simetris) dipakai tirai, kain atas, dan isi atas agar tanpa patahan. */
+export function drapeColor(x: number) {
+  const f = (x < W / 2 ? x : W - x) % 8;
+  return f === 0 ? "#6A0A1C" : f === 1 ? "#8E1028" : f === 4 ? "#D42A44" : "#B01630";
+}
+
+export function topToga(c: C, t: number, open = 1) {
+  for (let x = 0; x < W; x += 1) rrect(c, drapeColor(x), x, -48, 1, 48, 0);
+  if (open < 1) {
+    // garis tengah tirai tertutup menyambung ke atas
+    const half = Math.round(80 - 62 * open);
+    rrect(c, "#1b1226", half - 1, -48, 1, 48, 0);
+    rrect(c, "#FFD24A", half - 2, -48, 1, 48, 0);
+    rrect(c, "#1b1226", W - half, -48, 1, 48, 0);
+    rrect(c, "#FFD24A", W - half + 1, -48, 1, 48, 0);
   }
   rrect(c, "#FFD24A", 0, -48, W, 3, 0);
   rrect(c, "#C9A24A", 0, -45, W, 1, 0);
   for (let x = 0; x < W; x += 3) rrect(c, "#FFD24A", x, -44, 1, 2, 0);
   [26, 112].forEach((bx) => {
-    rrect(c, "#C9A24A", bx + 3, -42, 1, 54, 0);
-    rrect(c, "#C9A24A", bx + 18, -42, 1, 54, 0);
+    rrect(c, "#C9A24A", bx + 3, -42, 1, open < 1 ? 42 : 54, 0);
+    rrect(c, "#C9A24A", bx + 18, -42, 1, open < 1 ? 42 : 54, 0);
   });
   [55, 105].forEach((x, i) => {
     rrect(c, "#C9A24A", x - 0.5, -42, 1, 22, 0);

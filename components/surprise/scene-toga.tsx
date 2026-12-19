@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { topToga } from "@/components/surprise/scene-top";
+import { drapeColor, topToga } from "@/components/surprise/scene-top";
 import { INK, W, H, topState, bands, burst, disc, drawSparks, label, loop, rect, reportStep, SceneCanvas, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -90,13 +90,11 @@ export function ceremonyStage(): HTMLCanvasElement {
   // tirai samping + kain atas
   for (const [x0, x1] of [[0, 17], [143, 159]] as const) {
     for (let x = x0; x <= x1; x += 1) {
-      const f = x % 6;
-      rect(c, f === 0 ? "#7A0E20" : f === 1 ? "#94122A" : f === 3 ? "#D42A44" : "#B8182E", x, 0, 1, FLOOR + 6);
+      rect(c, drapeColor(x), x, 0, 1, FLOOR + 6);
     }
   }
   for (let x = 0; x < W; x += 1) {
-    const f = x % 6;
-    rect(c, f === 0 ? "#7A0E20" : f === 3 ? "#D42A44" : "#B8182E", x, 0, 1, 10);
+    rect(c, drapeColor(x), x, 0, 1, 10);
   }
   rect(c, "#FFD24A", 0, 10, W, 1);
   for (let x = 0; x < W; x += 3) rect(c, "#FFD24A", x, 11, 1, 2);
@@ -241,7 +239,7 @@ export const makeToga = (t: (text: string) => string): SceneSetup => (c, canvas,
 
     // ── gambar ──
     c.drawImage(ceremonyStage(), 0, 0);
-    topToga(c, t);
+    topToga(c, t, phase === "curtain" || open < 1 ? open : 1);
     // sorotan ke tanda berikutnya
     if (phase === "walk" || phase === "screen") {
       const bx = phase === "screen" ? MARKS[2] : beamX;

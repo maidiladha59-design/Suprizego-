@@ -3,7 +3,7 @@
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { topRoket } from "@/components/surprise/scene-top";
-import { SceneCanvas, reportStep, topState, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, TOPUP, reportStep, topState, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { INTRO_GY, LEVER_BOT, LEVER_TOP, LEVER_X, PAD_X, backdrop, drawArrow, drawIntro, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
 
 /**
@@ -255,13 +255,13 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     }
     label(c, "BBM", 10.5, 102, "#FFFFFF", 5);
     label(c, `${st.name} ${stage + 1}/${STAGES.length}`, 50, 13, "#FFFFFF", 6.5);
-    rrect(c, "rgba(27,18,38,0.75)", 98, 6, 56, 13, 4);
+    rrect(c, "rgba(27,18,38,0.75)", 98, 6 - TOPUP, 56, 13, 4);
     const maxV = MAX_VY * a;
     const fill = clamp(r.vy / (maxV * 2), 0, 1);
-    rect(c, "#3B3050", 102, 10, 48, 5);
-    rect(c, r.vy <= maxV ? "#7CFFB2" : "#FF5C5C", 102, 10, 48 * fill, 5);
-    rect(c, "#FFFFFF", 125.6, 8.5, 0.9, 8);
-    label(c, "LAJU", 126, 28, "#FFFFFF", 5);
+    rect(c, "#3B3050", 102, 10 - TOPUP, 48, 5);
+    rect(c, r.vy <= maxV ? "#7CFFB2" : "#FF5C5C", 102, 10 - TOPUP, 48 * fill, 5);
+    rect(c, "#FFFFFF", 125.6, 8.5 - TOPUP, 0.9, 8);
+    label(c, "LAJU", 126, 28 - TOPUP, "#FFFFFF", 5);
 
     if ((mode === "landed" || mode === "crash") && msg) label(c, msg, 80, 112, mode === "landed" ? "#7CFFB2" : "#FF8F8F", 8);
     if (fade > 0) {

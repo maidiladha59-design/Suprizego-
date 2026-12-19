@@ -14,7 +14,9 @@ export const H = 192;
 /** Revision 150: semua game berbingkai 2:3 (160 x 240). Adegan 160 x 192 digeser turun DY px; ruang atas diperpanjang dari tepi atas adegan. */
 export const DY = 48;
 /** Revision 157: game yang menggambar sendiri 48 px atasnya (y -48..0) menyalakan own; extendTop berhenti menimpanya. */
-export const topState = { own: false };
+/** Revision 165: `up` = jarak naik teks nama/petunjuk ke atas bingkai 2:3 (hanya bila game punya isi atas sendiri). */
+export const TOPUP = 38;
+export const topState = { own: false, up: 0 };
 export const TH = H + DY;
 /** Faktor resolusi internal kanvas: 1 = piksel asli (tidak diperhalus). */
 export const Q = 1;
@@ -59,6 +61,61 @@ export function extendTop(canvas: HTMLCanvasElement, c: Ctx, dy: number) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.imageSmoothingEnabled = false;
   c.drawImage(canvas, 0, Math.round(dy * q), canvas.width, Math.max(1, Math.round(q)), 0, 0, canvas.width, Math.round(dy * q));
+  c.restore();
+}
+
+const autoCache = new WeakMap<HTMLCanvasElement, { rgb: [number, number, number]; n: number }>();
+
+/** Revision 167: isi atas otomatis untuk game tanpa isi atas sendiri: warna rata-rata tepi atas adegan + bintang (gelap) atau awan (terang), tanpa garis tarikan. */
+export function autoTop(canvas: HTMLCanvasElement, c: Ctx, dy: number) {
+  const q = canvas.width / W;
+  if (!(q > 0)) return;
+  let s = autoCache.get(canvas);
+  if (!s) {
+    s = { rgb: [30, 24, 60], n: 0 };
+    autoCache.set(canvas, s);
+  }
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.imageSmoothingEnabled = false;
+  if (s.n % 10 === 3) {
+    try {
+      const d = c.getImageData(0, Math.round(dy * q), canvas.width, Math.max(1, Math.round(q * 2))).data;
+      let r = 0, g = 0, b = 0;
+      const m = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) {
+        r += d[i] ?? 0;
+        g += d[i + 1] ?? 0;
+        b += d[i + 2] ?? 0;
+      }
+      if (m > 0) s.rgb = [Math.round(r / m), Math.round(g / m), Math.round(b / m)];
+    } catch {
+      /* canvas belum siap */
+    }
+  }
+  s.n += 1;
+  const [r, g, b] = s.rgb;
+  const lum = 0.3 * r + 0.59 * g + 0.11 * b;
+  const hh = Math.round(dy * q);
+  const t = s.n / 60;
+  c.fillStyle = `rgb(${r},${g},${b})`;
+  c.fillRect(0, 0, canvas.width, hh);
+  if (lum < 120) {
+    for (let i = 0; i < 28; i += 1) {
+      const a = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.4 + i * 1.7));
+      c.fillStyle = `rgba(255,255,255,${a})`;
+      const sz = i % 6 === 0 ? 2 : 1;
+      c.fillRect(Math.round(((i * 53 + 7) % W) * q), Math.round(((i * 31 + 4) % (dy - 3)) * q), sz * q, sz * q);
+    }
+  } else {
+    c.fillStyle = "rgba(255,255,255,0.7)";
+    for (let k = 0; k < 3; k += 1) {
+      const cx = ((k * 61 + t * 3 + 40) % (W + 40)) - 20;
+      const cy = 10 + k * 13;
+      c.fillRect(Math.round((cx - 8) * q), Math.round(cy * q), 16 * q, 4 * q);
+      c.fillRect(Math.round((cx - 4) * q), Math.round((cy - 3) * q), 9 * q, 3 * q);
+    }
+  }
   c.restore();
 }
 
@@ -345,6 +402,7 @@ export function digit(c: Ctx, n: number, x: number, y: number, s: number, color:
 }
 
 export function label(c: Ctx, text: string, x: number, y: number, color = "#FFFFFF", size = 8, width?: number) {
+  if (topState.up > 0 && y >= 0 && y <= 24) y -= topState.up;
   const room = width ?? Math.max(24, Math.min(2 * x, 2 * (W - x)) - 10);
   pixelText(c, text, x, y, tint(color), size, room, INK);
 }
@@ -608,6 +666,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     prepareHd(canvas, c, W, h, undefined, dy);
     pauseState.paused = false;
     topState.own = false;
+    topState.up = native ? 0 : TOPUP;
     const block = (e: Event) => {
       if (pauseState.paused) e.stopImmediatePropagation();
     };
@@ -617,13 +676,14 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
       const r = canvas.getBoundingClientRect();
       return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * h - dy };
     };
+    // Revision 167: isi atas otomatis digambar lebih dulu tiap frame, sehingga teks game di atasnya tetap terlihat
+    const stopExt = native ? () => {} : loop(() => {
+          if (!topState.own) autoTop(canvas, c, dy);
+        }, false);
     const cleanup = setup(c, canvas, to, opts);
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current, h, dy) : () => {};
     // Revision 147: bila ukuran layar baru siap (jendela demo, animasi buka), tajamkan ulang kanvas agar tidak blur
-    const stopExt = native ? () => {} : loop(() => {
-          if (!topState.own) extendTop(canvas, c, dy);
-        }, false);
     const ro =
       typeof ResizeObserver === "undefined"
         ? null
@@ -640,6 +700,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     return () => {
       pauseState.paused = false;
       topState.own = false;
+      topState.up = 0;
       canvas.removeEventListener("pointerdown", block);
       canvas.removeEventListener("pointermove", block);
       ro?.disconnect();

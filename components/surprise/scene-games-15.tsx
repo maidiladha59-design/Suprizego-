@@ -258,6 +258,8 @@ const setupPesta: SceneSetup = (c, canvas, to, opts) => {
 
     // ruang pesta ungu dengan bendera segitiga
     topPesta(c, t);
+    c.fillStyle = "#F4EEFF";
+    c.fillRect(0, -2, W, 2);
     bands(c, ["#7A5CFF", "#C58AFF", "#FFB8E0"], 0, 150);
     for (let i = 0; i < 20; i += 1) disc(c, "rgba(255,246,201,0.7)", (i * 47 + 3) % W, 30 + ((i * 29) % 60), 0.8);
     for (let i = 0; i < 6; i += 1) {

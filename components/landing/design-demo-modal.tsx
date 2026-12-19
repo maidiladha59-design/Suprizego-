@@ -223,7 +223,7 @@ export function DesignDemoModal({
               setMuted(!muted);
               setMutedState(!muted);
             }}
-            className="absolute left-2 top-2 z-30 flex size-9 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
+            className="absolute right-2 top-2 z-30 flex size-9 items-center justify-center rounded-full border-[3px] border-sun bg-ink text-lg text-sun"
           >
             <SpeakerIcon muted={muted} className="size-5" />
           </button>

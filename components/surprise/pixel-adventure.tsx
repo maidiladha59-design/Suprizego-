@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { beep } from "@/lib/pixel-sound";
 import { SPRITES, type PixelTheme, type Scene } from "@/lib/pixel-themes";
 import { chibi } from "@/components/surprise/scene-chibi";
-import { DY, Q, bits, extendTop, label, prepareHd, rect, vgrad } from "@/components/surprise/scene-kit";
+import { DY, Q, autoTop, bits, label, prepareHd, rect, vgrad } from "@/components/surprise/scene-kit";
 
 /** Petualangan 8-bit: lari otomatis, ketuk untuk melompat, kumpulkan benda tema, capai hadiah. */
 const W = 160;
@@ -443,7 +443,7 @@ export function Petualangan({ onWin, t, theme }: Props) {
       }
       if (s.t < 3 && !s.won) label(c, hint, W / 2, 40, "#FFFFFF", 8);
 
-      extendTop(el, c, DY);
+      autoTop(el, c, DY);
       raf = window.requestAnimationFrame(frame);
     };
     raf = window.requestAnimationFrame(frame);

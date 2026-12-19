@@ -726,7 +726,7 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
     // Alas pastel ber-dither (warna tema), konfeti kecil, bingkai meja
     const tone = theme.color;
     const frame = mix(tone, "#2B1B3D", 0.62);
-    topKelereng(c, t, mix(tone, "#FFFFFF", 0.9));
+    topKelereng(c, t, frame);
     bands(c, [mix(tone, "#FFFFFF", 0.9), mix(tone, "#FFFFFF", 0.76), mix(tone, "#FFFFFF", 0.6)], 0, H);
     for (let i = 0; i < 26; i += 1) rect(c, CANDY[i % 6] as string, 12 + ((i * 47) % 134), 32 + ((i * 61) % 146), 2, 2 + (i % 2));
     rect(c, frame, 0, 0, W, 26);
