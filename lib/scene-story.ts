@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -222,6 +222,76 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Jaga apinya tetap menyala, seperti doa yang kuselipkan di dalamnya.",
       "Semoga cahayanya sampai ke tempatmu, di mana pun kamu berada.",
       "Doa terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  loteng: {
+    title: ["KOTAK DI", "LOTENG"],
+    hint: "Geser jari di pita untuk mengelupasnya, lalu ketuk tiap kenangan yang melayang keluar dari kotak.",
+    pet: "cat",
+    noteLabel: "Kenangan",
+    back: "Simpan lagi ke kotak",
+    shelf: "Ketuk kenangan yang terselip di kardus.",
+    notes: [
+      "{n}, kotak tua ini kutemukan di loteng, dan isinya semua tentang kita.",
+      "Fotonya agak pudar, tapi ingatannya masih terang benderang.",
+      "Ada hal-hal yang tak pernah usang, walau disimpan bertahun-tahun.",
+      "Kenangan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  salju: {
+    title: ["BOLA", "SALJU"],
+    hint: "Geser jari kiri-kanan untuk mengocok bola salju, lalu ketuk bintang emas yang melayang sebelum mengendap.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di kotak musik",
+    shelf: "Ketuk pesan yang terselip di bola salju.",
+    notes: [
+      "{n}, tiap butir salju di dalam sini kusimpan untuk satu hal yang ingin kuucapkan.",
+      "Di luar boleh dingin, tapi ingatan tentangmu selalu hangat.",
+      "Kocok sekali lagi, dan hangatnya akan kembali.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  taman: {
+    title: ["TAMAN", "IBU"],
+    hint: "Tahan dan geser kaleng penyiram ke atas bunga layu. Tiap bunga yang mekar membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Doa",
+    back: "Simpan di taman",
+    shelf: "Ketuk doa yang terselip di kelopak bunga.",
+    notes: [
+      "{n}, taman kecil ini kutanam dari semua yang pernah kamu ajarkan.",
+      "Bunganya sempat layu, tapi sabarmu selalu membuatnya mekar lagi.",
+      "Tiap kelopak adalah satu terima kasih yang belum sempat kuucapkan.",
+      "Doa terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  kapur: {
+    title: ["PAPAN TULIS", "GURU"],
+    hint: "Seret kapur melewati titik-titik putih di papan tulis. Tiap gambar yang selesai membuka satu kata.",
+    pet: "bunny",
+    noteLabel: "Pesan",
+    back: "Simpan di papan tulis",
+    shelf: "Ketuk pesan yang terselip di kotak kapur.",
+    notes: [
+      "{n}, tulisan di papan itu sudah terhapus, tapi pelajarannya tidak pernah.",
+      "Terima kasih sudah sabar menjelaskan sampai aku mengerti.",
+      "Tiap garis kapur yang kau tarik dulu kini jadi arah langkahku.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  surat: {
+    title: ["KOTAK SURAT", "MERAH MUDA"],
+    hint: "Tarik surat ke belakang lalu lepas untuk melemparnya ke kotak surat. Tiap surat yang masuk membuka satu kata.",
+    pet: "bunny",
+    noteLabel: "Surat",
+    back: "Simpan di kotak surat",
+    shelf: "Ketuk surat yang terselip di kotak.",
+    notes: [
+      "{n}, aku menulis surat ini berkali-kali, tapi baru kali ini berani mengirimnya.",
+      "Kotak merah muda ini cuma punya satu alamat: kamu.",
+      "Kalau suratnya sampai, berarti keberanianku juga sampai.",
+      "Surat terakhirnya menunggumu setelah ini.",
     ],
   },
   pesta: {

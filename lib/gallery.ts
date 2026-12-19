@@ -90,12 +90,12 @@ export const GALLERY: readonly GalleryItem[] = [
     ["piala", "Piala Juara", "poles", "Gosok piala emas berdebu sampai berkilau, tiap bagian yang bersih membuka satu kata."],
   ]),
   {
-    id: "kenangan-loteng", category: "kenangan", name: "Kotak di Loteng", blurb: "Kardus tua di loteng: kelupas pita, gali isinya satu per satu.",
-    opener: "harta", moment: "pengakuan", themeDay: "hari-ayah", fitDays: ["hari-ayah", "hari-ibu", "hari-guru"],
+    id: "kenangan-loteng", category: "kenangan", name: "Kotak di Loteng", blurb: "Kardus tua di loteng: kelupas pita merah muda, buka tutupnya, ketuk tiap kenangan yang melayang keluar.",
+    opener: "loteng", moment: "pengakuan", themeDay: "hari-ayah", fitDays: ["hari-ayah", "hari-ibu", "hari-guru"],
   },
   {
-    id: "kenangan-salju", category: "kenangan", name: "Bola Salju", blurb: "Kotak musik bola salju: putar kelereng sampai lagunya utuh.",
-    opener: "kelereng", moment: "pengakuan", themeDay: "natal", fitDays: ["natal", "tahun-baru"],
+    id: "kenangan-salju", category: "kenangan", name: "Bola Salju", blurb: "Kocok bola salju di malam dingin, ketuk bintang emas yang melayang sebelum mengendap.",
+    opener: "salju", moment: "pengakuan", themeDay: "natal", fitDays: ["natal", "tahun-baru"],
   },
   {
     id: "kenangan-lentera", category: "kenangan", name: "Lentera Rindu", blurb: "Jaga lentera-lentera tetap menyala di malam hari raya: ketuk yang meredup, tiap sepertiga malam membuka satu kata.",
@@ -108,16 +108,16 @@ export const GALLERY: readonly GalleryItem[] = [
     fitDays: ["kemerdekaan", "sumpah-pemuda", "pahlawan", "pancasila", "kebangkitan-nasional", "batik"],
   },
   {
-    id: "kenangan-taman-ibu", category: "kenangan", name: "Taman Ibu", blurb: "Siram bunga di taman kecil untuk orang tersayang.",
-    opener: "siram", moment: "pengakuan", themeDay: "hari-ibu", fitDays: ["hari-ibu", "kartini", "hari-anak"],
+    id: "kenangan-taman-ibu", category: "kenangan", name: "Taman Ibu", blurb: "Geser kaleng penyiram di atas taman, siram lima bunga layu sampai mekar untuk orang tersayang.",
+    opener: "taman", moment: "pengakuan", themeDay: "hari-ibu", fitDays: ["hari-ibu", "kartini", "hari-anak"],
   },
   {
-    id: "kenangan-papan-tulis", category: "kenangan", name: "Papan Tulis Guru", blurb: "Putar kode di lemari guru, buka surat terima kasih.",
-    opener: "kunci", moment: "pengakuan", themeDay: "hari-guru", fitDays: ["hari-guru", "hardiknas"],
+    id: "kenangan-papan-tulis", category: "kenangan", name: "Papan Tulis Guru", blurb: "Seret kapur melewati titik-titik di papan tulis: gelombang, hati, lalu bintang untuk guru tersayang.",
+    opener: "kapur", moment: "pengakuan", themeDay: "hari-guru", fitDays: ["hari-guru", "hardiknas"],
   },
   {
-    id: "kenangan-kotak-surat", category: "kenangan", name: "Kotak Surat Merah Muda", blurb: "Susuri lorong kota sampai kotak surat merah muda.",
-    opener: "labirin", moment: "pengakuan", themeDay: "valentine", fitDays: ["valentine"],
+    id: "kenangan-kotak-surat", category: "kenangan", name: "Kotak Surat Merah Muda", blurb: "Tarik dan lepas untuk melempar surat ke kotak surat merah muda yang berpindah-pindah di atas kota.",
+    opener: "surat", moment: "pengakuan", themeDay: "valentine", fitDays: ["valentine"],
   },
   {
     id: "kenangan-pesta-sahabat", category: "kenangan", name: "Pesta Sahabat", blurb: "Tiru urutan tos para sahabat di pesta, tiap putaran membuka satu ucapan.",

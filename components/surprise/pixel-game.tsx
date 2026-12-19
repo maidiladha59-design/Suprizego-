@@ -13,10 +13,10 @@ import { PixelSprite } from "@/components/landing/pixel-sprite";
 import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game HD. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat";
 
 /** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
-const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples", "sorot", "poles", "rumah", "bianglala", "piknik", "mangkuk", "beruang", "perahu", "payung", "halte", "lentera", "pesta"];
+const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples", "sorot", "poles", "rumah", "bianglala", "piknik", "mangkuk", "beruang", "perahu", "payung", "halte", "lentera", "pesta", "loteng", "salju", "taman", "kapur", "surat"];
 export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
@@ -35,6 +35,11 @@ const TITLE: Record<PixelKind, [string, string]> = {
   halte: ["Halte Senja", "Seret balon berpesan ke tali di bangku."],
   lentera: ["Lentera Rindu", "Ketuk lentera yang meredup agar tetap menyala."],
   pesta: ["Pesta Sahabat", "Tiru urutan tos para sahabat."],
+  loteng: ["Kotak di Loteng", "Kelupas pita, ketuk tiap kenangan yang melayang keluar."],
+  salju: ["Bola Salju", "Kocok bola salju, ketuk bintang emas yang melayang."],
+  taman: ["Taman Ibu", "Geser kaleng, siram lima bunga layu sampai mekar."],
+  kapur: ["Papan Tulis Guru", "Seret kapur melewati titik-titik di papan tulis."],
+  surat: ["Kotak Surat Merah Muda", "Tarik dan lepas untuk melempar surat ke kotak surat."],
   mangkuk: ["Mangkuk Emas", "Seret kepingan, sambung dengan emas."],
   beruang: ["Beruang Bertambal", "Seret tambalan ke lubang yang sama bentuknya."],
   perahu: ["Perahu Kertas", "Geser jari, arahkan perahu menghindari batu."],

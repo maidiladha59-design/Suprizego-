@@ -25,12 +25,13 @@ import { Poles, Sorot } from "@/components/surprise/scene-games-12";
 import { Bianglala, Piknik, Rumah } from "@/components/surprise/scene-games-13";
 import { Beruang, Mangkuk, Payung, Perahu } from "@/components/surprise/scene-games-14";
 import { Halte, Lentera, Pesta } from "@/components/surprise/scene-games-15";
+import { Kapur, Loteng, Salju, Surat, Taman } from "@/components/surprise/scene-games-16";
 
 /**
  * Bingkai penuh untuk game adegan. Alur: pembuka khas game -> main game (kata impian muncul tiap tahap selesai) -> langsung lanjut
  * ke halaman berikutnya (foto kenangan) tanpa amplop atau deretan catatan. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
-const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket, buku: Buku, gerbang: Gerbang, ijazah: Ijazah, kado: Kado, lemari: Lemari, kereta: Kereta, toples: Toples, sorot: Sorot, poles: Poles, rumah: Rumah, bianglala: Bianglala, piknik: Piknik, mangkuk: Mangkuk, beruang: Beruang, perahu: Perahu, payung: Payung, halte: Halte, lentera: Lentera, pesta: Pesta };
+const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket, buku: Buku, gerbang: Gerbang, ijazah: Ijazah, kado: Kado, lemari: Lemari, kereta: Kereta, toples: Toples, sorot: Sorot, poles: Poles, rumah: Rumah, bianglala: Bianglala, piknik: Piknik, mangkuk: Mangkuk, beruang: Beruang, perahu: Perahu, payung: Payung, halte: Halte, lentera: Lentera, pesta: Pesta, loteng: Loteng, salju: Salju, taman: Taman, kapur: Kapur, surat: Surat };
 const PLUM = "#2A1B3D";
 
 type Phase = "intro" | "play";
@@ -54,7 +55,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   const theme = pixelTheme(moment, specialDay ?? null, kind);
   const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
   const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
-  const [phase, setPhase] = useState<Phase>(kind === "roket" || kind === "toga" || kind === "buku" || kind === "gerbang" || kind === "ijazah" || kind === "kado" || kind === "lemari" || kind === "kereta" || kind === "toples" || kind === "sorot" || kind === "poles" || kind === "rumah" || kind === "bianglala" || kind === "piknik" || kind === "mangkuk" || kind === "beruang" || kind === "perahu" || kind === "payung" || kind === "halte" || kind === "lentera" || kind === "pesta" ? "play" : "intro");
+  const [phase, setPhase] = useState<Phase>(kind === "roket" || kind === "toga" || kind === "buku" || kind === "gerbang" || kind === "ijazah" || kind === "kado" || kind === "lemari" || kind === "kereta" || kind === "toples" || kind === "sorot" || kind === "poles" || kind === "rumah" || kind === "bianglala" || kind === "piknik" || kind === "mangkuk" || kind === "beruang" || kind === "perahu" || kind === "payung" || kind === "halte" || kind === "lentera" || kind === "pesta" || kind === "loteng" || kind === "salju" || kind === "taman" || kind === "kapur" || kind === "surat" ? "play" : "intro");
   const [open, setOpen] = useState<number | null>(null);
   const [muted, setMutedState] = useState(false);
   const [drops, setDrops] = useState(0);
