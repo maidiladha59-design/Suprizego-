@@ -686,6 +686,7 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
       m.y = lerp(m.y, JAR.y, 0.25);
       if (sinkT > 0.4) {
         if (count >= MARBLE_NEED) {
+          reportStep(count, MARBLE_NEED);
           mode = "wait";
           waitT = 99;
           sfx("applause", 2);
@@ -828,8 +829,8 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
       sfx("grow");
       drain = true;
       burst(sparks, 80, 100, [opts.current.theme.color, SUN, "#FFFFFF", "#7CFFB2"], 36, 80, 90);
+      reportStep(stage, 3);
       if (stage >= 3) timer = window.setTimeout(() => opts.current.onWin(), 1700);
-      else reportStep(stage, 3);
     } else if (m < lo) {
       sfx("oops");
       say("Kurang sedikit lagi");

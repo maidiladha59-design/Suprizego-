@@ -68,14 +68,16 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   /** Dipanggil game tiap satu tahap selesai: tampilkan catatan berikutnya. true = game menunggu resume. */
   function onStep(n: number, total: number, resume?: () => void, back?: string): boolean {
     if (phaseRef.current !== "play") return false;
-    // tiap pendaratan/tahap (kecuali yang terakhir) memunculkan satu kata impian; tahap terakhir langsung lanjut ke foto
-    const maxDrops = Math.min(list.length, total - 1);
+    // Maksimal 3 kata per game. Game dengan 3 tahap atau kurang (mis. Brankas, Toga) juga membuka kata di tahap terakhir.
+    const want = Math.min(list.length, 3);
+    const useLast = want > total - 1;
+    const maxDrops = useLast ? Math.min(want, total) : want;
     totalRef.current = maxDrops;
     if (dropsRef.current >= maxDrops) return false;
     const marks = new Set<number>();
     for (let k = 1; k <= maxDrops; k += 1) {
-      const th = Math.floor((total * k) / (maxDrops + 1));
-      if (th >= 1 && th < total) marks.add(th);
+      const th = useLast ? k : Math.floor((total * k) / (maxDrops + 1));
+      if (th >= 1 && th <= total) marks.add(th);
     }
     const order = [...marks].sort((a, b) => a - b);
     if (!order.includes(n)) return false;

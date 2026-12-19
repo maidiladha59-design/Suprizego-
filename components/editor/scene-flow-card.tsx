@@ -1,20 +1,19 @@
-import { sceneEditorLabels } from "@/lib/scene-editor-labels";
-import { getSceneStory, isSceneKind, storyNotesFor } from "@/lib/scene-story";
+import { WORDS_PER_GAME, sceneEditorLabels } from "@/lib/scene-editor-labels";
+import { getSceneStory, isSceneKind } from "@/lib/scene-story";
 
 /** Alur bikin khusus game: menunjukkan urutan yang akan dialami penerima, beda dari versi amplop dan beda tiap tema. */
 export function SceneFlowCard({ opener, reasons, moment }: { opener: string; reasons: readonly string[]; moment: string }) {
   if (!isSceneKind(opener)) return null;
   const story = getSceneStory(opener, moment);
-  const count = storyNotesFor(story, "", reasons).length;
   const own = reasons.some((item) => item.trim());
-  const slots = sceneEditorLabels(opener, count).labels.join(" → ");
+  const labels = sceneEditorLabels(opener, WORDS_PER_GAME);
+  const slots = labels.labels.join(" → ");
   const steps = [
-    ["Pembuka game", `Layar judul ${story.title.join(" ")} muncul, penerima menyelesaikan pembuka khas game.`],
-    ["Main game", story.hint],
-    [sceneEditorLabels(opener, count).heading, `${slots}. ${own ? "Isinya dari kolom yang kamu tulis di langkah 3." : "Sementara memakai kalimat bawaan; isi di langkah 3 untuk menggantinya."}`],
-    ["Foto kenangan", "Game selesai, fotomu muncul dan bisa digeser penerima satu per satu."],
-    ["Penutup game", "Ritual kecil khas game, kamera mundur ke ruangan, lalu perayaan."],
-    ["Pesan dan kartu kenangan", "Isi suratmu muncul, lalu kartu kenangan di akhir seperti kejutan amplop."],
+    ["Pembuka game", `Layar judul ${story.title.join(" ")}, lalu penerima menyelesaikan pembuka khas game.`],
+    ["Main game + 3 kata", `${story.hint} ${slots}: tiap langkah memunculkan satu kata. ${own ? "Isinya dari kolom di langkah 3." : "Sementara memakai kalimat bawaan; isi di langkah 3 untuk menggantinya."}`],
+    ["Foto kenangan", "Fotomu muncul dan bisa digeser penerima satu per satu."],
+    ["Akhir bahagia", "Ritual penutup khas game, kamera mundur, perayaan, lalu pesan dari pengirim (suratmu)."],
+    ["Kartu kenangan", "Terakhir muncul kartu kenangan yang bisa disimpan dan dibagikan, seperti kejutan amplop."],
   ] as const;
   return (
     <div className="mt-4 rounded-2xl border-[3px] border-ink bg-ink p-3 text-paper">

@@ -18,7 +18,7 @@ import { REASON_TITLES } from "@/lib/reader";
 import { ReasonsSection } from "@/components/editor/reasons-section";
 import { SceneFlowCard } from "@/components/editor/scene-flow-card";
 import { getSceneStory, isSceneKind, storyNotesFor } from "@/lib/scene-story";
-import { sceneEditorLabels } from "@/lib/scene-editor-labels";
+import { WORDS_PER_GAME, sceneEditorLabels } from "@/lib/scene-editor-labels";
 import { SurpriseReader } from "@/components/surprise/surprise-reader";
 import { SenderSignature } from "@/components/editor/sender-signature";
 import { VoiceNoteEditor, type VoiceNote } from "@/components/editor/voice-note-editor";
@@ -749,10 +749,10 @@ export function EditorWorkspace({
   const openerNow = normalizeOpener(draft.opener);
   const sceneNow = isSceneKind(openerNow) ? openerNow : null;
   const storyNow = sceneNow ? getSceneStory(sceneNow, moment.id, draft.specialDay) : null;
-  const gameLabels = sceneNow && storyNow ? sceneEditorLabels(sceneNow, storyNow.notes.length) : null;
+  const gameLabels = sceneNow && storyNow ? sceneEditorLabels(sceneNow, WORDS_PER_GAME) : null;
   const wizTitles = ["Pilih game", "Untuk siapa", gameLabels ? gameLabels.heading : "Kata tiap langkah", "Foto kenangan", "Surat & pesan", "Tampilan & musik", "Paket & selesai"];
   const wizHints = [
-    "Pilih game yang akan dimainkan penerima. Lihat alurnya di bawah.",
+    "Pilih game yang akan dimainkan penerima. Alurnya sama untuk semua game: pembuka, 3 kata, foto, akhir bahagia + pesan, kartu kenangan.",
     "Siapa pengirim dan penerimanya, plus pengaturan khusus game (mis. kode brankas).",
     gameLabels ? gameLabels.hint : "Kata dari kamu yang muncul di tiap langkah permainan, satu per satu, lalu terkumpul.",
     "Foto yang muncul setelah game selesai. Penerima bisa menggesernya satu per satu.",

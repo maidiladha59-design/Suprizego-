@@ -5,7 +5,7 @@ import { chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import { catchSkin, digSkin, matchOrder, matchSkin, mazeFor, mazePalette, sceneMode, treasuresFor } from "@/lib/scene-skins";
 import { hasBunting, sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
-import { SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, reportStep, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /** Empat game adegan beranimasi: Labirin, Hujan Hati, Kartu Kembar, Gali Harta. Latar, benda, dan letak tiap game mengikuti tema (lihat lib/scene-skins.ts). */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -105,6 +105,7 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
   let held: { x: number; y: number } | null = null;
   let cool = 0;
   let steps = 0;
+  let best = 0;
   let won = false;
   let timer = 0;
   const sparks: Spark[] = [];
@@ -123,6 +124,10 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
     me.x = nx;
     me.y = ny;
     steps += 1;
+    if (nx + ny > best && !(nx === 6 && ny === 6)) {
+      best = nx + ny;
+      reportStep(best, 12);
+    }
     cool = 0.13;
     sfx("tick", steps % 10);
     if (nx === 6 && ny === 6) {
@@ -264,7 +269,10 @@ const setupTangkap: SceneSetup = (c, canvas, to, opts) => {
           won = true;
           sfx("cheer");
           timer = window.setTimeout(() => opts.current.onWin(), 1200);
-        } else if (caught % 3 === 0) sfx("ting");
+        } else {
+          reportStep(caught, NEED);
+          if (caught % 3 === 0) sfx("ting");
+        }
       } else if (d.y > H + 8) drops.splice(i, 1);
     }
     stepSparks(sparks, dt);
@@ -347,6 +355,7 @@ const setupKembar: SceneSetup = (c, canvas, to, opts) => {
       other.pop = 1;
       card.pop = 1;
       pairs += 1;
+      if (pairs < 6) reportStep(pairs, 6);
       sfx("plink", pairs);
       burst(sparks, p.x, p.y, [skin.colors[card.face] ?? SUN, "#FFFFFF", SUN], 16, 70, 140);
       first = -1;
@@ -463,6 +472,7 @@ const setupHarta: SceneSetup = (c, canvas, to, opts) => {
     const cy = GY0 + row * (GS + 2) + GS / 2;
     if (hit) {
       found += 1;
+      reportStep(found, 3);
       sfx("plink", found);
       burst(sparks, cx, cy, [SUN, "#FFFFFF", opts.current.theme.color], 22, 80, 150);
       if (found === 3) {
