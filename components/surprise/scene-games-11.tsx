@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topToples } from "@/components/surprise/scene-top-b";
+import { reportStep, SceneCanvas, topState, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Toples Permen (desain ulang tahun): toples kaca besar berisi permen di meja, tutupnya diletakkan di samping.
@@ -41,6 +42,7 @@ function candy(c: CanvasRenderingContext2D, x: number, y: number, col: string, r
 }
 
 const setupToples: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   void to;
   const sparks: Spark[] = [];
   const flyers: { word: number; age: number }[] = [];
@@ -140,6 +142,7 @@ const setupToples: SceneSetup = (c, canvas, to, opts) => {
     for (const f of flyers) f.age += dt;
 
     // toko permen: dinding merah muda, bulatan permen samar, meja
+    topToples(c, t);
     bands(c, ["#FFE9F2", "#FFD0E4", "#FFB8D4"], 0, 150);
     for (let i = 0; i < 12; i += 1) disc(c, "rgba(255,255,255,0.35)", (i * 53) % W, 14 + ((i * 37) % 120), 2 + (i % 3));
     for (let i = 0; i < 8; i += 1) disc(c, CANDY[i % 6] ?? "#FF5C8A", 8 + ((i * 41) % 150), 18 + ((i * 29) % 110), 2.4);

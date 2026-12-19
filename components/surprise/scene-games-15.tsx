@@ -2,7 +2,9 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, topState, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topPesta, topLentera } from "@/components/surprise/scene-top-c";
+import { topHalte } from "@/components/surprise/scene-top-d";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { setupBertahan, setupPasang } from "@/components/surprise/scene-games-14";
 
@@ -24,6 +26,8 @@ const halte = setupPasang({
   tol: 13,
   hint: "Seret balon ke tali di bangku halte",
   back: (c, t) => {
+    topState.own = true;
+    topHalte(c, t);
     bands(c, ["#5A4A9A", "#F08A7A", "#FFD9A0"], 0, 150);
     glow(c, "#FFF2B0", 124, 118, 40, 0.5);
     disc(c, "#FFF2B0", 124, 120, 12);
@@ -120,6 +124,8 @@ const lentera = setupBertahan({
     return lanState.out > 0; // ada lentera padam: waktu berhenti dulu
   },
   draw: (c, t, prog) => {
+    topState.own = true;
+    topLentera(c, t, LAN.map((_, i) => { const q = lanPos(i, t); return [q.x, q.y - 10] as const; }));
     bands(c, ["#06141A", "#0E3A3A", "#1F6A5A"], 0, 164);
     for (let i = 0; i < 30; i += 1) disc(c, "rgba(255,232,160,0.75)", (i * 47 + 7) % W, 4 + ((i * 29) % 100), 0.8);
     disc(c, "#FFF6C9", 132, 22, 9);
@@ -167,6 +173,7 @@ const WORDS_S = ["SAHABAT", "SERU", "KOMPAK", "SELALU"] as const;
 const FRIEND = [{ x: 28, c: "#FF7AA8" }, { x: 64, c: "#7AB2FF" }, { x: 100, c: "#FFD24A" }, { x: 136, c: "#7CFFB2" }] as const;
 
 const setupPesta: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const seq = [0, 1, 2, 3].map(() => Math.floor(Math.random() * 4));
   for (let i = 1; i < seq.length; i += 1) if (seq[i] === seq[i - 1]) seq[i] = ((seq[i] ?? 0) + 1) % 4;
@@ -250,6 +257,7 @@ const setupPesta: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // ruang pesta ungu dengan bendera segitiga
+    topPesta(c, t);
     bands(c, ["#7A5CFF", "#C58AFF", "#FFB8E0"], 0, 150);
     for (let i = 0; i < 20; i += 1) disc(c, "rgba(255,246,201,0.7)", (i * 47 + 3) % W, 30 + ((i * 29) % 60), 0.8);
     for (let i = 0; i < 6; i += 1) {

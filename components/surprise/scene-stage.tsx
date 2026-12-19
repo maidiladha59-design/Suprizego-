@@ -241,7 +241,6 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
               {overlay}
             </div>
       <div className="flex min-h-[3.25rem] w-full items-center gap-2 px-3 py-2">
-        <p className="min-w-0 flex-1 whitespace-pre-line text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
         {hideSound ? null : (
           <button
             type="button"
@@ -255,6 +254,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
             <SpeakerIcon muted={muted} className="size-5" />
           </button>
         )}
+        <p className="min-w-0 flex-1 whitespace-pre-line text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
       </div>
           </div>
         </div>

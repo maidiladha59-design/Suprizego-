@@ -4,7 +4,9 @@ import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { sceneMode } from "@/lib/scene-skins";
 import { sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, shadow, starPath, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topBalon } from "@/components/surprise/scene-top-b";
+import { topAtap } from "@/components/surprise/scene-top-d";
+import { reportStep, SceneCanvas, topState, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, shadow, starPath, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /** Dua game adegan HD: Rasi Bintang (sambung bintang, kata muncul tiap langkah) dan Balon Rahasia (pecahkan balon, kata terkumpul di pita). */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -69,6 +71,7 @@ const CUP_WORDS = ["Setiap", "begadang", "dan", "revisi", "kini", "jadi", "piala
 type Float = { text: string; x: number; y: number; life: number };
 
 const setupBintang: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   // Piala Juara (wisuda) menyambung bintang jadi bentuk piala; desain lain tetap berbentuk hati.
   const cup = opts.current.theme.setting === "piala";
   const SHAPE = cup ? CUP : HEART;
@@ -123,6 +126,7 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
     }
 
     const mode = sceneMode(th);
+    topAtap(c, t, mode);
     sky(c, t, mode, 130, true);
     sceneBack(c, t, th, 130);
     for (const s of shooting) {
@@ -280,6 +284,7 @@ function balloon(c: Ctx, x: number, y: number, color: string, wobble: number, nu
 }
 
 const setupBalon: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const flyers: Flyer[] = [];
   const popped = new Set<number>();
@@ -326,6 +331,7 @@ const setupBalon: SceneSetup = (c, canvas, to, opts) => {
     for (const f of flyers) f.age += dt;
 
     const mode = sceneMode(th) === "night" ? "dusk" : sceneMode(th);
+    topBalon(c, t, mode);
     sky(c, t, mode, 140, false);
     sceneBack(c, t, th, 140);
     // lantai pesta

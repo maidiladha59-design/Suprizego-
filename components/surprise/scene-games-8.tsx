@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topKado } from "@/components/surprise/scene-top-b";
+import { reportStep, SceneCanvas, topState, W, H, INK, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Kado Bertumpuk (desain ulang tahun): tumpukan kado berpita warna-warni, hanya tiga yang berpita emas.
@@ -69,6 +70,7 @@ function drawGift(c: CanvasRenderingContext2D, g: Gift, lift: number, t: number,
 }
 
 const setupKado: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const pile = buildPile();
   const sparks: Spark[] = [];
   const flyers: { word: number; age: number }[] = [];
@@ -132,6 +134,7 @@ const setupKado: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // dinding peach, bunting, lantai
+    topKado(c, t);
     bands(c, ["#FFD3A0", "#FFB08A", "#D97A8A"], 0, 150);
     for (let i = 0; i < 8; i += 1) {
       const x = 4 + i * 21;

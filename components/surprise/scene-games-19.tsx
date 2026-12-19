@@ -4,6 +4,8 @@ import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { topRasi, topCincin } from "@/components/surprise/scene-top";
 import { topState, reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topBendera } from "@/components/surprise/scene-top-c";
+import { topLampion } from "@/components/surprise/scene-top-d";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -193,6 +195,7 @@ const M0 = { x: 26, y: 146 };
 const GRAV = 110;
 
 const setupLampion: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const lit = [false, false, false, false];
@@ -263,6 +266,7 @@ const setupLampion: SceneSetup = (c, canvas, to, opts) => {
       }
     } else rest = Math.max(0, rest - dt);
 
+    topLampion(c, t);
     vgrad(c, "#150A2A", "#7A2A58", 0, 0, W, 156);
     for (let i = 0; i < 40; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 4) * 100, 0.4 + (Math.sin(t * 2 + i) > 0.7 ? 0.5 : 0));
     glow(c, "#FFE8C0", 136, 20, 18, 0.3);
@@ -513,6 +517,7 @@ const FLAG_WORDS = ["MERDEKA", "BERSAMA", "KITA", "SELALU"] as const;
 const GATE = [150, 300, 450, 600] as const;
 
 const setupBendera: SceneSetup = (c, canvas, _to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   let x = 0;
@@ -560,6 +565,7 @@ const setupBendera: SceneSetup = (c, canvas, _to, opts) => {
     if (count >= 4) rise = Math.min(1, rise + dt * 0.6);
     const cam = x - 46;
 
+    topBendera(c, t);
     vgrad(c, "#BFE6FF", "#FFF4F0", 0, 0, W, 150);
     glow(c, "#FFF4C0", 130, 26, 22, 0.5);
     disc(c, "#FFE9A0", 130, 26, 9);

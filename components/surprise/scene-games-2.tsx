@@ -4,8 +4,9 @@ import { sfx } from "@/lib/scene-sound";
 import { chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import { catchSkin, digSkin, matchOrder, matchSkin, mazeFor, mazePalette, sceneMode, treasuresFor } from "@/lib/scene-skins";
+import { topTaman } from "@/components/surprise/scene-top-b";
 import { hasBunting, sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
-import { SceneCanvas, reportStep, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, reportStep, topState, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /** Empat game adegan beranimasi: Labirin, Hujan Hati, Kartu Kembar, Gali Harta. Latar, benda, dan letak tiap game mengikuti tema (lihat lib/scene-skins.ts). */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -98,6 +99,7 @@ const MX = 10;
 const MY = 44;
 
 const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const maze = mazeFor(opts.current.theme);
   const pal = mazePalette(opts.current.theme);
   const open = (x: number, y: number) => maze[y]?.[x] === "0";
@@ -161,6 +163,7 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
     me.dy += (me.y - me.dy) * Math.min(1, dt * 16);
     stepSparks(sparks, dt);
     const th = opts.current.theme;
+    topTaman(c, t, sceneMode(th));
     backdrop(c, t, sceneMode(th), th.color, 36);
     sceneBack(c, t, th, 36);
     // tanah di sekeliling papan

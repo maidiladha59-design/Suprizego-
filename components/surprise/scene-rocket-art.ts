@@ -1,4 +1,4 @@
-import { BAYER4, INK, W, H, bands, label, rect, sprite, type Ctx } from "@/components/surprise/scene-kit";
+import { BAYER4, INK, W, H, bands, glow, label, rect, sprite, type Ctx } from "@/components/surprise/scene-kit";
 import { drawCap } from "@/components/surprise/scene-toga-art";
 
 /**
@@ -326,10 +326,46 @@ export function introBackdrop(): HTMLCanvasElement {
   return cvs;
 }
 
+/** Revision 161: langit atas (y -48..0) adegan awal; warna dasar sama dengan pita pertama introBackdrop agar menyambung tanpa garis. */
+function introTop(c: Ctx, t: number) {
+  bands(c, ["#0D0828", "#170E42", "#2B1B63"], -48, 48);
+  glow(c, "#6A4AC8", 38, -22, 30, 0.14);
+  glow(c, "#C84A9A", 122, -10, 26, 0.1);
+  for (let k = 0; k < 30; k += 1) {
+    const x = (k * 37 + 21) % W;
+    const y = -47 + ((k * 23 + 5) % 46);
+    const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + k * 1.7));
+    c.fillStyle = k % 4 === 0 ? `rgba(255,244,224,${a})` : `rgba(255,244,224,${a * 0.6})`;
+    c.fillRect(x, y, 1, 1);
+    if (k % 7 === 0) c.fillRect(x, y - 1, 1, 3), c.fillRect(x - 1, y, 3, 1);
+  }
+  // satelit kecil lewat pelan
+  const sx = ((t * 8 + 30) % 210) - 25;
+  const sy = -30 + Math.sin(t * 0.6) * 3;
+  rect(c, "#C8CCDA", Math.round(sx - 2), Math.round(sy - 1), 4, 3);
+  rect(c, "#5CC8FF", Math.round(sx - 8), Math.round(sy - 1), 5, 3);
+  rect(c, "#5CC8FF", Math.round(sx + 4), Math.round(sy - 1), 5, 3);
+  // bintang jatuh berkala
+  const k = (t % 8) / 1.3;
+  if (k < 1) {
+    const x = 30 + k * 110;
+    const y = -44 + k * 36;
+    for (let j = 0; j < 8; j += 1) {
+      const kk = k - j * 0.025;
+      if (kk < 0) continue;
+      c.fillStyle = `rgba(255,236,170,${(1 - kk) * (1 - j / 8)})`;
+      c.fillRect(Math.round(30 + kk * 110), Math.round(-44 + kk * 36), 1, 1);
+    }
+    c.fillStyle = "#FFFFFF";
+    c.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+}
+
 export type IntroState = { t: number; knob: number; showHint: boolean; rocketBottom: number; shake: number; flame: number; launching: boolean };
 
 /** Adegan awal: latar di-cache, roket bertopi toga, tuas dengan bola merah dan lampu indikator. */
 export function drawIntro(c: Ctx, s: IntroState) {
+  introTop(c, s.t);
   c.drawImage(introBackdrop(), 0, 0);
   // roket dan topi digambar di kanvas kecil lalu diperbesar 2x tanpa penghalusan
   if (!heroCv) {

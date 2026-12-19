@@ -123,6 +123,49 @@ export function Title({ lines, y = 70, c = "#fff", size = 30, stroke = INK }: { 
   );
 }
 
+const lumOf = (hex: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return 128;
+  const n = parseInt(m[1] as string, 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+};
+
+/** Revision 164: isi 90 px atas thumbnail (di atas adegan). Langit gelap: bintang berkedip; langit terang: awan. Warna dasar tetap gradasi Frame, jadi tanpa sambungan. */
+function TopDeco({ top, id }: { top: string; id: string }) {
+  const dark = lumOf(top) < 120;
+  const r = rnd(id.length * 131 + id.charCodeAt(0) * 7);
+  if (!dark) {
+    return (
+      <g>
+        {Array.from({ length: 3 }, (_, i) => (
+          <Cloud key={i} x={30 + i * 100 + r() * 50} y={22 + r() * 36} s={0.7 + r() * 0.5} o={0.55} />
+        ))}
+      </g>
+    );
+  }
+  return (
+    <g>
+      {Array.from({ length: 30 }, (_, i) => {
+        const x = r() * W;
+        const y = r() * (DY - 6);
+        const big = r() > 0.85;
+        const o = 0.4 + r() * 0.6;
+        const dur = `${2 + r() * 3}s`;
+        const begin = `${r() * 3}s`;
+        return big ? (
+          <g key={i}>
+            <Sparkle x={x} y={y} s={3 + r() * 3} o={o} />
+          </g>
+        ) : (
+          <circle key={i} cx={x} cy={y} r={0.6 + r() * 1.1} fill="#fff" opacity={o}>
+            <animate attributeName="opacity" values={`${o};${o * 0.3};${o}`} dur={dur} begin={begin} repeatCount="indefinite" />
+          </circle>
+        );
+      })}
+    </g>
+  );
+}
+
 export function Frame({ id, top, bottom, mid, children }: { id: string; top: string; bottom: string; mid?: string; children: ReactNode }) {
   return (
     <svg viewBox={`0 0 ${W} ${TH}`} preserveAspectRatio="xMidYMid slice" className="block size-full" role="img" aria-hidden="true">
@@ -138,6 +181,7 @@ export function Frame({ id, top, bottom, mid, children }: { id: string; top: str
         </radialGradient>
       </defs>
       <rect width={W} height={TH} fill={`url(#sky-${id})`} />
+      <TopDeco top={top} id={id} />
       <g transform={`translate(0 ${DY})`}>{children}</g>
       <rect width={W} height={TH} fill={`url(#vig-${id})`} />
     </svg>

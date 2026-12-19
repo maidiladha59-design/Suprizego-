@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topKereta } from "@/components/surprise/scene-top-b";
+import { reportStep, SceneCanvas, topState, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Kereta Pesta (desain ulang tahun): kereta tiga gerbong di atas rel, balon dan bukit bergeser di belakang.
@@ -52,6 +53,7 @@ function car(c: CanvasRenderingContext2D, x: number, i: number, spin: number) {
 }
 
 const setupKereta: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   void to;
   const sparks: Spark[] = [];
   const flyers: { word: number; age: number }[] = [];
@@ -139,6 +141,7 @@ const setupKereta: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // langit, awan, balon, bukit
+    topKereta(c, t);
     bands(c, ["#7AD0FF", "#C5ECFF", "#FFF0C0"], 0, 112);
     for (const [cx, cy, s] of [[30, 26, 1], [100, 44, 0.8], [150, 18, 0.9]] as const) {
       const x = mod(cx - pos * 0.08, W + 50) - 25;

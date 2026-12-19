@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, topState, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topLoker, topLorong } from "@/components/surprise/scene-top-d";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -39,6 +40,7 @@ const LH = 92;
 const WHEEL = (i: number) => 38 + i * 29;
 
 const setupLoker: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const code = (opts.current.code.length >= 3 ? opts.current.code : [1, 4, 3]).slice(0, 3).map((n) => ((n % 10) + 10) % 10);
@@ -105,6 +107,7 @@ const setupLoker: SceneSetup = (c, canvas, to, opts) => {
     for (let i = 0; i < 5; i += 1) open[i] = Math.max(0, Math.min(1, (open[i] ?? 0) + (isOpen[i] ? dt * 4 : -dt * 4)));
     if (cat > 0) cat = Math.min(3, cat + dt * 1.4);
 
+    topLoker(c, t);
     vgrad(c, "#F7A58B", "#6B4A8A", 0, 0, W, 150);
     for (let i = 0; i < 3; i += 1) rrect(c, "rgba(255,226,168,0.16)", 10 + i * 56 + Math.sin(t * 0.5 + i) * 4, 0, 22, 150, 0);
     for (let i = 0; i < 8; i += 1) rrect(c, "#7A5A92", i * 20, 80 - hash(i) * 30, 18, 70, 0);
@@ -204,6 +207,7 @@ const END = 770;
 const FLOOR = 158;
 
 const setupLorong: SceneSetup = (c, canvas, _to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   let x = 0;
@@ -258,6 +262,7 @@ const setupLorong: SceneSetup = (c, canvas, _to, opts) => {
     }
     const cam = cam0();
 
+    topLorong(c, t);
     vgrad(c, "#3A2A1A", "#6A4A2E", 0, 0, W, 150);
     // rak buku bergulir (paralaks)
     const px = cam * 0.7;

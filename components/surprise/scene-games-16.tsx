@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, starPath, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, topState, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, starPath, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topLoteng, topSalju, topTamanIbu, topKapur, topSurat } from "@/components/surprise/scene-top-c";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -43,6 +44,7 @@ const LOT_AT: readonly Pt[] = [{ x: 30, y: 52 }, { x: 62, y: 34 }, { x: 98, y: 3
 const BOX = { x: 44, y: 92, w: 72, h: 56 };
 
 const setupLoteng: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const got = LOT_WORDS.map(() => false);
@@ -103,6 +105,7 @@ const setupLoteng: SceneSetup = (c, canvas, to, opts) => {
     stepSparks(sparks, dt);
     fx.flash = Math.max(0, fx.flash - dt * 0.8);
     if (peeled) open = Math.min(1, open + dt * 1.2);
+    topLoteng(c, t);
     // dinding kayu loteng
     vgrad(c, "#3A2418", "#6A4A30", 0, 0, W, 170);
     for (let i = 0; i < 11; i += 1) rrect(c, "rgba(26,14,6,0.4)", i * 15, 0, 1.4, 170, 0);
@@ -265,6 +268,7 @@ const GC = { x: 98, y: 76, r: 44 };
 type Flake = { x: number; y: number; vx: number; vy: number; gold: boolean; live: boolean; got: boolean };
 
 const setupSalju: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const flakes: Flake[] = Array.from({ length: 44 }, (_, i) => ({ x: GC.x + (hash(i) - 0.5) * 70, y: GC.y + (hash(i + 7) - 0.5) * 60, vx: 0, vy: 0, gold: false, live: true, got: false }));
@@ -370,6 +374,7 @@ const setupSalju: SceneSetup = (c, canvas, to, opts) => {
       }
     }
     // kamar malam di musim dingin
+    topSalju(c, t);
     bands(c, ["#0E1A3A", "#1A2A5A", "#2A3A6A"], 0, 150);
     rrect(c, "#0A1228", 8, 14, 40, 52, 2);
     rrect(c, "#C8A878", 7, 13, 42, 54, 2);
@@ -475,6 +480,7 @@ const TAM_X = [18, 49, 80, 111, 142] as const;
 const TAM_C = ["#FF7AA8", "#FFD24A", "#FFFFFF", "#C59AFF", "#FF9A5C"] as const;
 
 const setupTaman: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const drops: { x: number; y: number; v: number }[] = [];
@@ -545,6 +551,7 @@ const setupTaman: SceneSetup = (c, canvas, to, opts) => {
       }
     }
     // langit, bukit, kebun
+    topTamanIbu(c, t);
     bands(c, ["#9AD4FF", "#BFE6FF", "#E6F4FF"], 0, 110);
     glow(c, "#FFF2B0", 134, 24, 36, 0.5);
     disc(c, SUN, 134, 24, 11);
@@ -682,6 +689,7 @@ const KAP_SHAPES: readonly Pt[][] = (() => {
 })();
 
 const setupKapur: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   let stage = 0;
@@ -741,6 +749,7 @@ const setupKapur: SceneSetup = (c, canvas, to, opts) => {
     stepSparks(sparks, dt);
     fx.flash = Math.max(0, fx.flash - dt * 0.8);
     hold = Math.max(0, hold - dt);
+    topKapur(c, t);
     // dinding kelas
     vgrad(c, "#E8D8B0", "#C8A878", 0, 0, W, 170);
     rrect(c, "#B89868", 0, 138, W, 34, 0);
@@ -817,6 +826,7 @@ const HAND_P = { x: 34, y: 128 };
 const GRAV = 150;
 
 const setupSurat: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   let count = 0;
@@ -882,6 +892,7 @@ const setupSurat: SceneSetup = (c, canvas, to, opts) => {
       }
     }
     // langit senja merah muda, hati melayang, kota
+    topSurat(c, t);
     bands(c, ["#FFD0E0", "#FFB0CC", "#FF8AAF"], 0, 150);
     for (let i = 0; i < 10; i += 1) {
       const hx = (hash(i) * 160 + t * (3 + (i % 3))) % 170;

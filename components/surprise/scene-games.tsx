@@ -14,6 +14,7 @@ import {
   topState,
 } from "@/components/surprise/scene-kit";
 import { topKelereng, topSiram } from "@/components/surprise/scene-top";
+import { topPinata } from "@/components/surprise/scene-top-b";
 
 /** Lima game 8-bit bergaya adegan penuh. Tiap game punya mekanik dan efek suara sesuai tema. */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -395,6 +396,7 @@ const PINATA_COLORS = ["#FF5C8A", SUN, "#5CC8FF", "#7CFFB2"];
 const NEED_HITS = 5;
 
 const setupPinata: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   let theta = 0.55;
   let omega = 0;
@@ -458,6 +460,7 @@ const setupPinata: SceneSetup = (c, canvas, to, opts) => {
     shake = Math.max(0, shake - dt);
     stepSparks(sparks, dt);
 
+    topPinata(c, t);
     // Dinding pesta dan lantai
     for (let i = 0; i < 10; i += 1) rect(c, i % 2 ? "#FFD9E8" : "#FFF1B8", i * 16, 0, 16, 140);
     rect(c, "#B77B4A", 0, 140, W, 52);

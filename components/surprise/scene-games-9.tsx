@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topKue } from "@/components/surprise/scene-top-b";
+import { reportStep, SceneCanvas, topState, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Kue Tengah Malam (desain ulang tahun): dapur jam 23.40, enam lemari. Tiga lemari menyimpan lilin, kue, dan kartu doa.
@@ -92,6 +93,7 @@ function drawCab(c: CanvasRenderingContext2D, k: Cab, t: number, found: boolean)
 }
 
 const setupKue: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const cabs = buildCabs();
   const sparks: Spark[] = [];
   const flyers: { word: number; age: number }[] = [];
@@ -170,6 +172,7 @@ const setupKue: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // dapur malam: dinding ungu tua, jendela berbulan, jam dinding, lemari, meja dan lantai
+    topKue(c, t);
     bands(c, ["#1B1A44", "#2E2A62", "#4A3E7A"], 0, 150);
     rrect(c, "#C9B8A0", 9, 19, 38, 32, 3);
     rrect(c, "#0E0B2A", 12, 22, 32, 26, 2);
