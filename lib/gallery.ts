@@ -54,12 +54,12 @@ export const GALLERY: readonly GalleryItem[] = [
     ["lampion", "Lampion Malam", "kelereng", "Jentik kelereng menyalakan lampion satu per satu."],
   ]),
   ...build("ulang-tahun", [
-    ["kue", "Kue Tengah Malam", "kunci", "Dapur jam 23.40: buka lemari, keluarkan kue sebelum dia bangun."],
+    ["kue", "Kue Tengah Malam", "lemari", "Dapur jam 23.40: buka lemari, keluarkan kue sebelum dia bangun."],
     ["balon", "Balon Kejutan", "balon", "Pesta di ruang tamu: pompa dan pecahkan balon sampai doanya muncul."],
     ["pinata", "Pukul Piñata", "pinata", "Ayun tongkat, permen berhamburan, kartu doa jatuh satu per satu."],
     ["kado", "Kado Bertumpuk", "kado", "Ketuk tumpukan kado, cari tiga yang berpita emas, tiap kado menyimpan satu doa."],
-    ["toples", "Toples Permen", "kelereng", "Jentik kelereng ke toples sampai penuh, lalu baca doanya."],
-    ["kereta", "Kereta Pesta", "petualangan", "Lari di atas rel pesta, kumpulkan bintang menuju kue."],
+    ["toples", "Toples Permen", "toples", "Ketuk saat permen tepat di atas toples kaca, tiap tiga permen masuk membuka satu doa."],
+    ["kereta", "Kereta Pesta", "kereta", "Jalankan kereta pesta di atas rel, hentikan tepat di tiga peron stasiun, tiap stasiun membawa satu doa."],
     ["taman", "Taman Lampu", "labirin", "Cari jalan di taman lampu hias sampai ke meja kue."],
   ]),
   ...build("anniversary", [

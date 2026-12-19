@@ -161,7 +161,7 @@ const setupKado: SceneSetup = (c, canvas, to, opts) => {
     WORDS.forEach((w, i) => {
       const got = found.has(i) && !flyers.some((f) => f.word === i && f.age < 0.8);
       rrect(c, got ? (SLOT[i] ?? SUN) : "#3B3050", 9 + i * 49, 165, 46, 19, 4);
-      if (got) label(c, w, 32 + i * 49, 178, INK, 6.5);
+      if (got) label(c, w, 32 + i * 49, 178, INK, 6.5, 42);
       else label(c, "?", 32 + i * 49, 179, "#7C6F95", 9);
     });
     for (const f of flyers) {
@@ -184,9 +184,9 @@ const setupKado: SceneSetup = (c, canvas, to, opts) => {
       rrect(c, "rgba(0,0,0,0.45)", 0, 0, W, 150, 0);
       rrect(c, SUN, 28, 56, 104, 66, 8);
       rrect(c, PLUM, 31, 59, 98, 60, 6);
-      label(c, "DOA DI DALAM KADO", 80, 74, "#FFE8A0", 6);
-      label(c, WORDS[open] ?? "", 80, 98, SLOT[open] ?? SUN, 13);
-      label(c, `Doa ${open + 1} dari ${WORDS.length}`, 80, 114, "#FFFFFF", 5.5);
+      label(c, "DOA DALAM KADO", 80, 74, "#FFE8A0", 6, 90);
+      label(c, WORDS[open] ?? "", 80, 98, SLOT[open] ?? SUN, 13, 90);
+      label(c, `Doa ${open + 1} dari ${WORDS.length}`, 80, 114, "#FFFFFF", 5.5, 90);
       c.restore();
     }
     if (flash > 0) {

@@ -347,7 +347,7 @@ const setupBalon: SceneSetup = (c, canvas, to, opts) => {
     BALON_WORDS.forEach((w, i) => {
       const got = i < next && !flyers.some((f) => f.text === w && f.age < 0.7);
       rrect(c, got ? (BALON_COLORS[i] ?? SUN) : "#3B3050", 8 + i * 30.4, 164, 28, 20, 4);
-      if (got) label(c, w, 22 + i * 30.4, 177, INK, w.length > 5 ? 5 : 6.5);
+      if (got) label(c, w, 22 + i * 30.4, 177, INK, w.length > 5 ? 5 : 6.5, 26);
       else label(c, "?", 22 + i * 30.4, 178, "#7C6F95", 9);
     });
     for (const f of flyers) {

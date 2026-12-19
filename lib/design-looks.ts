@@ -14,6 +14,8 @@ const LOOKS: Record<string, DesignLook> = {
   "pengakuan:harta": { setting: "kotak-pos", scene: "kota", night: true },
   "pengakuan:bintang": { setting: "atap", scene: "kota", night: true },
   "pengakuan:balon": { setting: "halte", scene: "taman" },
+  // Ulang Tahun
+  "ulang-tahun:labirin": { setting: "taman-lampu", scene: "taman", night: true },
   // Wisuda
   "wisuda:balon": { setting: "panggung", scene: "kampus", night: true },
   "wisuda:bintang": { setting: "piala", scene: "kampus", night: true },

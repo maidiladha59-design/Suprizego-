@@ -36,7 +36,13 @@ export function setCaption(text: string, withName = false) {
 }
 
 /** Menyiapkan kanvas piksel: ukuran internal = ukuran logis, diperbesar tanpa penghalusan. */
-export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q = Q) {
+export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q?: number) {
+  if (q === undefined) {
+    // Resolusi mengikuti ukuran layar (kelipatan bulat dari piksel logis) agar piksel dan teks tajam, tidak blur.
+    const cw = canvas.getBoundingClientRect().width;
+    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+    q = cw > 0 ? Math.min(6, Math.max(1, Math.round((cw * dpr) / w))) : Q;
+  }
   canvas.width = w * q;
   canvas.height = h * q;
   canvas.style.imageRendering = "pixelated";
@@ -312,9 +318,9 @@ export function digit(c: Ctx, n: number, x: number, y: number, s: number, color:
   c.fillText(String(((n % 10) + 10) % 10), x + 1.5 * s, y + 5 * s);
 }
 
-export function label(c: Ctx, text: string, x: number, y: number, color = "#FFFFFF", size = 8) {
-  const room = Math.min(2 * x, 2 * (W - x)) - 4;
-  pixelText(c, text, x, y, tint(color), size, Math.max(24, room), INK);
+export function label(c: Ctx, text: string, x: number, y: number, color = "#FFFFFF", size = 8, width?: number) {
+  const room = width ?? Math.max(24, Math.min(2 * x, 2 * (W - x)) - 10);
+  pixelText(c, text, x, y, tint(color), size, room, INK);
 }
 
 export type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; grav: number };

@@ -176,6 +176,32 @@ function piala(c: Ctx, t: number, h: number) {
   rrect(c, "#B0586A", 36, h - 4, 88, 4, 2);
 }
 
+/** Taman Lampu (ulang tahun): langit malam ungu, untaian lampu hias warna-warni berkelip, semak taman gelap di bawah. */
+function tamanLampu(c: Ctx, t: number, h: number) {
+  vgrad(c, "#1A1040", "#7A4A98", 0, 0, W, h);
+  for (let i = 0; i < 14; i += 1) {
+    const sy = hash(i + 40) * Math.max(6, h * 0.5);
+    rect(c, "#FFFFFF", Math.round(hash(i + 7) * W), Math.round(sy), 1, 1);
+  }
+  const cols = ["#FFD24A", "#FF8FB8", "#7CFFB2", "#5CC8FF"];
+  const wireY = (x: number) => Math.min(h * 0.4, 16) + Math.sin(x / 26) * Math.min(5, h * 0.12) + (x > 80 ? 0 : 0);
+  c.strokeStyle = "#2A1B3D";
+  c.lineWidth = 1;
+  c.beginPath();
+  for (let x = 0; x <= W; x += 4) (x === 0 ? c.moveTo(x, wireY(x)) : c.lineTo(x, wireY(x)));
+  c.stroke();
+  for (let i = 0; i < 8; i += 1) {
+    const x = 10 + i * 20;
+    const y = wireY(x) + 3;
+    glow(c, cols[i % 4] ?? "#FFD24A", x, y, 9 + Math.sin(t * 3 + i) * 1.4, 0.7);
+    disc(c, "#FFFFFF", x, y, 1.8);
+  }
+  for (const [bx, r] of [[8, 9], [44, 8], [120, 9], [152, 8]] as const) {
+    disc(c, "#14382C", bx, h + 1, r);
+    disc(c, "#1F4A3A", bx + 4, h + 3, r - 2);
+  }
+}
+
 const SETTINGS: Record<string, (c: Ctx, t: number, h: number) => void> = {
   jendela,
   "kotak-pos": kotakPos,
@@ -183,6 +209,7 @@ const SETTINGS: Record<string, (c: Ctx, t: number, h: number) => void> = {
   halte,
   panggung,
   piala,
+  "taman-lampu": tamanLampu,
 };
 
 /** Menggambar latar desain; true bila latar umum tema perlu dilewati. */

@@ -160,7 +160,7 @@ const setupBuku: SceneSetup = (c, canvas, to, opts) => {
     WORDS.forEach((w, i) => {
       const got = found.has(i) && !flyers.some((f) => f.word === i && f.age < 0.8);
       rrect(c, got ? (SLOT[i] ?? SUN) : "#3B3050", 9 + i * 49, 164, 46, 20, 4);
-      if (got) label(c, w, 32 + i * 49, 178, INK, w.length > 6 ? 5.5 : 6.5);
+      if (got) label(c, w, 32 + i * 49, 178, INK, w.length > 6 ? 5.5 : 6.5, 42);
       else label(c, "?", 32 + i * 49, 179, "#7C6F95", 9);
     });
     for (const f of flyers) {
@@ -186,9 +186,9 @@ const setupBuku: SceneSetup = (c, canvas, to, opts) => {
       rrect(c, "rgba(0,0,0,0.5)", 0, 0, W, 150, 0);
       rrect(c, SUN, 28, 62, 104, 70, 8);
       rrect(c, PLUM, 31, 65, 98, 64, 6);
-      label(c, "BUKU KENANGAN", 80, 80, "#FFE8A0", 6);
-      label(c, WORDS[open] ?? "", 80, 104, SLOT[open] ?? SUN, 13);
-      label(c, `Kenangan kuliah ${open + 1} dari ${WORDS.length}`, 80, 122, "#FFFFFF", 5.5);
+      label(c, "BUKU KENANGAN", 80, 80, "#FFE8A0", 6, 90);
+      label(c, WORDS[open] ?? "", 80, 104, SLOT[open] ?? SUN, 13, 90);
+      label(c, `Kuliah ${open + 1} dari ${WORDS.length}`, 80, 122, "#FFFFFF", 5.5, 90);
       c.restore();
     }
     if (flash > 0) {

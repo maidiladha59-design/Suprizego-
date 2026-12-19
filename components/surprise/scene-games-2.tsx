@@ -183,6 +183,16 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
         }
       }
     }
+    // Taman Lampu: lampu hias warna-warni mengelilingi papan taman
+    if (th.setting === "taman-lampu") {
+      const bulb = ["#FFD24A", "#FF8FB8", "#7CFFB2", "#5CC8FF"];
+      for (let i = 0; i <= 7; i += 1) {
+        for (const by of [MY - 4, MY + 7 * CELL + 4]) {
+          glow(c, bulb[i % 4] ?? "#FFD24A", MX + i * CELL, by, 6 + Math.sin(t * 3 + i + by) * 1, 0.6);
+          disc(c, "#FFFFFF", MX + i * CELL, by, 1.5);
+        }
+      }
+    }
     // obor di sudut (tema malam/senja) atau tiang bendera kecil (tema siang)
     for (const tx of [4, W - 8]) {
       if (sceneMode(th) === "day") {

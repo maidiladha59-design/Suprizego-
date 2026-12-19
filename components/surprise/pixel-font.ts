@@ -59,27 +59,27 @@ const G: Record<string, Rows> = {
   "\"": ["101", "101", "000", "000", "000", "000", "000"],
 };
 
-/** Lebar teks (piksel) pada skala s. */
-export function textWidth(text: string, s: number) {
+/** Lebar teks (piksel) pada skala s dan jarak antarhuruf gap. */
+export function textWidth(text: string, s: number, gap = s) {
   let w = 0;
   for (const ch of text.toUpperCase()) {
     if (ch === " ") w += 3 * s;
     else {
       const g = G[ch];
-      w += (g ? (g[0] as string).length : 3) * s + s;
+      w += (g ? (g[0] as string).length : 3) * s + gap;
     }
   }
-  return Math.max(0, w - s);
+  return Math.max(0, w - gap);
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
 
-/** Gambar teks satu baris (dengan garis tepi tinta 1 piksel) ke kanvas kecil. */
-function render(text: string, color: string, s: number, ink: string) {
-  const key = `${s}|${color}|${ink}|${text}`;
+/** Gambar teks satu baris (dengan garis tepi tinta 1 piksel, dilewati jika warna huruf sama dengan tinta) ke kanvas kecil. */
+function render(text: string, color: string, s: number, gap: number, ink: string) {
+  const key = `${s}|${gap}|${color}|${ink}|${text}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const w = textWidth(text, s) + 2;
+  const w = textWidth(text, s, gap) + 2;
   const h = 7 * s + 2;
   const cv = document.createElement("canvas");
   cv.width = Math.max(1, w);
@@ -94,16 +94,18 @@ function render(text: string, color: string, s: number, ink: string) {
     }
     const g = G[ch];
     if (!g) {
-      x += 3 * s + s;
+      x += 3 * s + gap;
       continue;
     }
     g.forEach((row, ry) => {
       for (let rx = 0; rx < row.length; rx += 1) if (row[rx] === "1") cells.push([x + rx * s, 1 + ry * s]);
     });
-    x += (g[0] as string).length * s + s;
+    x += (g[0] as string).length * s + gap;
   }
-  c.fillStyle = ink;
-  for (const [px, py] of cells) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) c.fillRect(px + dx, py + dy, s, s);
+  if (color.toLowerCase() !== ink.toLowerCase()) {
+    c.fillStyle = ink;
+    for (const [px, py] of cells) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) c.fillRect(px + dx, py + dy, s, s);
+  }
   c.fillStyle = color;
   for (const [px, py] of cells) c.fillRect(px, py, s, s);
   if (cache.size > 400) cache.clear();
@@ -112,13 +114,13 @@ function render(text: string, color: string, s: number, ink: string) {
 }
 
 /** Memecah teks menjadi baris-baris yang muat di lebar `room`. */
-function wrap(text: string, s: number, room: number) {
+function wrap(text: string, s: number, gap: number, room: number) {
   const words = text.split(" ");
   const lines: string[] = [];
   let cur = "";
   for (const wd of words) {
     const next = cur ? `${cur} ${wd}` : wd;
-    if (cur && textWidth(next, s) > room) {
+    if (cur && textWidth(next, s, gap) > room) {
       lines.push(cur);
       cur = wd;
     } else cur = next;
@@ -127,14 +129,23 @@ function wrap(text: string, s: number, room: number) {
   return lines;
 }
 
-/** Tulis teks rata tengah di (cx, baseline). Teks yang terlalu lebar dipecah jadi beberapa baris ke atas. */
+/** Tulis teks rata tengah di (cx, baseline). Teks dipecah jadi beberapa baris ke atas; bila satu kata masih lebih lebar dari `room`, huruf dirapatkan dan diperkecil agar tidak keluar kotak. */
 export function pixelText(c: CanvasRenderingContext2D, text: string, cx: number, baseline: number, color: string, size: number, room: number, ink: string) {
-  const s = size >= 11 ? 2 : 1;
-  const lines = wrap(text, s, room);
+  const s0 = size >= 11 ? 2 : 1;
+  const tries: [number, number][] = s0 === 2 ? [[2, 2], [2, 1], [1, 1], [1, 0]] : [[1, 1], [1, 0]];
+  let s = 1;
+  let gap = 0;
+  let lines: string[] = [];
+  for (const [ts, tg] of tries) {
+    s = ts;
+    gap = tg;
+    lines = wrap(text, s, gap, room);
+    if (lines.every((ln) => textWidth(ln, s, gap) <= room)) break;
+  }
   const lh = 7 * s + 3;
   const top0 = Math.round(baseline) - 7 * s + 1 - (lines.length - 1) * lh;
   lines.forEach((ln, i) => {
-    const img = render(ln, color, s, ink);
+    const img = render(ln, color, s, gap, ink);
     c.drawImage(img, Math.round(cx - img.width / 2), top0 + i * lh - 1);
   });
 }

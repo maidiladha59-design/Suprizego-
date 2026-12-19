@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -196,6 +196,48 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
+  toples: {
+    title: ["TOPLES", "PERMEN"],
+    hint: "Ketuk saat permen tepat di atas toples. Tiap tiga permen masuk, satu kata muncul.",
+    pet: "bunny",
+    noteLabel: "Pesan",
+    back: "Simpan di meja",
+    shelf: "Ketuk pesan yang terselip di toples.",
+    notes: [
+      "{n}, toplesnya penuh. Tiap permen kutitipi satu harapan untukmu.",
+      "Semoga hari-harimu semanis permen-permen ini, dan seceria warnanya.",
+      "Ambil satu kalau mau, sisanya kusimpan buat kita berdua.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  kereta: {
+    title: ["KERETA", "PESTA"],
+    hint: "Tahan layar untuk menjalankan kereta, lepas untuk berhenti tepat di peron. Ada tiga stasiun, tiap stasiun membawa satu kata.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di stasiun",
+    shelf: "Ketuk pesan yang dibawa kereta.",
+    notes: [
+      "{n}, kereta pestanya sudah berhenti di tiga stasiun. Tiap peron kutitipi satu kata.",
+      "Aku ingin perjalananmu tahun ini selancar rel yang lurus dan secerah balon di langit.",
+      "Terima kasih sudah ikut naik kereta ini sampai stasiun terakhir.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  lemari: {
+    title: ["KUE TENGAH", "MALAM"],
+    hint: "Ketuk lemari dapur. Cari lilin, kue, dan kartu doa. Hati-hati, lemari kosong berderit.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di meja",
+    shelf: "Ketuk pesan yang terselip di lemari.",
+    notes: [
+      "{n}, kuenya ketemu sebelum jam dua belas. Semua kusiapkan diam-diam.",
+      "Lilin, kue, dan doa, tiga hal kecil yang kusimpan khusus untukmu.",
+      "Semoga tahun ini semanis kue yang kita keluarkan malam ini.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
   ijazah: {
     title: ["GULUNGAN", "IJAZAH"],
     hint: "Ketuk roda angka sampai cocok dengan kode di kertas. Lalu ketuk gulungan, topi, dan medali di dalam peti.",
@@ -257,6 +299,54 @@ type Override = Partial<SceneStory>;
 
 /** Versi cerita per momen untuk game yang dipakai beberapa momen. Pengakuan memakai cerita dasar di atas. */
 const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>>>> = {
+  toples: {
+    "ulang-tahun": {
+      title: ["TOPLES", "PERMEN"],
+      hint: "Ketuk saat permen tepat di atas toples. Tiap tiga permen masuk, satu doa ulang tahun muncul.",
+      pet: "bunny",
+      noteLabel: "Doa",
+      back: "Simpan di meja",
+      shelf: "Ketuk doa yang terselip di toples.",
+      notes: [
+        "Selamat ulang tahun, {n}! Toples permennya sudah penuh untukmu.",
+        "Semoga tahun ini semanis permen dan seceria warna-warninya.",
+        "Sehat, bahagia, dan sukses menemanimu sepanjang tahun ini.",
+        "Sekarang waktunya tiup lilin.",
+      ],
+    },
+  },
+  kereta: {
+    "ulang-tahun": {
+      title: ["KERETA", "PESTA"],
+      hint: "Tahan layar untuk menjalankan kereta, lepas untuk berhenti tepat di peron. Tiga stasiun, tiga doa ulang tahun.",
+      pet: "dog",
+      noteLabel: "Doa",
+      back: "Simpan di stasiun",
+      shelf: "Ketuk doa yang dibawa kereta.",
+      notes: [
+        "Selamat ulang tahun, {n}! Kereta pestanya tiba tepat waktu di tiga stasiun.",
+        "Semoga sehat, bahagia, dan sukses menemanimu sepanjang tahun ini.",
+        "Kue dan kejutannya menunggu di stasiun berikutnya.",
+        "Sekarang waktunya tiup lilin.",
+      ],
+    },
+  },
+  lemari: {
+    "ulang-tahun": {
+      title: ["KUE TENGAH", "MALAM"],
+      hint: "Ketuk lemari dapur. Cari lilin, kue, dan kartu doa sebelum dia bangun.",
+      pet: "cat",
+      noteLabel: "Doa",
+      back: "Simpan di meja",
+      shelf: "Ketuk doa yang terselip di lemari.",
+      notes: [
+        "Selamat ulang tahun, {n}! Kuenya sudah keluar dari lemari tepat sebelum tengah malam.",
+        "Semoga sehat, bahagia, dan sukses menemanimu sepanjang tahun ini.",
+        "Lilinnya sudah siap, tinggal satu hal lagi.",
+        "Sekarang waktunya tiup lilin.",
+      ],
+    },
+  },
   kado: {
     "ulang-tahun": {
       title: ["KADO", "BERTUMPUK"],
