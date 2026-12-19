@@ -5,7 +5,7 @@ import { GamePicker } from "@/components/editor/game-picker";
 import { DEFAULT_VAULT_CODE, normalizeVaultCode, randomVaultCode } from "@/lib/vault-code";
 import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
 import { ENVELOPE_COLORS, normalizeEnvelopeColor } from "@/lib/envelope-colors";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LetterSection, MAX_LETTER_LENGTH } from "@/components/editor/letter-section";
 import { MainBerduaSection } from "@/components/editor/main-berdua-section";
@@ -35,6 +35,8 @@ import { normalizeGames, type Game } from "@/lib/games";
 import type { Moment } from "@/lib/moments";
 import { openSnap } from "@/lib/midtrans/snap-client";
 import type { SurprisePage } from "@/lib/types";
+import { PIXEL_KINDS } from "@/components/surprise/pixel-game";
+import { buildFlowSteps, type FlowStepId } from "@/lib/flow";
 import { MUSIC_OPTIONS, normalizeMusicMood, stopMusicPreview, type MusicMood } from "@/lib/music";
 import { MAX_PHOTO_BYTES, isHeicPhoto, isSupportedPhoto } from "@/lib/photo-rules";
 import { photoStore } from "@/lib/photo-store";
@@ -119,6 +121,8 @@ function PreviewPhone({
   musicMood,
   planId,
   resetKey,
+  full = false,
+  initialStep,
 }: {
   moment: Moment;
   designId: string;
@@ -143,6 +147,8 @@ function PreviewPhone({
   musicMood: MusicMood;
   planId: PlanId;
   resetKey: number;
+  full?: boolean;
+  initialStep?: FlowStepId;
 }) {
   const plan = getPlan(planId);
   const story = stories.map((item) => item.trim()).filter(Boolean).join("\n\n");
@@ -176,6 +182,8 @@ function PreviewPhone({
     activeUntil: null,
     isExample: false,
   };
+
+  if (full) return <SurpriseReader key={resetKey} page={page} initialStep={initialStep} />;
 
   return (
     <div className="sg-preview-phone mx-auto w-[340px] max-w-full" aria-label="Pratinjau halaman kejutan">
@@ -224,6 +232,9 @@ export function EditorWorkspace({
   const [signature, setSignature] = useState<string | null>(null);
   const [previewResetKey, setPreviewResetKey] = useState(0);
   const [wizStep, setWizStep] = useState(1);
+  const [fullOpen, setFullOpen] = useState(false);
+  const [fullKey, setFullKey] = useState(0);
+  const [fullStart, setFullStart] = useState<FlowStepId | "">("");
   const { push: pushToast } = useToast();
   const [notices, setNotices] = useState<string[]>([]);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
@@ -764,7 +775,20 @@ export function EditorWorkspace({
   /** Urutan tampil per langkah (blok yang DOM-nya lebih awal dipindah ke bawah lewat CSS order). */
   const late = wizard && (wizStep === 2 || wizStep === 3) ? { order: 5 } : undefined;
   const first = wizard && wizStep === 4 ? { order: -1 } : undefined;
+  const previewSteps = buildFlowSteps({
+    photo: previewPhotos.length > 0,
+    story: draft.story.some((item) => item.trim()),
+    reasons: draft.reasons.some((item) => item.trim()),
+    voice: Boolean(plan.voiceNote && voice),
+    games: draft.games.length > 0,
+  }).filter((id) => !(sceneNow && id === "greeting"));
   function openPreview() {
+    if (PIXEL_KINDS.includes(openerNow)) {
+      setFullStart("");
+      setFullKey((key) => key + 1);
+      setFullOpen(true);
+      return;
+    }
     const el = document.getElementById("sg-preview") as HTMLDetailsElement | null;
     if (!el || el.offsetParent === null) return;
     el.open = true;
@@ -841,7 +865,7 @@ export function EditorWorkspace({
               </h2>
             </div>
 
-            <div className={`mt-5${only(1)}${openerNow === "amplop" ? " hidden" : ""}`}>
+            <div className={`mt-5${only(1)}`}>
               <GamePicker moment={moment.id} value={normalizeOpener(draft.opener)} onChange={(id) => update("opener", id)} />
             </div>
 
@@ -1365,6 +1389,62 @@ export function EditorWorkspace({
         </details>
       </div>
 
+      {fullOpen ? (
+        <div className="fixed inset-0 z-[100] flex flex-col bg-ink" role="dialog" aria-modal="true" aria-label="Pratinjau penuh">
+          <div className="flex shrink-0 items-center gap-3 border-b-4 border-ink bg-paper px-4 py-3">
+            <button type="button" onClick={() => setFullOpen(false)} className="shrink-0 rounded-2xl border-4 border-ink bg-pink px-5 py-2.5 font-display uppercase text-ink shadow-[4px_4px_0_#111]">
+              Tutup ×
+            </button>
+            <select
+              aria-label="Lompat ke"
+              value={fullStart}
+              onChange={(event) => {
+                setFullStart(event.target.value as FlowStepId | "");
+                setFullKey((key) => key + 1);
+              }}
+              className="h-12 min-w-0 flex-1 rounded-xl border-4 border-ink bg-white px-3 font-mono text-sm text-ink"
+            >
+              <option value="">Lompat ke…</option>
+              {previewSteps.map((id) => (
+                <option key={id} value={id}>{STEP_LABEL[id]}</option>
+              ))}
+            </select>
+            <button type="button" aria-label="Ulangi dari awal" onClick={() => { setFullStart(""); setFullKey((key) => key + 1); }} className="grid size-12 shrink-0 place-items-center rounded-2xl border-4 border-ink bg-paper text-xl text-ink shadow-[4px_4px_0_#111]">
+              ↺
+            </button>
+          </div>
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto" style={{ "--sg-h": "100%" } as CSSProperties}>
+            <PreviewPhone
+              full
+              initialStep={fullStart || undefined}
+              moment={moment}
+              designId={design.id}
+              motif={normalizeMotif(draft.motif)}
+              envelopeColor={normalizeEnvelopeColor(draft.envelopeColor)}
+              opener={normalizeOpener(draft.opener)}
+              vaultCode={draft.vc}
+              anonymous={draft.anon}
+              specialDay={draft.specialDay}
+              recipient={draft.rn}
+              sender={draft.sn}
+              stories={draft.story}
+              reasons={draft.reasons}
+              photos={previewPhotos}
+              letter={draft.letter}
+              question={draft.q}
+              closingNote={draft.note}
+              dateLabel={draft.dt}
+              games={draft.games}
+              voice={plan.voiceNote ? voice : null}
+              signature={signature}
+              musicMood={draft.song}
+              planId={plan.id}
+              resetKey={previewResetKey * 1000 + fullKey}
+            />
+          </div>
+        </div>
+      ) : null}
+
       <aside className="hidden lg:block" aria-label="Pratinjau langsung">
         <div className="sg-preview-dock sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain pr-1 pb-3">
           <p className="text-center font-display text-sm uppercase tracking-[0.06em]">
@@ -1403,6 +1483,19 @@ export function EditorWorkspace({
     </div>
   );
 }
+
+const STEP_LABEL: Record<FlowStepId, string> = {
+  envelope: "Pembuka game",
+  greeting: "Sapaan",
+  photo: "Foto kenangan",
+  story: "Cerita",
+  reasons: "Catatan",
+  voice: "Pesan suara",
+  letter: "Surat",
+  games: "Main berdua",
+  question: "Pertanyaan",
+  closing: "Penutup",
+};
 
 /** Kartu tambahan yang bisa dibuka-tutup (mode game); isi tetap dirender agar isian tidak hilang. */
 function Collapse({ enabled, icon, tint, title, summary, children }: { enabled: boolean; icon: string; tint: string; title: string; summary: string; children: ReactNode }) {

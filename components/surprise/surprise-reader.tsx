@@ -28,7 +28,7 @@ import {
   PlayIcon,
   SpecialDayIcon,
 } from "@/components/ui/icons";
-import { buildFlowSteps, getStepMode } from "@/lib/flow";
+import { buildFlowSteps, getStepMode, type FlowStepId } from "@/lib/flow";
 import { MAX_GAMES, getPlayableGames } from "@/lib/games";
 import {
   downloadMemoryCard,
@@ -77,6 +77,8 @@ type SurpriseReaderProps = {
   page: SurprisePage;
   contactEmail?: string;
   embedded?: boolean;
+  /** Pratinjau penuh: mulai dari layar tertentu. */
+  initialStep?: FlowStepId;
   /** Diisi kalau mode baca diatur dari luar (tombol di demo beranda). */
   mode?: ReaderMode;
   onModeChange?: (mode: ReaderMode) => void;
@@ -91,6 +93,7 @@ const actionClass =
 export function SurpriseReader({
   page,
   embedded = false,
+  initialStep,
   mode: controlledMode,
   onModeChange,
   onOpen,
@@ -196,6 +199,8 @@ export function SurpriseReader({
   // Game adegan: setelah mendarat/menang langsung ke foto kenangan (tanpa halaman sapaan di antaranya).
   const [landed, setLanded] = useState(false);
   const sceneOpener = isSceneKind(normalizeOpener(page.opener));
+  /** Game piksel di tautan/pratinjau penuh: layar penuh tanpa bingkai ponsel, header situs, dan latar garis. */
+  const immersive = !embedded && PIXEL_KINDS.includes(normalizeOpener(page.opener));
   const steps = buildFlowSteps({
     photo: page.photoUrls.length > 0,
     story: Boolean(page.story?.trim()),
@@ -203,7 +208,7 @@ export function SurpriseReader({
     voice: Boolean(page.voiceUrl),
     games: hasGames,
   }).filter((id) => !(sceneOpener && id === "greeting"));
-  const { activeId: activeStep, runId, next, restart } = useFlowController(steps);
+  const { activeId: activeStep, runId, next, restart } = useFlowController(steps, initialStep);
   const progress = steps.indexOf(activeStep) + 1;
   // Mode tiap halaman: amplop selalu siang, sisanya mengikuti pilihan.
   const stepMode = getStepMode(activeStep, mode);
@@ -296,7 +301,7 @@ export function SurpriseReader({
 
   const screen = (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-[38px] ${embedded ? "mx-auto min-h-[640px] w-[340px] max-w-[calc(100vw-2.75rem)]" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-[6px] border-ink bg-ink shadow-[10px_10px_0_0_#111] ${specialTheme ? "special-day-theme" : ""}`}
+      className={`relative flex flex-col overflow-hidden ${immersive ? "" : "rounded-[38px] border-[6px] shadow-[10px_10px_0_0_#111]"} ${embedded ? "mx-auto min-h-[640px] w-[340px] max-w-[calc(100vw-2.75rem)]" : immersive ? "min-h-[var(--sg-h,100svh)] w-full flex-1" : "min-h-[max(600px,calc(100svh-11rem))] w-full max-w-[440px]"} border-ink bg-ink ${specialTheme ? "special-day-theme" : ""}`}
       data-theme={page.specialDay ?? undefined}
       data-reader-frame={embedded ? "embedded" : "full"}
       style={specialDayStyle}
@@ -632,6 +637,27 @@ export function SurpriseReader({
   );
 
   if (embedded) return screen;
+
+  if (immersive) {
+    return (
+      <div className="relative flex min-h-[var(--sg-h,100svh)] flex-col bg-ink" data-theme={page.specialDay ?? undefined}>
+        {screen}
+        {page.planId === "coba" && !page.isExample ? (
+          <Link
+            href={page.refCode ? `/buat?ref=${page.refCode}` : "/buat"}
+            data-free-mark
+            className="flex min-h-11 items-center justify-between gap-3 bg-sun px-4 py-2 text-left text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            <span className="min-w-0 text-[12px] font-bold leading-4">
+              <span className="block font-display uppercase">{t("Dibuat dengan SuprizeGo")}</span>
+              <span className="block">{t("Bikin juga buat dia, amplop pertamamu gratis")}</span>
+            </span>
+            <ArrowRightIcon className="size-5 shrink-0" />
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div
