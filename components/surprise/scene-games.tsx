@@ -3,11 +3,13 @@
 import { sfx, startPour, startRoll } from "@/lib/scene-sound";
 import { photoArt } from "@/components/surprise/scene-toga";
 import { bust, chibi } from "@/components/surprise/scene-chibi";
+import { ball } from "@/components/surprise/scene-rocket-art";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
   SceneCanvas, reportStep, setCaption, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
   type Ctx, type Spark, type SceneSetup,
   cloudAt,
+  ridge,
   starPath,
 } from "@/components/surprise/scene-kit";
 
@@ -561,6 +563,9 @@ export function Pinata({ onWin, t, theme }: P) {
 /* ───────────── 3. Anniversary: Jentik Kelereng (kelereng bergelinding) ───────────── */
 
 type Peg = { x: number; y: number; r: number; color: string };
+const CANDY = ["#FF5C8A", "#FFD24A", "#5CC8FF", "#7CFFB2", "#A58CFF", "#FF9A5C"];
+/** Tiga nada (terang, dasar, gelap) untuk bola berbayang. */
+const shade = (hex: string): [string, string, string] => [mix(hex, "#FFFFFF", 0.55), hex, mix(hex, "#1B1226", 0.4)];
 const MARBLE_R = 5;
 const JAR = { x: 80, y: 52 };
 const START = { x: 80, y: 164 };
@@ -712,39 +717,39 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
     appear = Math.max(0, appear - dt);
     stepSparks(sparks, dt);
 
-    // Lantai kayu
-    for (let i = 0; i < 16; i += 1) {
-      rect(c, i % 2 ? "#C98B4E" : "#BD7F44", 0, i * 12, W, 12);
-      rect(c, "#8A5A2B", 0, i * 12, W, 1);
-      for (let k = 0; k < 3; k += 1) rect(c, "#8A5A2B", ((i * 37) % 53) + k * 53, i * 12 + 1, 1, 11);
-    }
-    // Bingkai dinding
-    rect(c, "#4A2E16", 0, 0, W, 26);
-    rect(c, "#4A2E16", 0, 0, 8, H);
-    rect(c, "#4A2E16", W - 8, 0, 8, H);
-    rect(c, "#4A2E16", 0, H - 8, W, 8);
-    rect(c, INK, 8, 24, W - 16, 2);
+    // Alas pastel ber-dither (warna tema), konfeti kecil, bingkai meja
+    const tone = theme.color;
+    const frame = mix(tone, "#2B1B3D", 0.62);
+    bands(c, [mix(tone, "#FFFFFF", 0.9), mix(tone, "#FFFFFF", 0.76), mix(tone, "#FFFFFF", 0.6)], 0, H);
+    for (let i = 0; i < 26; i += 1) rect(c, CANDY[i % 6] as string, 12 + ((i * 47) % 134), 32 + ((i * 61) % 146), 2, 2 + (i % 2));
+    rect(c, frame, 0, 0, W, 26);
+    rect(c, frame, 0, 0, 8, H);
+    rect(c, frame, W - 8, 0, 8, H);
+    rect(c, frame, 0, H - 8, W, 8);
+    rect(c, mix(tone, "#FFFFFF", 0.38), 8, 26, W - 16, 1);
+    rect(c, INK, 8, 27, W - 16, 1);
+    rect(c, mix(tone, "#FFFFFF", 0.3), 8, 8, 1, H - 16);
     // HUD kelereng terkumpul
     for (let i = 0; i < MARBLE_NEED; i += 1) {
       disc(c, INK, 16 + i * 14, 12, 6);
-      disc(c, i < count ? theme.color : "#6B4A2B", 16 + i * 14, 12, 5);
+      disc(c, i < count ? theme.color : mix(frame, "#000000", 0.35), 16 + i * 14, 12, 5);
       if (i < count) rect(c, "#FFFFFF", 14 + i * 14, 9, 2, 2);
     }
-    label(c, "toples hati", 118, 15, "#FFE9A8", 7);
 
-    // Toples (tampak atas)
-    disc(c, INK, JAR.x, JAR.y, 15);
-    disc(c, "#DDF3FF", JAR.x, JAR.y, 13);
-    disc(c, "#2B1B4E", JAR.x, JAR.y, 9);
-    for (let i = 0; i < count; i += 1) disc(c, theme.color, JAR.x - 4 + i * 4, JAR.y + 2 - (i % 2) * 3, 3);
-    rect(c, "#FFFFFF", JAR.x - 11, JAR.y - 9, 3, 2);
+    // Toples kaca (tampak atas): bibir kaca, isi permen yang makin penuh, kilau
+    disc(c, "#00000026", JAR.x + 2, JAR.y + 3, 16);
+    disc(c, INK, JAR.x, JAR.y, 16);
+    disc(c, "#F4FBFF", JAR.x, JAR.y, 14);
+    disc(c, mix(tone, "#2B1B4E", 0.55), JAR.x, JAR.y, 11);
+    for (let i = 0; i < 5; i += 1) ball(c, JAR.x - 6 + ((i * 5) % 12), JAR.y - 5 + ((i * 7) % 10), 2.2, shade(CANDY[(i + 2) % 6] as string));
+    for (let i = 0; i < count; i += 1) ball(c, JAR.x - 5 + i * 5, JAR.y + 2 - (i % 2) * 4, 3.4, shade(theme.color));
+    rect(c, "#FFFFFF", JAR.x - 11, JAR.y - 9, 4, 2);
+    rect(c, "#FFFFFF", JAR.x - 12, JAR.y - 6, 2, 3);
 
-    // Pasak
+    // Pasak berupa permen bulat berbayang
     for (const peg of PEGS) {
       disc(c, "#00000033", peg.x + 2, peg.y + 3, peg.r);
-      disc(c, INK, peg.x, peg.y, peg.r + 1);
-      disc(c, peg.color, peg.x, peg.y, peg.r - 1);
-      rect(c, "#FFFFFF", peg.x - peg.r / 2, peg.y - peg.r / 2, 2, 2);
+      ball(c, peg.x, peg.y, peg.r, shade(peg.color));
     }
 
     // Garis bidik
@@ -753,19 +758,17 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
       const dy = m.y - aim.y;
       const pull = Math.min(70, Math.hypot(dx, dy));
       const n = Math.hypot(dx, dy) || 1;
-      for (let i = 1; i <= Math.floor(pull / 7) + 1; i += 1) rect(c, "#FFF4E0", m.x + (dx / n) * i * 9 - 1, m.y + (dy / n) * i * 9 - 1, 3, 3);
-      for (let i = 1; i <= 4; i += 1) rect(c, "#FFE9A8", m.x - (dx / n) * i * (pull / 5) - 1, m.y - (dy / n) * i * (pull / 5) - 1, 2, 2);
+      for (let i = 1; i <= Math.floor(pull / 7) + 1; i += 1) rect(c, frame, m.x + (dx / n) * i * 9 - 1, m.y + (dy / n) * i * 9 - 1, 3, 3);
+      for (let i = 1; i <= 4; i += 1) rect(c, INK, m.x - (dx / n) * i * (pull / 5) - 1, m.y - (dy / n) * i * (pull / 5) - 1, 2, 2);
     }
 
     // Kelereng
     if (!(mode === "wait" && waitT > 90)) {
       const r = mode === "sink" ? Math.max(1, Math.round(MARBLE_R * (1 - sinkT / 0.45))) : appear > 0 ? Math.round(MARBLE_R * (1 - appear / 0.3) + 1) : MARBLE_R;
       disc(c, "#00000040", m.x + 1, m.y + 2, r);
-      disc(c, INK, m.x, m.y, r + 1);
-      disc(c, theme.color, m.x, m.y, r);
-      if (r > 2) rect(c, "#FFFFFF", m.x - 2, m.y - 2, 2, 2);
+      if (r > 2) ball(c, m.x, m.y, r + 1, shade(theme.color));
+      else disc(c, theme.color, m.x, m.y, r);
     }
-    if (mode === "ready" && t < 6 && count === 0) label(c, "Tarik ke belakang, lepas!", 80, 184, "#FFE9A8", 8);
     drawSparks(c, sparks);
   });
 
@@ -877,8 +880,9 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
     msgT = Math.max(0, msgT - dt);
 
     // Langit mengikuti tahap bunga
-    const skies = ["#9AA3B5", "#BFCBE0", "#A9DDF5", "#8FD6FF"];
-    rect(c, skies[stage] ?? "#8FD6FF", 0, 0, W, 112);
+    const SKY = [["#7C7A9A", "#A3A3C0", "#D5D3E4"], ["#98A8C8", "#BBCBE0", "#E2E9EF"], ["#7FC0E8", "#A9DDF5", "#EAF7FF"], ["#62C2FF", "#9FE0FF", "#FFF3C4"]];
+    bands(c, SKY[stage] ?? SKY[0] ?? [], 0, 118);
+    if (stage === 0) for (let i = 0; i < 26; i += 1) rect(c, "#8E9AC0", (i * 37) % W, (i * 53 + t * 80) % 112, 1, 4);
     if (stage >= 3) {
       disc(c, SUN, 130, 28, 11);
       for (let i = 0; i < 8; i += 1) {
@@ -891,22 +895,27 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
       const ox = Math.round(((cx + t * 3) % 190) - 15);
       cloudAt(c, cloud, ox, cy - 4, 30, 12);
     }
-    // Bukit dan pagar
-    for (let i = 0; i < 6; i += 1) disc(c, i % 2 ? "#7CCB78" : "#9BDB8A", 14 + i * 30, 126, 28);
-    rect(c, "#7CCB78", 0, 112, W, 20);
-    for (let i = 0; i < 16; i += 1) {
-      rect(c, INK, i * 10 + 1, 104, 7, 22);
-      rect(c, "#FFF4E0", i * 10 + 2, 105, 5, 20);
+    // Bukit berlapis dan tanah: kering dan cokelat saat layu, makin hijau tiap tahap
+    const HILL = ["#6B7A74", "#7FA088", "#8CCB8A", "#9BDB8A"][stage] ?? "#9BDB8A";
+    ridge(c, mix(HILL, "#FFFFFF", 0.18), (x) => 100 + Math.sin(x * 0.045) * 9, 128);
+    ridge(c, HILL, (x) => 112 + Math.sin(x * 0.08 + 1) * 6, 128);
+    const LAND = [["#8A7A62", "#5E4E3C"], ["#7A9A5A", "#4F6B3C"], ["#8FD36B", "#58B86A"], ["#8FD36B", "#58B86A"]][stage] ?? ["#8FD36B", "#58B86A"];
+    bands(c, LAND, 126, 66);
+    rect(c, mix(LAND[0] as string, "#FFFFFF", 0.3), 0, 126, W, 2);
+    for (let i = 0; i < 12; i += 1) {
+      if (stage === 0) rect(c, "#4E4030", i * 14 + 6, 150 + (i % 4) * 9, 3, 2);
+      else rect(c, "#3FAE4A", i * 14 + 4, 168 + (i % 3) * 6, 2, 5);
     }
-    rect(c, "#8FD36B", 0, 126, W, 66);
-    rect(c, INK, 0, 125, W, 2);
-    for (let i = 0; i < 12; i += 1) rect(c, "#3FAE4A", i * 14 + 4, 168 + (i % 3) * 6, 2, 5);
 
     // Pot dan tanah
     for (let row = 0; row < 32; row += 1) {
       const w = 44 - Math.floor((row * 12) / 32);
       rect(c, INK, 80 - w / 2 - 1, 124 + row, w + 2, 1);
       rect(c, row < 3 ? "#E58B5C" : "#C4673A", 80 - w / 2, 124 + row, w, 1);
+      if (row >= 3) {
+        rect(c, "#E8956A", 80 - w / 2, 124 + row, 5, 1);
+        rect(c, "#9C4E28", 80 + w / 2 - 6, 124 + row, 6, 1);
+      }
     }
     rect(c, INK, 54, 120, 52, 8);
     rect(c, "#D9784A", 55, 121, 50, 6);
@@ -920,9 +929,10 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
     if (stage === 0) {
       for (let i = 0; i < 18; i += 1) rect(c, green, bx - 1, by - i, 3, 1);
       for (let i = 0; i < 14; i += 1) rect(c, green, bx - 1 + i, by - 18 + Math.floor(i / 3), 3, 2);
-      disc(c, INK, bx + 16, by - 10, 6);
-      disc(c, "#A89C8A", bx + 16, by - 10, 5);
-      disc(c, "#7B6A58", bx + 16, by - 10, 2);
+      for (let i = 0; i < 5; i += 1) disc(c, INK, bx + 16 + Math.cos(i * 1.257 + 0.5) * 5, by - 10 + Math.sin(i * 1.257 + 0.5) * 5, 4);
+      for (let i = 0; i < 5; i += 1) disc(c, "#D8A0B8", bx + 16 + Math.cos(i * 1.257 + 0.5) * 5, by - 10 + Math.sin(i * 1.257 + 0.5) * 5, 3);
+      disc(c, INK, bx + 16, by - 10, 3.5);
+      disc(c, "#9A7A5A", bx + 16, by - 10, 2.5);
       rect(c, "#8A8F5A", bx - 8, by - 6, 6, 3);
     } else {
       const top = [0, 22, 32, 40][stage] ?? 40;
@@ -976,8 +986,6 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
       rect(c, i < stage ? "#FF8FB8" : "#FFFFFF", 6 + i * 11, 6, 8, 8);
     }
     if (msgT > 0) label(c, msg, 80, 100, "#FFFFFF", 8);
-    else if (t < 5 && stage === 0 && m === 0) label(c, "Tahan untuk menyiram!", 80, 100, "#FFFFFF", 8);
-    else if (t < 9 && stage === 0) label(c, "Lepas saat air di zona hijau", 80, 100, "#FFFFFF", 7);
   });
 
   return () => {
