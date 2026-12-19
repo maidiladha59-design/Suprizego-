@@ -46,8 +46,8 @@ function build(moment: MomentId, rows: Row[]): GalleryItem[] {
 export const GALLERY: readonly GalleryItem[] = [
   ...build("pengakuan", [
     ["loker", "Loker Rahasia", "kunci", "Sore jadi malam di lorong kampus: putar kode, buka loker, ambil suratnya."],
-    ["jendela", "Jendela Seberang", "labirin", "Dua jendela berhadapan di malam hari. Susuri lorongnya sampai ke kamu."],
-    ["kotak-pos", "Kotak Pos Tengah Malam", "harta", "Gali di bawah lampu jalan, temukan tiga amplop yang tertinggal."],
+    ["jendela", "Jendela Seberang", "jendela", "Dua belas jendela menyala di seberang: ketuk yang berdenyut hati sebelum redup, tiap sinyal membuka satu kata."],
+    ["kotak-pos", "Kotak Pos Tengah Malam", "kotakpos", "Surat melayang di malam gelap: ketuk saat lewat di bawah cahaya lampu jalan yang bergoyang, tiap surat masuk kotak pos membuka satu kata."],
     ["atap", "Atap Bintang", "bintang", "Dari atap gedung, sambungkan bintang sampai jadi namamu."],
     ["lorong", "Lari di Lorong Buku", "petualangan", "Lompati tumpukan buku, kumpulkan catatan kecil sampai ke ujung rak."],
     ["halte", "Halte Senja", "halte", "Menunggu bus di halte: seret balon-balon pembawa pesan ke tali di bangku, tiap balon membuka satu kata."],
@@ -68,16 +68,16 @@ export const GALLERY: readonly GalleryItem[] = [
     ["cincin", "Kotak Cincin", "kunci", "Putar kode tanggal jadian, buka kotak kecil di dalamnya."],
     ["bianglala", "Bianglala Berdua", "bianglala", "Ketuk saat gondola merah muda tepat di peron, tiap pasangan yang naik membuka satu kata."],
     ["toples", "Toples Kenangan", "kelereng", "Satu kelereng, satu kenangan. Isi toplesnya sampai penuh."],
-    ["mercusuar", "Mercusuar Senja", "harta", "Gali pasir pantai, cari tiga kunci menuju lampu mercusuar."],
+    ["mercusuar", "Mercusuar Senja", "mercusuar", "Geser jari mengarahkan cahaya mercusuar, tuntun empat kapal ke dermaga, tiap kapal membuka satu kata."],
     ["piknik", "Piknik Senja", "piknik", "Jaga makanan di tikar dari burung nakal sampai matahari terbenam, tiap sepertiga senja membuka satu kata."],
   ]),
   ...build("minta-maaf", [
-    ["hujan", "Hujan Reda", "labirin", "Dari balik jendela kafe: usap embun, cari jalan pulang."],
+    ["hujan", "Hujan Reda", "awan", "Tahan awan hujan di atas halte sampai reda, tiap awan yang putih menambah pelangi dan membuka satu kata."],
     ["mangkuk", "Mangkuk Emas", "mangkuk", "Mangkuk yang pecah: seret tiap kepingan ke tempatnya dan sambung dengan emas, tiap keping membuka satu kata."],
     ["bunga", "Bunga Layu", "siram", "Siram pelan-pelan sampai bunga mekar lagi."],
     ["perahu", "Perahu Kertas", "perahu", "Arahkan perahu kertas menghindari batu di sungai, bawa surat maaf ke seberang."],
     ["payung", "Payung Bersama", "payung", "Geser payung melindungi dua orang dari hujan berangin, tiap sepertiga hujan membuka satu kata."],
-    ["jembatan", "Jembatan Damai", "kunci", "Putar kode di gembok jembatan, seberangi untuk berdamai."],
+    ["jembatan", "Jembatan Damai", "jembatan", "Tahan layar kiri dan kanan, dua tokoh berjalan dari dua tepi, nyalakan lampion, bertemu di tengah jembatan."],
     ["beruang", "Beruang Bertambal", "beruang", "Tambal boneka beruang: seret tiap tambalan ke lubang yang bentuknya sama."],
   ]),
   ...build("wisuda", [

@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat" | "awan" | "jembatan" | "jendela" | "mercusuar" | "kotakpos";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -292,6 +292,76 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Kotak merah muda ini cuma punya satu alamat: kamu.",
       "Kalau suratnya sampai, berarti keberanianku juga sampai.",
       "Surat terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  kotakpos: {
+    title: ["KOTAK POS", "TENGAH MALAM"],
+    hint: "Ketuk surat saat ia lewat di bawah cahaya lampu jalan yang bergoyang. Tiap surat yang masuk kotak pos membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Surat",
+    back: "Simpan di kotak pos",
+    shelf: "Ketuk surat yang tertinggal di kotak pos.",
+    notes: [
+      "{n}, surat ini kutulis tengah malam, saat cuma lampu jalan yang mau menemaniku.",
+      "Aku tidak berani mengirimnya siang hari, jadi kutitipkan pada gelap.",
+      "Kalau kamu menemukannya, berarti keberanianku sampai juga padamu.",
+      "Surat terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  awan: {
+    title: ["HUJAN", "REDA"],
+    hint: "Tahan awan hujan sampai airnya habis dan awan memutih. Tiap awan yang reda menambah pelangi dan membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di bawah pelangi",
+    shelf: "Ketuk pesan yang terselip di halte.",
+    notes: [
+      "{n}, hujan boleh turun selama itu, tapi aku tidak mau marahnya ikut menetap.",
+      "Aku salah, dan aku mau bilang itu sambil menunggu hujan reda bersamamu.",
+      "Setelah hujan selalu ada pelangi, semoga kita juga begitu.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  jembatan: {
+    title: ["JEMBATAN", "DAMAI"],
+    hint: "Tahan sisi kiri dan kanan layar agar dua tokoh berjalan. Nyalakan empat lampion sampai bertemu, dan lepas jari saat angin berembus.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di lampion",
+    shelf: "Ketuk pesan yang tergantung di pagar jembatan.",
+    notes: [
+      "{n}, aku berjalan setengah jembatan ini, setengahnya lagi kuharap kamu yang berjalan.",
+      "Aku tidak mau menang, aku cuma mau kita bertemu di tengah.",
+      "Lampion ini kunyalakan supaya kamu tahu aku masih menunggu.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  jendela: {
+    title: ["JENDELA", "SEBERANG"],
+    hint: "Ketuk jendela yang berdenyut hati sebelum redup. Tiap sinyal yang ditemukan membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di jendela",
+    shelf: "Ketuk pesan yang terselip di jendela.",
+    notes: [
+      "{n}, dari ratusan jendela di sini, cuma satu yang selalu kucari tiap malam.",
+      "Lampu yang berkedip itu bukan salah sambung, itu aku yang lagi memberanikan diri.",
+      "Aku tidak pandai bicara, jadi kunyalakan saja lampunya.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  mercusuar: {
+    title: ["MERCUSUAR", "SENJA"],
+    hint: "Geser jari untuk mengarahkan cahaya mercusuar ke kapal sampai ia terpandu ke dermaga. Tiap kapal yang selamat membuka satu kata.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di mercusuar",
+    shelf: "Ketuk pesan yang dititipkan pada kapal.",
+    notes: [
+      "{n}, kalau aku kapalnya, kamulah cahaya yang selalu kutuju.",
+      "Seperti mercusuar yang tak pernah lelah, begitu juga aku menyayangimu.",
+      "Senja boleh berganti malam, arahku pulang tetap sama.",
+      "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
   pesta: {
