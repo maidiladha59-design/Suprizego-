@@ -1,6 +1,7 @@
 "use client";
 
 import { sfx } from "@/lib/scene-sound";
+import { chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import { catchSkin, digSkin, matchOrder, matchSkin, mazeFor, mazePalette, sceneMode, treasuresFor } from "@/lib/scene-skins";
 import { hasBunting, sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
@@ -196,7 +197,8 @@ const setupLabirin: SceneSetup = (c, canvas, to, opts) => {
     bits(c, SPRITES[th.goal], gx, gy, 2, "#FFFFFF");
     // tokoh
     const hop = won ? Math.abs(Math.sin(t * 12)) * 4 : 0;
-    bits(c, SPRITES.orang, MX + me.dx * CELL + 3, MY + me.dy * CELL + 2 - hop, 2, th.color);
+    const moving = Math.abs(me.x - me.dx) > 0.05 || Math.abs(me.y - me.dy) > 0.05;
+    chibi(c, MX + me.dx * CELL + CELL / 2, MY + me.dy * CELL + CELL - 2 - hop, 0.82, { shirt: th.color, hat: th.hat, pose: won ? "cheer" : moving ? "walk" : "stand", step: t * 2.2 });
     drawSparks(c, sparks);
     sceneFront(c, t, th);
     if (t < 7 && !won) label(c, "Geser jari ke arah tujuan", 80, 186, "#FFE9A8", 6);

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { beep } from "@/lib/pixel-sound";
-import { SPRITES, type Hat, type PixelTheme, type Scene } from "@/lib/pixel-themes";
-import { Q, bits, label, prepareHd, rect, sprite as pixels } from "@/components/surprise/scene-kit";
+import { SPRITES, type PixelTheme, type Scene } from "@/lib/pixel-themes";
+import { chibi } from "@/components/surprise/scene-chibi";
+import { Q, bits, label, prepareHd, rect } from "@/components/surprise/scene-kit";
 
 /** Petualangan 8-bit: lari otomatis, ketuk untuk melompat, kumpulkan benda tema, capai hadiah. */
 const W = 160;
@@ -47,20 +48,6 @@ const AMBIENT: Partial<Record<Scene, string[]>> = {
   pesta: ["#FF8FB8", "#FFD84D", "#5CC8FF", "#7CFFB2"],
   bukit: ["#FF8FB8", "#FFFFFF"],
   taman: ["#FFB3D1", "#FFFFFF"],
-};
-
-const BODY = ["........", "........", "..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", ".oooooo.", ".oooooo.", "..pppp..", "..p..p.."];
-const BODY_B = ["........", "........", "..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", ".oooooo.", ".oooooo.", "..pppp..", ".p....p."];
-const BODY_J = ["........", "........", "..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", "oooooooo", ".oooooo.", ".pppppp.", ".pp..pp."];
-
-const HATS: Record<Hat, { rows: string[]; colors: Record<string, string> }> = {
-  none: { rows: [], colors: {} },
-  toga: { rows: ["aaaaaaaa", "..aaaa.y"], colors: { a: "#111111", y: "#FFD84D" } },
-  pesta: { rows: ["...yy...", "..aaaa.."], colors: { a: "#FF8FB8", y: "#FFD84D" } },
-  santa: { rows: ["..rrrr.w", ".rrrrrr.", ".wwwwww."], colors: { r: "#D7263D", w: "#FFFFFF" } },
-  peci: { rows: ["........", "..aaaa..", "..aaaa.."], colors: { a: "#1B1B1B" } },
-  bunga: { rows: [".a.aa.a.", "..aaaa.."], colors: { a: "#FF8FB8" } },
-  ikat: { rows: ["........", "..rrrr..", ".rwrwrw."], colors: { r: "#C8102E", w: "#FFFFFF" } },
 };
 
 type Ent = { kind: "item" | "obs" | "goal"; x: number; y: number; w: number; h: number; seed: number };
@@ -257,18 +244,13 @@ function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: 
 }
 
 function drawPlayer(c: CanvasRenderingContext2D, s: State, theme: PixelTheme) {
-  const body = !s.ground ? BODY_J : s.frame % 2 ? BODY_B : BODY;
-  const colors = { h: "#3B2314", s: "#FFC9A0", k: "#111111", o: theme.color, p: "#2B2B55" };
   const x = PX;
-  const y = s.py - 20 + (s.stun > 0 && Math.floor(s.t * 20) % 2 ? -2 : 0);
   if (s.stun > 0 && Math.floor(s.t * 14) % 2) return;
   c.fillStyle = "rgba(27,18,38,0.22)";
   c.beginPath();
   c.ellipse(x + 8, GROUND + 2, 8 - Math.max(0, (GROUND - s.py) * 0.04), 2, 0, 0, Math.PI * 2);
   c.fill();
-  pixels(c, body, x, y, 2, colors);
-  const hat = HATS[theme.hat];
-  pixels(c, hat.rows, x, y, 2, hat.colors);
+  chibi(c, x + 8, s.py, 1.05, { shirt: theme.color, pants: "#2B2B55", hat: theme.hat, pose: !s.ground ? "jump" : "walk", step: s.t * 3.2 });
 }
 
 function burst(s: State, x: number, y: number, colors: string[], count: number) {

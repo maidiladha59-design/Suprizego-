@@ -1,9 +1,10 @@
 "use client";
 
 import { sfx, startPour, startRoll } from "@/lib/scene-sound";
+import { bust, chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
-  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, sprite, stepSparks, vgrad,
+  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
   type Spark, type SceneSetup,
   cloudAt,
   starPath,
@@ -248,7 +249,6 @@ export function Kunci({ onWin, t, theme, code }: P) {
 
 /* ───────────── 2. Ulang Tahun: Pukul Piñata (tongkat, permen berhamburan) ───────────── */
 
-const KID = ["..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", ".rrrrrr.", "rrrrrrrr", ".rrrrrr.", "..bbbb..", "..b..b..", "..b..b.."];
 const PINATA_COLORS = ["#FF5C8A", SUN, "#5CC8FF", "#7CFFB2"];
 const NEED_HITS = 5;
 
@@ -378,13 +378,29 @@ const setupPinata: SceneSetup = (c, canvas, to, opts) => {
     c.restore();
 
     // Anak dengan tongkat
-    sprite(c, KID, 8, 118, 3, { h: "#5A3A22", s: "#F2C9A0", k: INK, r: opts.current.theme.color, b: "#3A5FA8" });
-    for (let i = 0; i < 58; i += 3) {
-      const sx = hand.x + i * Math.sin(alpha);
-      const sy = hand.y - i * Math.cos(alpha);
-      rect(c, INK, sx - 1, sy - 1, 5, 5);
-    }
-    for (let i = 0; i < 58; i += 3) rect(c, i > 48 ? "#FF5C8A" : "#C98B5E", hand.x + i * Math.sin(alpha), hand.y - i * Math.cos(alpha), 3, 3);
+    chibi(c, 22, 148, 1.55, { shirt: opts.current.theme.color, pants: "#3A5FA8", hair: "#5A3A22", hat: opts.current.theme.hat, pose: "stand", handR: { x: hand.x, y: hand.y }, mouth: popped ? "open" : "smile" });
+    // Tongkat
+    const tipX2 = hand.x + 58 * Math.sin(alpha);
+    const tipY2 = hand.y - 58 * Math.cos(alpha);
+    c.lineCap = "round";
+    c.strokeStyle = INK;
+    c.lineWidth = 4.6;
+    c.beginPath();
+    c.moveTo(hand.x, hand.y);
+    c.lineTo(tipX2, tipY2);
+    c.stroke();
+    c.strokeStyle = "#C98B5E";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(hand.x, hand.y);
+    c.lineTo(tipX2, tipY2);
+    c.stroke();
+    c.strokeStyle = "#FF5C8A";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(hand.x + 48 * Math.sin(alpha), hand.y - 48 * Math.cos(alpha));
+    c.lineTo(tipX2, tipY2);
+    c.stroke();
 
     drawSparks(c, sparks);
     for (let i = 0; i < NEED_HITS; i += 1) {
@@ -840,7 +856,6 @@ export function Siram({ onWin, t, theme }: P) {
 
 /* ───────────── 5. Wisuda: Lempar Toga (topi melambung, sorak penonton) ───────────── */
 
-const GRAD = ["..hhhh..", ".hssssh.", ".sksksh.", "..ssss..", "gggggggg", "gggyyggg", "gggyyggg", "gggggggg", "gggggggg", ".gg..gg.", ".kk..kk."];
 const CAP_HOME = { x: 80, y: 130 };
 const TOGA_NEED = 3;
 
@@ -960,15 +975,7 @@ const setupToga: SceneSetup = (c, canvas, to, opts) => {
       if (x > 62 && x < 98) continue;
       const bob = cheerT > 0 ? Math.round(Math.abs(Math.sin(t * 9 + i)) * 3) : 0;
       const body = ["#22264B", "#1F6F5C", "#7C5CFF", "#C9356E"][i % 4] ?? "#22264B";
-      rect(c, INK, x - 1, 152 - bob, 11, 21);
-      rect(c, body, x, 153 - bob, 9, 19);
-      disc(c, INK, x + 4, 148 - bob, 5);
-      disc(c, ["#F2C9A0", "#C98B5E", "#8A5A3A"][i % 3] ?? "#F2C9A0", x + 4, 148 - bob, 4);
-      rect(c, INK, x - 1, 142 - bob, 11, 3);
-      if (arms) {
-        rect(c, body, x - 2, 142 - bob, 2, 8);
-        rect(c, body, x + 9, 142 - bob, 2, 8);
-      }
+      bust(c, x + 4, 166 - bob, 0.95, { shirt: body, skin: ["#F2C9A0", "#C98B5E", "#8A5A3A"][i % 3] ?? "#F2C9A0", hair: ["#3B2314", "#1B1B1B", "#6B3A1E"][i % 3] ?? "#3B2314", arms });
     }
 
     // Bintang sasaran
@@ -980,11 +987,7 @@ const setupToga: SceneSetup = (c, canvas, to, opts) => {
     if (!cap.fly && !done) for (let y = CAP_HOME.y - 8; y > 44; y -= 12) if (Math.floor(t * 3 + y / 12) % 2) rect(c, "#FFFFFF", CAP_HOME.x, y, 2, 4);
 
     // Wisudawan
-    sprite(c, GRAD, 68, 134, 3, { h: "#5A3A22", s: "#F2C9A0", k: INK, g: "#22264B", y: SUN });
-    if (cap.fly || cheerT > 0) {
-      rect(c, "#22264B", 62, 148 - (cap.fly ? 8 : 0), 6, 4);
-      rect(c, "#22264B", 92, 148 - (cap.fly ? 8 : 0), 6, 4);
-    }
+    chibi(c, 80, 168, 1.7, { shirt: "#22264B", pants: "#22264B", hair: "#3B2314", pose: cap.fly || cheerT > 0 ? "cheer" : "stand" });
     capSprite(cap.fly ? CAP_HOME.x : CAP_HOME.x, cap.fly ? cap.y : CAP_HOME.y, cap.fly ? t * 14 : 0);
     drawSparks(c, sparks);
 
