@@ -11,6 +11,9 @@ import { pixelText } from "@/components/surprise/pixel-font";
  */
 export const W = 160;
 export const H = 192;
+/** Revision 150: semua game berbingkai 2:3 (160 x 240). Adegan 160 x 192 digeser turun DY px; ruang atas diperpanjang dari tepi atas adegan. */
+export const DY = 48;
+export const TH = H + DY;
 /** Faktor resolusi internal kanvas: 1 = piksel asli (tidak diperhalus). */
 export const Q = 1;
 /** Warna tinta yang sama dengan thumbnail galeri. */
@@ -26,8 +29,17 @@ export type SceneSetup = (c: Ctx, canvas: HTMLCanvasElement, to: (e: PointerEven
  * SceneStage memasang handler yang membuka catatan. Hasil true = catatan tampil dan game harus menunggu resume.
  */
 export const stepBus: { handler: ((n: number, total: number, resume?: () => void, back?: string) => boolean) | null } = { handler: null };
+/** Revision 153: selama kartu kata terbuka, semua game berhenti (loop dan sentuhan) sampai pemain menekan Lanjut. */
+export const pauseState = { paused: false };
 export function reportStep(n: number, total: number, resume?: () => void, back?: string): boolean {
-  return stepBus.handler ? stepBus.handler(n, total, resume, back) : false;
+  if (!stepBus.handler) return false;
+  const wrapped = () => {
+    pauseState.paused = false;
+    resume?.();
+  };
+  const shown = stepBus.handler(n, total, wrapped, back);
+  if (shown) pauseState.paused = true;
+  return shown;
 }
 
 /** Keterangan di bawah kanvas yang mengikuti langkah game. withName = awali dengan "Untuk {nama}". */
@@ -37,7 +49,18 @@ export function setCaption(text: string, withName = false) {
 }
 
 /** Menyiapkan kanvas piksel: ukuran internal = ukuran logis, diperbesar tanpa penghalusan. */
-export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q?: number) {
+/** Perpanjang tepi atas adegan ke ruang kosong di atasnya (dipanggil sesudah tiap frame). */
+export function extendTop(canvas: HTMLCanvasElement, c: Ctx, dy: number) {
+  const q = canvas.width / W;
+  if (!(q > 0)) return;
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(canvas, 0, Math.round(dy * q), canvas.width, Math.max(1, Math.round(q)), 0, 0, canvas.width, Math.round(dy * q));
+  c.restore();
+}
+
+export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q?: number, dy = 0) {
   if (q === undefined) {
     // Resolusi mengikuti ukuran layar (kelipatan bulat dari piksel logis) agar piksel dan teks tajam, tidak blur.
     const cw = canvas.getBoundingClientRect().width;
@@ -47,7 +70,7 @@ export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: numbe
   canvas.width = w * q;
   canvas.height = h * q;
   canvas.style.imageRendering = "pixelated";
-  c.setTransform(q, 0, 0, q, 0, 0);
+  c.setTransform(q, 0, 0, q, 0, dy * q);
   c.imageSmoothingEnabled = false;
   c.lineJoin = "round";
   c.lineCap = "butt";
@@ -357,15 +380,17 @@ export function drawSparks(c: Ctx, list: readonly Spark[]) {
   }
 }
 
-export function loop(step: (dt: number, t: number) => void): () => void {
+export function loop(step: (dt: number, t: number) => void, pausable = true): () => void {
   let raf = 0;
   let last = performance.now();
   let t = 0;
   const frame = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    t += dt;
-    step(dt, t);
+    if (!(pausable && pauseState.paused)) {
+      t += dt;
+      step(dt, t);
+    }
     raf = window.requestAnimationFrame(frame);
   };
   raf = window.requestAnimationFrame(frame);
@@ -394,11 +419,11 @@ function drawBird(a: Ctx, x: number, y: number, up: boolean, day: boolean) {
   });
 }
 
-function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: SceneFx | null): () => void {
+function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: SceneFx | null, h: number = TH, dy = 0): () => void {
   const a = canvas.getContext("2d");
   const m = main.getContext("2d", { willReadFrequently: true });
   if (!a || !m) return () => {};
-  prepareHd(canvas, a, W, H);
+  prepareHd(canvas, a, W, h, undefined, dy);
   const birds: Bird[] = [0, 1, 2].map((i) => ({ x: -20, y: 30, v: 12, ph: i * 2, wait: i * 2.2 + 0.5, base: 30 }));
   let day = true;
   let tAmb = 0;
@@ -417,7 +442,7 @@ function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: Scen
   };
   const at = (e: PointerEvent) => {
     const r = main.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * h - dy };
   };
   const spark = (x: number, y: number, n: number, power: number) => {
     for (let i = 0; i < n; i += 1) {
@@ -451,13 +476,13 @@ function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: Scen
       sample = 0.6;
       try {
         const q = main.width / W;
-        const px = m.getImageData(Math.floor(q * 80), Math.floor(q * 4), 1, 1).data;
+        const px = m.getImageData(Math.floor(q * 80), Math.floor(q * (4 + dy)), 1, 1).data;
         day = (px[0]! * 299 + px[1]! * 587 + px[2]! * 114) / 1000 > 105;
       } catch {
         day = true;
       }
     }
-    a.clearRect(0, 0, W, H);
+    a.clearRect(0, -dy, W, h);
     if (fx) drawFx(a, fx, t, day);
     trailWait = Math.max(0, trailWait - dt);
     for (let i = rings.length - 1; i >= 0; i -= 1) {
@@ -546,7 +571,7 @@ function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: Scen
         if (star.k > 1.2) star = { x: 0, y: 0, k: -1, wait: 7 + hash01(Math.floor(t)) * 8 };
       }
     }
-  });
+  }, false);
   void tAmb;
   return () => {
     raf();
@@ -561,10 +586,12 @@ function hash01(i: number) {
   return v - Math.floor(v);
 }
 
-type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme; code?: readonly number[] };
+type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme; code?: readonly number[]; native?: boolean };
 
 /** Kanvas adegan: menyiapkan loop game sekali, lalu membersihkannya saat ditutup. Digambar piksel asli lalu diperbesar tanpa penghalusan. */
-export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3] }: CanvasProps) {
+export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3], native = false }: CanvasProps) {
+  const h = TH;
+  const dy = native ? 0 : DY;
   const ref = useRef<HTMLCanvasElement>(null);
   const ambRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<SceneFx | null>(useContext(SceneFxContext));
@@ -576,15 +603,22 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     const canvas = ref.current;
     const c = canvas?.getContext("2d");
     if (!canvas || !c) return;
-    prepareHd(canvas, c, W, H);
+    prepareHd(canvas, c, W, h, undefined, dy);
+    pauseState.paused = false;
+    const block = (e: Event) => {
+      if (pauseState.paused) e.stopImmediatePropagation();
+    };
+    canvas.addEventListener("pointerdown", block);
+    canvas.addEventListener("pointermove", block);
     const to = (e: PointerEvent): Pt => {
       const r = canvas.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+      return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * h - dy };
     };
     const cleanup = setup(c, canvas, to, opts);
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current) : () => {};
+    const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current, h, dy) : () => {};
     // Revision 147: bila ukuran layar baru siap (jendela demo, animasi buka), tajamkan ulang kanvas agar tidak blur
+    const stopExt = native ? () => {} : loop(() => extendTop(canvas, c, dy), false);
     const ro =
       typeof ResizeObserver === "undefined"
         ? null
@@ -592,25 +626,29 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
             const cw = canvas.getBoundingClientRect().width;
             const q = cw > 0 ? Math.min(6, Math.max(1, Math.round((cw * (window.devicePixelRatio || 1)) / W))) : 0;
             if (!q || q === Math.round(canvas.width / W)) return;
-            prepareHd(canvas, c, W, H);
+            prepareHd(canvas, c, W, h, undefined, dy);
             const amb = ambRef.current;
             const ac = amb?.getContext("2d");
-            if (amb && ac) prepareHd(amb, ac, W, H);
+            if (amb && ac) prepareHd(amb, ac, W, h, undefined, dy);
           });
     ro?.observe(canvas);
     return () => {
+      pauseState.paused = false;
+      canvas.removeEventListener("pointerdown", block);
+      canvas.removeEventListener("pointermove", block);
       ro?.disconnect();
+      stopExt();
       stopAmb();
       cleanup();
     };
-  }, [setup]);
+  }, [setup, native]);
   return (
     <div className="flex w-full flex-col items-center [&_.scene-cap]:hidden">
-      <div className="relative block aspect-[160/192] w-full overflow-hidden rounded-2xl bg-paper">
+      <div className="relative block aspect-[160/240] w-full overflow-hidden rounded-2xl bg-paper">
         <canvas
           ref={ref}
           width={W * Q}
-          height={H * Q}
+          height={h * Q}
           role="img"
           aria-label={aria}
           style={{ touchAction: "none", imageRendering: "pixelated" }}
@@ -619,7 +657,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
         <canvas
           ref={ambRef}
           width={W * Q}
-          height={H * Q}
+          height={h * Q}
           aria-hidden="true"
           style={{ touchAction: "none", imageRendering: "pixelated" }}
           className="pointer-events-none absolute inset-0 block size-full"

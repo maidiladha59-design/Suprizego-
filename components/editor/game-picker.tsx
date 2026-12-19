@@ -35,7 +35,7 @@ export function GamePicker({ moment, value, onChange }: { moment: MomentId; valu
               onClick={() => onChange(item.opener)}
               className={`relative w-[104px] shrink-0 snap-start overflow-hidden rounded-2xl border-4 border-ink text-left transition ${selected ? "-translate-y-1 shadow-[5px_5px_0_#111] outline outline-4 outline-offset-2 outline-sun" : ""}`}
             >
-              <span className="block aspect-[5/6] w-full overflow-hidden">
+              <span className="block aspect-[2/3] w-full overflow-hidden">
                 <DesignArt id={item.id} />
               </span>
               <span className="block bg-paper px-1.5 py-1.5 font-display text-[11px] uppercase leading-3 text-ink">{item.name}</span>

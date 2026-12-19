@@ -116,7 +116,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
       sfx("note");
       setOpen(idx);
     }, 450);
-    return resume !== undefined;
+    return true;
   }
   const onStepRef = useRef(onStep);
   onStepRef.current = onStep;
@@ -233,11 +233,11 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
       {/* Adegan selalu muat utuh di ruang yang tersedia (tanpa digulir): lebarnya mengikuti tinggi kotak. */}
       <div className="sg-fit-box relative min-h-0 flex-1">
         <div className="absolute inset-0 flex items-start justify-center">
-          <div className="sg-fit relative shrink-0"  ref={gameBox}>
+          <div className="sg-fit relative shrink-0" ref={gameBox}>
             <SceneFxContext.Provider value={SCENE_FX[kind] ?? null}>
               <Game key={phase === "intro" ? "intro" : "run"} onWin={onWin} t={t} theme={theme} code={code} />
             </SceneFxContext.Provider>
-            <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
+            <div className={`pointer-events-none absolute left-0 top-0 aspect-[160/240] w-full`}>
               {overlay}
             </div>
       <div className="flex min-h-[3.25rem] w-full items-center gap-2 px-3 py-2">

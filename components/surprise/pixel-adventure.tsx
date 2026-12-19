@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { beep } from "@/lib/pixel-sound";
 import { SPRITES, type PixelTheme, type Scene } from "@/lib/pixel-themes";
 import { chibi } from "@/components/surprise/scene-chibi";
-import { Q, bits, label, prepareHd, rect, vgrad } from "@/components/surprise/scene-kit";
+import { DY, Q, bits, extendTop, label, prepareHd, rect, vgrad } from "@/components/surprise/scene-kit";
 
 /** Petualangan 8-bit: lari otomatis, ketuk untuk melompat, kumpulkan benda tema, capai hadiah. */
 const W = 160;
@@ -298,7 +298,7 @@ export function Petualangan({ onWin, t, theme }: Props) {
     const el = canvas.current;
     const c = el?.getContext("2d");
     if (!el || !c) return;
-    prepareHd(el, c, W, H);
+    prepareHd(el, c, W, H + DY, undefined, DY);
     const p = palette(theme.scene, theme.night);
     const colors = AMBIENT[theme.scene];
     const s: State = {
@@ -443,6 +443,7 @@ export function Petualangan({ onWin, t, theme }: Props) {
       }
       if (s.t < 3 && !s.won) label(c, hint, W / 2, 40, "#FFFFFF", 8);
 
+      extendTop(el, c, DY);
       raf = window.requestAnimationFrame(frame);
     };
     raf = window.requestAnimationFrame(frame);
@@ -458,12 +459,12 @@ export function Petualangan({ onWin, t, theme }: Props) {
       <canvas
         ref={canvas}
         width={W * Q}
-        height={H * Q}
+        height={(H + DY) * Q}
         role="img"
         aria-label="Game petualangan"
         onPointerDown={() => jumpRef.current()}
         style={{ touchAction: "none" }}
-        className="aspect-[160/192] w-full max-w-[290px] border-4 border-ink bg-paper shadow-[4px_4px_0_#111]"
+        className="aspect-[160/240] w-full max-w-[290px] border-4 border-ink bg-paper shadow-[4px_4px_0_#111]"
       />
     </div>
   );

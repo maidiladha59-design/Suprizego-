@@ -9,7 +9,7 @@ import { drawCap } from "@/components/surprise/scene-toga-art";
 import { makeFinaleKunci } from "@/components/surprise/scene-finale-kunci";
 import { makeFinalePinata } from "@/components/surprise/scene-finale-pinata";
 import { FinalLanding } from "@/components/surprise/scene-final-landing";
-import { INK, H, bands, burst, disc, drawSparks, label, loop, rect, SceneCanvas, captionBus, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { INK, W, H, bands, burst, disc, drawSparks, label, loop, rect, SceneCanvas, captionBus, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Penutup tiap game, tampil setelah foto kenangan dan sebelum surat. Roket: mendarat terakhir kali.
@@ -145,6 +145,24 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
     if (phase === "tassel") {
       const hx = Math.round(80 + tassel * 38 + Math.sin(t * 4) * 3);
       rect(c, "#FFFFFF", hx - 1, 98, 3, 8);
+      // Revision 154: tangan dosen (jubah marun) dari kanan yang memindahkan tali toga
+      const hy = 104 + Math.sin(t * 6) * 1.5;
+      c.lineCap = "round";
+      c.strokeStyle = INK;
+      c.lineWidth = 12;
+      c.beginPath();
+      c.moveTo(W + 6, 84);
+      c.lineTo(hx + 6, hy);
+      c.stroke();
+      c.strokeStyle = "#7A1230";
+      c.lineWidth = 9;
+      c.beginPath();
+      c.moveTo(W + 6, 84);
+      c.lineTo(hx + 6, hy);
+      c.stroke();
+      c.lineCap = "butt";
+      disc(c, INK, hx + 3, hy, 6);
+      disc(c, "#F0C8A0", hx + 3, hy, 5);
     }
   };
 
@@ -159,6 +177,8 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
     // ruang wisuda (kamera sudah mundur)
     c.drawImage(ceremonyStage(), 0, 0);
     const hat = phase === "fly" ? "none" : "toga";
+    // dosen penguji berdiri sejajar di sebelah wisudawan (garis lantai sama)
+    chibi(c, 116, ROOM_FEET, 2, { shirt: "#7A1230", pants: "#3A1020", hair: "#8A8A9A", hat: "toga", pose: phase === "fly" ? "cheer" : "stand", flip: true, mouth: phase === "fly" ? "open" : "smile" });
     chibi(c, 80, ROOM_FEET, 2, { shirt: "#1B1A3A", pants: "#1B1A3A", hair: "#2A1B3D", hat, pose: phase === "fly" ? "cheer" : "stand", step: 0, mouth: phase === "fly" ? "open" : "smile" });
     if (phase === "fly") {
       capVy += 260 * dt;

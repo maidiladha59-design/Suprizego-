@@ -33,6 +33,8 @@ function advance(n: number, total: number, sparks: Spark[], x: number, y: number
 /* ------------------------------------------------------------------ */
 const POS_WORDS = ["AKU", "TULIS", "UNTUK", "KAMU"] as const;
 const BOX = { x: 36, y: 122 };
+/** Rasio 2:3 (160 x 240): adegan lama digeser ke bawah 48 px, langit malam diperpanjang ke atas. */
+const DY = 48;
 type Letter = { x: number; base: number; dir: number; ph: number; mode: "drift" | "fly" | "wait"; k: number; fx: number; fy: number; wait: number };
 
 const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
@@ -57,7 +59,8 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
   const onDown = (e: PointerEvent) => {
     touched = true;
     if (L.mode !== "drift") return;
-    const p = to(e);
+    const p0 = to(e);
+    const p = { x: p0.x, y: p0.y - DY };
     const y = ly(nowT);
     if (Math.hypot(p.x - L.x, p.y - y) > 15) return;
     if (Math.hypot(L.x - lamp.x, y - lamp.y) > lamp.r) {
@@ -100,12 +103,14 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
       }
     }
 
+    c.save();
+    c.translate(0, DY);
     // malam, bulan, gedung kota
-    vgrad(c, "#0D1230", "#3B4A8A", 0, 0, W, 152);
-    for (let i = 0; i < 26; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 7) * 90, 0.5 + (Math.sin(t * 2 + i) > 0.7 ? 0.5 : 0));
-    glow(c, "#DDE8FF", 30, 26, 26, 0.35);
-    disc(c, "#EEF3FF", 30, 26, 9);
-    disc(c, "#0D1230", 33, 24, 7.5);
+    vgrad(c, "#0D1230", "#3B4A8A", 0, -DY, W, 152 + DY);
+    for (let i = 0; i < 40; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 7) * (90 + DY) - DY, 0.5 + (Math.sin(t * 2 + i) > 0.7 ? 0.5 : 0));
+    glow(c, "#DDE8FF", 30, 8, 26, 0.35);
+    disc(c, "#EEF3FF", 30, 8, 9);
+    disc(c, "#0D1230", 33, 6, 7.5);
     for (let i = 0; i < 12; i += 1) {
       const h = 22 + hash(i + 20) * 34;
       rrect(c, "#141A3D", i * 14, 152 - h, 13, h, 0);
@@ -158,14 +163,14 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
     g.addColorStop(0, "rgba(6,8,26,0)");
     g.addColorStop(1, "rgba(6,8,26,0.42)");
     c.fillStyle = g;
-    c.fillRect(0, 0, W, 172);
+    c.fillRect(0, -DY, W, 172 + DY);
     c.fillStyle = "rgba(6,8,26,0.42)";
     c.save();
     c.beginPath();
-    c.rect(0, 0, W, 172);
+    c.rect(0, -DY, W, 172 + DY);
     c.arc(lamp.x, lamp.y, lamp.r, 0, Math.PI * 2, true);
     c.clip("evenodd");
-    c.fillRect(0, 0, W, 172);
+    c.fillRect(0, -DY, W, 172 + DY);
     c.restore();
     glow(c, "#FFE08A", lamp.x, lamp.y, lamp.r, 0.1);
     // ngengat mengitari lampu
@@ -174,10 +179,11 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
       disc(c, "#FFF2D0", 99 + Math.cos(a) * (6 + i * 2), 49 + Math.sin(a * 1.3) * (4 + i), 0.9);
     }
     drawSparks(c, sparks);
-    if (tip > 0) label(c, "Surat harus di cahaya", 80, 12, "#FFFFFF", 5, 120);
-    else if (!touched && t < 14) label(c, "Ketuk surat di cahaya", 80, 12, "#FFFFFF", 5, 120);
     board(c, POS_WORDS, (i) => i < count);
     if (fx.flash > 0) glow(c, "#FFFFFF", 80, 80, 90, fx.flash * 0.5);
+    c.restore();
+    if (tip > 0) label(c, "Surat harus di cahaya", 80, 14, "#FFFFFF", 5, 120);
+    else if (!touched && t < 14) label(c, "Ketuk surat di cahaya", 80, 14, "#FFFFFF", 5, 120);
   });
   return () => {
     stop();
@@ -187,5 +193,5 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
   };
 };
 export function KotakPos({ onWin, t, theme }: P) {
-  return <SceneCanvas aria="Game kotak pos tengah malam" caption={t("Surat melayang di malam gelap. Ketuk surat saat ia lewat di bawah cahaya lampu jalan yang bergoyang, lalu ia terbang ke kotak pos. Tiap surat membuka satu kata.")} setup={setupKotakPos} onWin={onWin} theme={theme} />;
+  return <SceneCanvas aria="Game kotak pos tengah malam" caption={t("Surat melayang di malam gelap. Ketuk surat saat ia lewat di bawah cahaya lampu jalan yang bergoyang, lalu ia terbang ke kotak pos. Tiap surat membuka satu kata.")} setup={setupKotakPos} onWin={onWin} theme={theme} native />;
 }

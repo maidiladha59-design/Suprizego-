@@ -2,7 +2,7 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, W, INK, bands, burst, cloudAt, ridge, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -347,14 +347,16 @@ export function setupBertahan(cfg: Survive): SceneSetup {
   };
 }
 
-/* Perahu Kertas: geser jari untuk mengarahkan perahu, hindari batu sampai seberang */
+/* Perahu Kertas (Revision 152): sungai senja berperspektif. Batu datang dari cakrawala, perahu di depan, dermaga di seberang. */
+const HOR = 62;
+const persp = (y: number) => 0.2 + (0.8 * (y - HOR)) / 58;
 const perahuState = { tx: 80, x: 80, slow: 0, rocks: [] as { x: number; y: number; r: number }[], spawn: 0.6 };
 const perahu = setupBertahan({
   words: ["MAAF", "TULUS", "SEBERANG"],
   total: 26,
   hint: "Geser jari untuk mengarahkan perahu",
   input: (p) => {
-    if (p) perahuState.tx = clamp(p.x, 26, W - 26);
+    if (p) perahuState.tx = clamp(p.x, 38, W - 38);
   },
   step: (dt, t, prog, hit) => {
     const s = perahuState;
@@ -369,15 +371,14 @@ const perahu = setupBertahan({
     s.spawn -= dt;
     if (s.spawn <= 0 && prog < 0.92) {
       s.spawn = 0.85 - prog * 0.3;
-      s.rocks.push({ x: 24 + Math.random() * 112, y: -8, r: 5 + Math.random() * 3 });
+      s.rocks.push({ x: 40 + Math.random() * 80, y: HOR + 2, r: 5 + Math.random() * 3 });
     }
-    const v = 52 + prog * 24;
-    for (const r of s.rocks) r.y += v * dt;
-    s.rocks = s.rocks.filter((r) => r.y < 170);
+    for (const r of s.rocks) r.y += (26 + prog * 12) * (0.8 + persp(r.y) * 0.6) * dt;
+    s.rocks = s.rocks.filter((r) => r.y < 176);
     for (const r of s.rocks) {
-      if (Math.abs(r.x - s.x) < r.r + 5 && Math.abs(r.y - 120) < r.r + 6 && s.slow <= 0) {
+      if (Math.abs(r.x - s.x) < r.r + 6 && Math.abs(r.y - 120) < r.r + 6 && s.slow <= 0) {
         s.slow = 1;
-        s.tx = clamp(s.x + (r.x < s.x ? 24 : -24), 26, W - 26);
+        s.tx = clamp(s.x + (r.x < s.x ? 24 : -24), 38, W - 38);
         hit(0.04, s.x, 118);
         r.y = 400;
       }
@@ -386,54 +387,138 @@ const perahu = setupBertahan({
   },
   draw: (c, t, prog) => {
     const s = perahuState;
-    bands(c, ["#3A8AD8", "#5CB0E8", "#8AD0F0"], 0, 164);
-    for (let i = 0; i < 14; i += 1) {
-      const y = ((i * 29 + t * 40) % 170) - 4;
-      rrect(c, "rgba(255,255,255,0.35)", 24 + ((i * 53) % 110), y, 10, 1.2, 0);
+    const SX = 112;
+    // langit senja berlapis dan matahari
+    bands(c, ["#2B3A8C", "#7C5AB0", "#F2788E", "#FFB27A", "#FFE2A8"], 0, HOR + 1);
+    for (let i = 0; i < 18; i += 1) disc(c, "#FFFFFF", hash(i + 60) * W, hash(i + 70) * 26, 0.6);
+    glow(c, "#FFE9A8", SX, 54, 34, 0.5);
+    disc(c, "#FFF4C0", SX, 54, 11);
+    cloudAt(c, "rgba(255,206,170,0.9)", ((t * 3 + 10) % 200) - 30, 22, 34, 7);
+    cloudAt(c, "rgba(255,170,160,0.85)", ((t * 2 + 96) % 200) - 30, 36, 28, 6);
+    ridge(c, "#8A6AAA", (x) => 54 + Math.sin(x * 0.07) * 5 + Math.sin(x * 0.19) * 2, HOR + 2);
+    ridge(c, "#5E4A8E", (x) => 58 + Math.sin(x * 0.11 + 2) * 3, HOR + 2);
+    // air: pantulan langit di cakrawala, makin biru ke depan
+    bands(c, ["#FFB98A", "#B9B0C8", "#5A9AD8", "#2A66B8", "#1A438C"], HOR, 164 - HOR);
+    // kilau matahari di air
+    for (let y = HOR + 2; y < 160; y += 3) {
+      const p = persp(y);
+      const w = (2 + Math.sin(t * 3 + y * 0.9) * 1.4) * p * 2.2;
+      rrect(c, "rgba(255,240,190,0.75)", SX + Math.sin(t * 1.4 + y * 0.5) * 3 * p - w / 2, y, Math.max(1, w), 1, 0);
     }
-    rrect(c, "#4A9A50", 0, 0, 20, 164, 0);
-    rrect(c, "#4A9A50", W - 20, 0, 20, 164, 0);
-    for (let i = 0; i < 6; i += 1) {
-      const y = ((i * 41 + t * 52) % 180) - 10;
-      disc(c, "#2F7A3A", 8, y, 7);
-      disc(c, "#2F7A3A", W - 8, (y + 50) % 170, 7);
+    // riak bergerak ke arah penonton
+    for (let i = 0; i < 26; i += 1) {
+      const u = (i / 26 + t * 0.09) % 1;
+      const y = HOR + 3 + (164 - HOR - 3) * u * u;
+      const p = persp(y);
+      const x = 80 + (hash(i + 5) - 0.5) * 92 * p;
+      rrect(c, i % 3 === 0 ? "rgba(20,50,120,0.4)" : "rgba(255,255,255,0.4)", x, y, 5 + 10 * p, Math.max(1, p * 1.2), 0);
     }
-    for (const r of s.rocks) {
-      disc(c, INK, r.x, r.y, r.r + 1);
-      disc(c, "#8A8AA0", r.x, r.y, r.r);
-      disc(c, "#B8B8D0", r.x - 1.6, r.y - 1.6, r.r * 0.4);
+    // tepian sungai dan pohon (makin dekat makin besar)
+    const edgeL = (y: number) => 80 - 46 * persp(y);
+    const edgeR = (y: number) => 80 + 46 * persp(y);
+    c.fillStyle = "#3C8A48";
+    c.beginPath();
+    c.moveTo(0, HOR);
+    c.lineTo(edgeL(HOR), HOR);
+    c.lineTo(edgeL(164), 164);
+    c.lineTo(0, 164);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.moveTo(W, HOR);
+    c.lineTo(edgeR(HOR), HOR);
+    c.lineTo(edgeR(164), 164);
+    c.lineTo(W, 164);
+    c.closePath();
+    c.fill();
+    c.fillStyle = "#2A6A38";
+    c.beginPath();
+    c.moveTo(edgeL(HOR) - 1, HOR);
+    c.lineTo(edgeL(HOR) + 1, HOR);
+    c.lineTo(edgeL(164) + 1, 164);
+    c.lineTo(edgeL(164) - 1, 164);
+    c.fill();
+    c.beginPath();
+    c.moveTo(edgeR(HOR) - 1, HOR);
+    c.lineTo(edgeR(HOR) + 1, HOR);
+    c.lineTo(edgeR(164) + 1, 164);
+    c.lineTo(edgeR(164) - 1, 164);
+    c.fill();
+    const trees = Array.from({ length: 12 }, (_, i) => ({ i, u: (i / 12 + t * 0.08) % 1 })).sort((m, n) => m.u - n.u);
+    for (const tr of trees) {
+      const y = HOR + 4 + (164 - HOR - 4) * tr.u * tr.u;
+      const p = persp(y);
+      const left = tr.i % 2 === 0;
+      const x = left ? edgeL(y) - (10 + (tr.i % 3) * 5) * p : edgeR(y) + (10 + (tr.i % 3) * 5) * p;
+      rrect(c, "#4A2E20", x - p, y - 4 * p, 2 * p, 5 * p, 0);
+      disc(c, INK, x, y - 8 * p, 6.4 * p);
+      disc(c, tr.i % 4 === 0 ? "#F28AA8" : "#2F7A3A", x, y - 8 * p, 5.4 * p);
+      disc(c, "rgba(255,255,255,0.28)", x - 1.6 * p, y - 10 * p, 2 * p);
     }
+    // dermaga di seberang, mendekat saat hampir sampai
     if (prog > 0.9) {
       const k = (prog - 0.9) / 0.1;
-      rrect(c, "#8A5A3A", 20, -20 + k * 40, W - 40, 8, 0);
-      rrect(c, "#C89A6A", 20, -20 + k * 40, W - 40, 3, 0);
-      disc(c, "#F2C8A0", 80, -26 + k * 40, 4);
-      rrect(c, "#FF7AA8", 76, -22 + k * 40, 8, 8, 2);
+      const py = HOR + 4 + k * 40;
+      const p = persp(py);
+      rrect(c, INK, 80 - 38 * p - 1, py - 1, 76 * p + 2, 10 * p + 2, 0);
+      rrect(c, "#8A5A3A", 80 - 38 * p, py, 76 * p, 10 * p, 0);
+      rrect(c, "#C89A6A", 80 - 38 * p, py, 76 * p, 3 * p, 0);
+      for (let q = -3; q <= 3; q += 1) rrect(c, "#5A3822", 80 + q * 11 * p, py + 4 * p, 1, 6 * p, 0);
+      disc(c, "#F2C8A0", 80, py - 9 * p, 3.6 * p);
+      rrect(c, INK, 80 - 3.6 * p, py - 6 * p, 7.2 * p, 7 * p, 1);
+      rrect(c, "#FF7AA8", 80 - 2.8 * p, py - 5.4 * p, 5.6 * p, 6 * p, 1);
     }
-    // perahu kertas bersurat
+    // batu dengan riak
+    for (const r of s.rocks) {
+      const p = persp(r.y);
+      const x = 80 + (r.x - 80) * p;
+      const rr = r.r * p;
+      rrect(c, "rgba(255,255,255,0.4)", x - rr * 1.6, r.y + rr * 0.7, rr * 3.2, Math.max(1, p * 1.3), 0);
+      disc(c, INK, x, r.y, rr + 1);
+      disc(c, "#7E7E98", x, r.y, rr);
+      disc(c, "#A9A9C4", x - rr * 0.3, r.y - rr * 0.3, rr * 0.55);
+      disc(c, "#D8D8EA", x - rr * 0.45, r.y - rr * 0.45, rr * 0.22);
+    }
+    // perahu kertas bersurat, berayun dan miring saat menabrak
     const bx = s.x;
-    const by = 120 + Math.sin(t * 3) * 1;
+    const by = 120 + Math.sin(t * 3) * 1.2;
+    const tilt = s.slow > 0 ? Math.sin(s.slow * 18) * 0.12 : Math.sin(t * 2) * 0.03;
+    rrect(c, "rgba(10,30,80,0.35)", bx - 15, by + 11, 30, 3, 1);
+    rrect(c, "rgba(255,255,255,0.55)", bx - 19, by + 9, 38, 1.4, 1);
+    c.save();
+    c.translate(bx, by + 6);
+    c.rotate(tilt);
     c.beginPath();
-    c.moveTo(bx - 11, by);
-    c.lineTo(bx + 11, by);
-    c.lineTo(bx + 6, by + 7);
-    c.lineTo(bx - 6, by + 7);
+    c.moveTo(-14, -6);
+    c.lineTo(14, -6);
+    c.lineTo(8, 4);
+    c.lineTo(-8, 4);
     c.closePath();
     c.fillStyle = "#FFFFFF";
     c.fill();
-    c.lineWidth = 1.2;
+    c.lineWidth = 1.3;
     c.strokeStyle = INK;
     c.stroke();
     c.beginPath();
-    c.moveTo(bx, by - 13);
-    c.lineTo(bx + 8, by - 1);
-    c.lineTo(bx, by - 1);
+    c.moveTo(-14, -6);
+    c.lineTo(0, -2);
+    c.lineTo(14, -6);
+    c.strokeStyle = "#B8C4E8";
+    c.lineWidth = 0.8;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0, -20);
+    c.lineTo(10, -7);
+    c.lineTo(0, -7);
     c.closePath();
     c.fillStyle = "#FFB8D4";
     c.fill();
+    c.strokeStyle = INK;
+    c.lineWidth = 1.3;
     c.stroke();
-    rrect(c, INK, bx - 0.5, by - 14, 1, 14, 0);
-    rrect(c, "rgba(255,255,255,0.6)", bx - 14, by + 8, 28, 1.4, 1);
+    rrect(c, INK, -0.6, -21, 1.2, 15, 0);
+    rrect(c, "#FFD24A", 0.6, -21, 5, 3, 0);
+    c.restore();
   },
 });
 

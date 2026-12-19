@@ -16,6 +16,8 @@ type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; co
 const FLOOR = 126;
 const FEET = 160;
 const MARKS = [52, 80, 106] as const;
+/** Dosen berdiri sejajar wisudawan (garis kaki sama), tepat di sebelah tanda terakhir. */
+const JUDGE_X = 134;
 const TOTAL = 4;
 const KNOB_TOP = 64;
 const KNOB_END = 146;
@@ -78,19 +80,12 @@ export function ceremonyStage(): HTMLCanvasElement {
     disc(c, "#7A1230", bx + 11, 36, 4);
     rect(c, "#C9A24A", bx + 10, 30, 2, 12);
   }
-  // meja hakim dan hakim
+  // meja hakim (podium di belakang dosen)
   rect(c, INK, 119, 98, 31, 30);
   rect(c, "#8A5A32", 120, 99, 29, 28);
   rect(c, "#6A4222", 120, 99, 29, 3);
   disc(c, "#E0B050", 134, 114, 5);
   disc(c, "#8A5A32", 134, 114, 3);
-  rect(c, INK, 126, 76, 17, 22);
-  rect(c, "#7A1230", 127, 82, 15, 16);
-  rect(c, "#C9A24A", 133, 82, 3, 16);
-  rect(c, "#F1C9A5", 129, 70, 11, 11);
-  rect(c, INK, 129, 69, 11, 3);
-  rect(c, "#D8D8E8", 129, 72, 3, 3);
-  rect(c, "#D8D8E8", 137, 72, 3, 3);
   // tirai samping + kain atas
   for (const [x0, x1] of [[0, 17], [143, 159]] as const) {
     for (let x = x0; x <= x1; x += 1) {
@@ -287,6 +282,11 @@ export const makeToga = (t: (text: string) => string): SceneSetup => (c, canvas,
       rect(c, "#FFD24A", 79, cy, 2, 6);
       rect(c, "#FFD24A", 77, cy + 6, 6, 3);
       for (let y = cy + 12; y < cy + 40; y += 6) if (Math.floor(t * 4 + y / 6) % 2) rect(c, "#FFFFFF", 80, y, 1, 3);
+    }
+    // dosen penguji: berdiri di garis lantai yang sama dengan wisudawan, menghadap ke kiri, membalik tali topi saat wisudawan tiba
+    if (phase !== "curtain") {
+      const flipping = k >= 3;
+      chibi(c, JUDGE_X, FEET, 2, { shirt: "#7A1230", pants: "#3A1020", hair: "#8A8A9A", hat: "toga", pose: "stand", flip: true, mouth: flipping ? "open" : "smile", handR: flipping ? { x: g.x + 9, y: FEET - 31 + Math.sin(t * 8) * 2 } : undefined });
     }
     // wisudawan
     if (phase !== "curtain") {

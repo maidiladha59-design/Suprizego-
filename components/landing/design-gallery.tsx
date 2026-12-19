@@ -26,7 +26,7 @@ function DesignCard({ item, onDemo }: { item: GalleryItem; onDemo: () => void })
       className="flex w-[calc(50%-0.5rem)] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border-4 border-ink shadow-[6px_6px_0_#111] sm:w-[calc(33.333%-0.7rem)] lg:w-[calc(25%-0.75rem)]"
       style={{ backgroundColor: FOOTER[item.category] }}
     >
-      <div className="relative aspect-[5/6] w-full overflow-hidden border-b-4 border-ink">
+      <div className="relative aspect-[2/3] w-full overflow-hidden border-b-4 border-ink">
         <DesignArt id={item.id} />
         <button
           type="button"

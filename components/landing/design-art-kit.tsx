@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 /** Perkakas gambar vektor untuk thumbnail desain (kanvas 300 x 360, halus, bukan kotak piksel). */
 export const W = 300;
 export const H = 360;
+/** Revision 151: thumbnail 2:3 (300 x 450). Adegan 300 x 360 digeser turun 90; langit diperpanjang ke atas. */
+const DY = 90;
+const TH = H + DY;
 const INK = "#1b1226";
 
 export function rnd(seed: number) {
@@ -122,7 +125,7 @@ export function Title({ lines, y = 70, c = "#fff", size = 30, stroke = INK }: { 
 
 export function Frame({ id, top, bottom, mid, children }: { id: string; top: string; bottom: string; mid?: string; children: ReactNode }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="block size-full" role="img" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${TH}`} preserveAspectRatio="xMidYMid slice" className="block size-full" role="img" aria-hidden="true">
       <defs>
         <linearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />
@@ -134,9 +137,9 @@ export function Frame({ id, top, bottom, mid, children }: { id: string; top: str
           <stop offset="1" stopColor="#000" stopOpacity="0.28" />
         </radialGradient>
       </defs>
-      <rect width={W} height={H} fill={`url(#sky-${id})`} />
-      {children}
-      <rect width={W} height={H} fill={`url(#vig-${id})`} />
+      <rect width={W} height={TH} fill={`url(#sky-${id})`} />
+      <g transform={`translate(0 ${DY})`}>{children}</g>
+      <rect width={W} height={TH} fill={`url(#vig-${id})`} />
     </svg>
   );
 }
