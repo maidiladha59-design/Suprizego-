@@ -198,7 +198,7 @@ function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   const [phase, setPhase] = useState<"title" | "play" | "won">("title");
   const Game = GAMES[kind as keyof typeof GAMES];
   const [name, hint] = TITLE[kind];
-  const theme = pixelTheme(moment, specialDay);
+  const theme = pixelTheme(moment, specialDay, kind);
   const music = !SCENE_KINDS.includes(kind);
   const [muted, setMutedState] = useState(false);
   useEffect(() => {

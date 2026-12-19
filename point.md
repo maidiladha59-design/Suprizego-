@@ -307,3 +307,12 @@ Permintaan pengguna: beranda seperti contoh (tiap game punya thumbnail sesuai ga
 - Berkas baru components/surprise/scene-chibi.ts: tokoh kecil (kepala bulat, rambut, mata, pipi, badan, lengan, kaki, topi tema toga/pesta/santa/peci/bunga/ikat; pose berdiri, jalan, lompat, sorak) dan penonton (bust).
 - Dipakai di: Piñata (anak memegang tongkat vektor), Lempar Toga (wisudawan bersorak dan penonton), Labirin (tokoh berjalan), Petualangan (pelari dengan topi tema). Sprite kotak KID, GRAD, BODY dihapus.
 - Belum: maskot kucing/anjing/kelinci masih piksel, tokoh Gali Harta, Kartu Kembar dan Hujan Hati; tampilan isi game per desain (latar khusus per thumbnail); terjemahan English (ditunda atas permintaan pengguna).
+
+## Revision 120 (19 Des 2026) - latar per desain, tahap A (Confess, mesin yang memakai sceneBack)
+- Basis: SuprizeGo-6.zip + Riwayat-Percakapan-Revision-119.md. Pengguna minta dikerjakan bertahap, tidak terburu-buru.
+- Cara kerja: satu kategori tidak memakai mesin yang sama dua kali, jadi pasangan (momen atau hari spesial, mesin) sudah menunjuk satu desain. Tabel di lib/design-looks.ts memberi `setting` plus penimpa tema (scene, night, mood, hat, weather). Tanpa kolom data baru. Desain yang belum tercatat tampil seperti sebelumnya.
+- Berkas baru: lib/design-looks.ts (tabel), components/surprise/scene-settings.ts (gambar latar vektor). Diubah: lib/pixel-themes.ts (field `setting`, parameter ketiga `kind` pada pixelTheme), scene-scenery.ts (sceneBack memanggil settingBack lebih dulu), scene-stage.tsx dan pixel-game.tsx (meneruskan kind).
+- Latar selesai (4): Jendela Seberang (labirin, dua gedung dan bulan), Kotak Pos Tengah Malam (gali harta, lampu jalan, pagar, kotak pos merah), Atap Bintang (rasi bintang, kota jauh, tandon air, antena berkedip), Halte Senja (balon, atap halte, bangku, rambu bus, lampu jalan).
+- Pemeriksaan: tsc berkas baru lolos (tipe React tiruan); keempat latar dirender di Chromium tanpa kepala dan dilihat sebagai gambar, tanpa error konsol. BELUM build penuh, BELUM dimainkan di HP.
+- Belum: Loker Rahasia (kunci), Lari di Lorong Buku (petualangan), Lampion Malam (kelereng) karena mesin ini punya latar sendiri di scene-games.tsx dan pixel-adventure.tsx; kategori Ulang Tahun, Anniversary, Minta Maaf, Wisuda, Kenangan; maskot vektor; terjemahan English.
+- Rencana tahap berikut: (B) Ulang Tahun dan Anniversary untuk mesin yang sama, (C) Minta Maaf dan Wisuda, (D) Kenangan, (E) mesin dengan latar sendiri (kunci, pinata, kelereng, siram, toga, petualangan), (F) maskot vektor.

@@ -1,3 +1,4 @@
+import { designLook } from "./design-looks";
 /** Tema game HD mengikuti momen atau hari penting. */
 export const SPRITES = {
   hati: ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"],
@@ -34,12 +35,14 @@ export type PixelTheme = {
   scene: Scene; hat: Hat; night: boolean; obstacle: Sprite; mood: Mood;
   /** Cuaca tambahan pada latar game adegan (minta maaf: hujan rintik). */
   weather: "cerah" | "hujan";
+  /** Latar khusus per desain galeri (mis. "jendela", "atap"); null = latar umum tema. */
+  setting: string | null;
 };
 
 type Extra = Partial<Pick<PixelTheme, "scene" | "hat" | "night" | "mood" | "weather">>;
 
 const make = (label: string, item: Sprite, goal: Sprite, color: string, bg: string, extra: Extra = {}): PixelTheme => ({
-  label, item, goal, color, bg, scene: "bukit", hat: "none", night: false, obstacle: "batu", mood: "ceria", weather: "cerah", ...extra,
+  label, item, goal, color, bg, scene: "bukit", hat: "none", night: false, obstacle: "batu", mood: "ceria", weather: "cerah", setting: null, ...extra,
 });
 
 const MOMENTS: Record<string, PixelTheme> = {
@@ -63,7 +66,13 @@ const DAYS: Record<string, PixelTheme> = {
   kemerdekaan: make("Edisi Kemerdekaan", "bintang", "bendera", "#C8102E", "#FFF4E0", { scene: "merdeka", hat: "ikat", mood: "megah" }),
 };
 
-export function pixelTheme(moment: string, specialDay?: string | null): PixelTheme {
+export function pixelTheme(moment: string, specialDay?: string | null, kind?: string | null): PixelTheme {
+  const base = baseTheme(moment, specialDay);
+  const look = designLook(moment, specialDay, kind);
+  return look ? { ...base, ...look } : base;
+}
+
+function baseTheme(moment: string, specialDay?: string | null): PixelTheme {
   const day = specialDay ? DAYS[specialDay] : undefined;
   if (day) return day;
   if (specialDay) return make("Edisi Spesial", "bintang", "surat", "#7C5CFF", "#FFF1B8", { mood: "pesta" });

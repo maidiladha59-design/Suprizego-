@@ -176,7 +176,7 @@ function SecretEnvelope({ t, onCut, recipient, title, drag: dragLabel }: { t: (s
 export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCode, t, onTap, onDone, hideSound = false }: Props) {
   const story = useMemo(() => getSceneStory(kind, moment, specialDay ?? null), [kind, moment, specialDay]);
   const secret = sceneSecret(specialDay ? "pengakuan" : moment);
-  const theme = pixelTheme(moment, specialDay ?? null);
+  const theme = pixelTheme(moment, specialDay ?? null, kind);
   const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
   const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
   const [phase, setPhase] = useState<Phase>("intro");

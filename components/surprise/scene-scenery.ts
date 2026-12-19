@@ -1,5 +1,6 @@
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { H, W, disc, glow, rect, rrect, vgrad, type Ctx } from "@/components/surprise/scene-kit";
+import { settingBack } from "@/components/surprise/scene-settings";
 
 /**
  * Hiasan latar dan efek depan per tema untuk game adegan (gaya vektor halus).
@@ -52,6 +53,7 @@ function lamp(c: Ctx, x: number, y: number, t: number, i: number) {
 }
 
 export function sceneBack(c: Ctx, t: number, theme: PixelTheme, h: number) {
+  if (settingBack(c, t, theme, h)) return;
   const tall = h >= 90;
   switch (theme.scene) {
     case "pesta": {
