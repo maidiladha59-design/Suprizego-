@@ -760,7 +760,7 @@ export function EditorWorkspace({
   /** Mode game: tiap blok tampil hanya di langkahnya. Mode amplop: semua blok tampil (satu halaman). */
   /** 4 langkah tampilan memakai nomor blok lama: 1=pilih game, 2=untuk siapa, 3=kata game, 4=foto, 5=surat, 6=tampilan/tambahan, 7=paket. */
   const NEW_TO_OLD: Record<number, number[]> = { 1: [1, 2], 2: [3, 5], 3: [4, 6], 4: [7] };
-  const only = (...steps: number[]) => (wizard && !steps.some((n) => NEW_TO_OLD[wizStep].includes(n)) ? " hidden" : "");
+  const only = (...steps: number[]) => (wizard && !steps.some((n) => (NEW_TO_OLD[wizStep] ?? []).includes(n)) ? " hidden" : "");
   /** Urutan tampil per langkah (blok yang DOM-nya lebih awal dipindah ke bawah lewat CSS order). */
   const late = wizard && (wizStep === 2 || wizStep === 3) ? { order: 5 } : undefined;
   const first = wizard && wizStep === 4 ? { order: -1 } : undefined;
