@@ -45,13 +45,13 @@ function build(moment: MomentId, rows: Row[]): GalleryItem[] {
  */
 export const GALLERY: readonly GalleryItem[] = [
   ...build("pengakuan", [
-    ["loker", "Loker Rahasia", "kunci", "Sore jadi malam di lorong kampus: putar kode, buka loker, ambil suratnya."],
+    ["loker", "Loker Rahasia", "loker", "Lorong kampus di sore hari: ketuk loker mencari tiga angka (awas kucing nyempil), lalu putar kode untuk membuka loker merah muda berisi surat."],
     ["jendela", "Jendela Seberang", "jendela", "Dua belas jendela menyala di seberang: ketuk yang berdenyut hati sebelum redup, tiap sinyal membuka satu kata."],
     ["kotak-pos", "Kotak Pos Tengah Malam", "kotakpos", "Surat melayang di malam gelap: ketuk saat lewat di bawah cahaya lampu jalan yang bergoyang, tiap surat masuk kotak pos membuka satu kata."],
     ["atap", "Atap Bintang", "bintang", "Dari atap gedung, sambungkan bintang sampai jadi namamu."],
-    ["lorong", "Lari di Lorong Buku", "petualangan", "Lompati tumpukan buku, kumpulkan catatan kecil sampai ke ujung rak."],
+    ["lorong", "Lari di Lorong Buku", "lorongbuku", "Lari di lorong perpustakaan, ketuk untuk melompati tumpukan buku, ambil catatan kecil sampai pintu di ujung rak, tiap catatan membuka satu kata."],
     ["halte", "Halte Senja", "halte", "Menunggu bus di halte: seret balon-balon pembawa pesan ke tali di bangku, tiap balon membuka satu kata."],
-    ["lampion", "Lampion Malam", "kelereng", "Jentik kelereng menyalakan lampion satu per satu."],
+    ["lampion", "Lampion Malam", "lampion", "Tarik dan jentik kelereng ke atas, kenai lampion yang bergoyang sampai menyala, tiap lampion membuka satu kata."],
   ]),
   ...build("ulang-tahun", [
     ["kue", "Kue Tengah Malam", "lemari", "Dapur jam 23.40: buka lemari, keluarkan kue sebelum dia bangun."],
@@ -63,9 +63,9 @@ export const GALLERY: readonly GalleryItem[] = [
     ["taman", "Taman Lampu", "labirin", "Cari jalan di taman lampu hias sampai ke meja kue."],
   ]),
   ...build("anniversary", [
-    ["rasi", "Rasi Kita", "bintang", "Lewat lensa teleskop di atap: sambung bintang jadi hati kalian."],
+    ["rasi", "Rasi Kita", "teleskop", "Geser lensa teleskop di atap ke tiap bintang dan tahan sampai terkunci, bintang tersambung jadi hati, tiap dua bintang membuka satu kata."],
     ["rumah", "Rumah Kita", "rumah", "Bangun rumah kalian lantai demi lantai: ketuk saat lantai di derek tepat di atas rumah, tiap lantai membuka satu kata."],
-    ["cincin", "Kotak Cincin", "kunci", "Putar kode tanggal jadian, buka kotak kecil di dalamnya."],
+    ["cincin", "Kotak Cincin", "cincin", "Putar jari mengitari kotak untuk melepas pita lapis demi lapis, tiap lapis membuka satu kata, lalu cincin berkilau muncul."],
     ["bianglala", "Bianglala Berdua", "bianglala", "Ketuk saat gondola merah muda tepat di peron, tiap pasangan yang naik membuka satu kata."],
     ["toples", "Toples Kenangan", "kelereng", "Satu kelereng, satu kenangan. Isi toplesnya sampai penuh."],
     ["mercusuar", "Mercusuar Senja", "mercusuar", "Geser jari mengarahkan cahaya mercusuar, tuntun empat kapal ke dermaga, tiap kapal membuka satu kata."],
@@ -103,8 +103,8 @@ export const GALLERY: readonly GalleryItem[] = [
     fitDays: ["lebaran", "ramadan", "idul-adha", "tahun-baru-islam", "maulid-nabi", "hari-santri"],
   },
   {
-    id: "kenangan-merah-putih", category: "kenangan", name: "Lari Merah Putih", blurb: "Lari membawa bendera, kumpulkan bintang sampai tiang terakhir.",
-    opener: "petualangan", moment: "pengakuan", themeDay: "kemerdekaan",
+    id: "kenangan-merah-putih", category: "kenangan", name: "Lari Merah Putih", blurb: "Ketuk cepat untuk berlari membawa bendera, serahkan ke teman di tiap gapura, tiap pos membuka satu kata sampai bendera berkibar.",
+    opener: "bendera", moment: "pengakuan", themeDay: "kemerdekaan",
     fitDays: ["kemerdekaan", "sumpah-pemuda", "pahlawan", "pancasila", "kebangkitan-nasional", "batik"],
   },
   {

@@ -371,11 +371,200 @@ export function loop(step: (dt: number, t: number) => void): () => void {
   return () => window.cancelAnimationFrame(raf);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Lapisan suasana bersama: burung terbang, kunang-kunang, bintang jatuh */
+/* digambar di kanvas terpisah di atas game, tidak menyentuh kode game.  */
+/* ------------------------------------------------------------------ */
+const BIRD_UP = ["X.....X", ".X...X.", "..XXX.."] as const;
+const BIRD_DOWN = ["..XXX..", ".X...X.", "X.....X"] as const;
+type Bird = { x: number; y: number; v: number; ph: number; wait: number; base: number };
+
+function drawBird(a: Ctx, x: number, y: number, up: boolean, day: boolean) {
+  const rows = up ? BIRD_UP : BIRD_DOWN;
+  rows.forEach((row, ry) => {
+    for (let rx = 0; rx < row.length; rx += 1) {
+      if (row[rx] !== "X") continue;
+      a.fillStyle = "rgba(20,10,40,0.28)";
+      a.fillRect(Math.round(x) + rx + 1, Math.round(y) + ry + 1, 1, 1);
+      a.fillStyle = day ? "#FFFFFF" : "#DCE4FF";
+      a.fillRect(Math.round(x) + rx, Math.round(y) + ry, 1, 1);
+    }
+  });
+}
+
+function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement): () => void {
+  const a = canvas.getContext("2d");
+  const m = main.getContext("2d", { willReadFrequently: true });
+  if (!a || !m) return () => {};
+  prepareHd(canvas, a, W, H);
+  const birds: Bird[] = [0, 1, 2].map((i) => ({ x: -20, y: 30, v: 12, ph: i * 2, wait: i * 2.2 + 0.5, base: 30 }));
+  let day = true;
+  let tAmb = 0;
+  let sample = 0;
+  let star = { x: 0, y: 0, k: -1, wait: 6 };
+  type Fz = { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string };
+  const fz: Fz[] = [];
+  const rings: { x: number; y: number; k: number }[] = [];
+  const COLS = ["#FFD84D", "#FFFFFF", "#FF8FB8", "#7CE8FF"] as const;
+  let pressed = false;
+  let trailWait = 0;
+  let seed = 1;
+  const rnd = () => {
+    seed += 1;
+    return hash01(seed * 3.7);
+  };
+  const at = (e: PointerEvent) => {
+    const r = main.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  };
+  const spark = (x: number, y: number, n: number, power: number) => {
+    for (let i = 0; i < n; i += 1) {
+      const ang = rnd() * Math.PI * 2;
+      const sp = power * (0.4 + rnd() * 0.8);
+      fz.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 8, life: 0, max: 0.45 + rnd() * 0.35, c: COLS[Math.floor(rnd() * 4)]! });
+    }
+  };
+  const onDown = (e: PointerEvent) => {
+    pressed = true;
+    const p = at(e);
+    rings.push({ x: p.x, y: p.y, k: 0 });
+    spark(p.x, p.y, 7, 34);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!pressed || trailWait > 0) return;
+    trailWait = 0.04;
+    const p = at(e);
+    spark(p.x, p.y, 1, 10);
+  };
+  const onUp = () => {
+    pressed = false;
+  };
+  main.addEventListener("pointerdown", onDown);
+  main.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  const raf = loop((dt, t) => {
+    tAmb = t;
+    sample -= dt;
+    if (sample <= 0) {
+      sample = 0.6;
+      try {
+        const q = main.width / W;
+        const px = m.getImageData(Math.floor(q * 80), Math.floor(q * 4), 1, 1).data;
+        day = (px[0]! * 299 + px[1]! * 587 + px[2]! * 114) / 1000 > 105;
+      } catch {
+        day = true;
+      }
+    }
+    a.clearRect(0, 0, W, H);
+    trailWait = Math.max(0, trailWait - dt);
+    for (let i = rings.length - 1; i >= 0; i -= 1) {
+      const rg = rings[i]!;
+      rg.k += dt * 2.6;
+      if (rg.k >= 1) {
+        rings.splice(i, 1);
+        continue;
+      }
+      const r0 = 2 + rg.k * 12;
+      a.fillStyle = `rgba(255,255,255,${(1 - rg.k) * 0.8})`;
+      for (let j = 0; j < 12; j += 1) {
+        const an = (j / 12) * Math.PI * 2;
+        a.fillRect(Math.round(rg.x + Math.cos(an) * r0), Math.round(rg.y + Math.sin(an) * r0), 1, 1);
+      }
+    }
+    for (let i = fz.length - 1; i >= 0; i -= 1) {
+      const f = fz[i]!;
+      f.life += dt;
+      if (f.life >= f.max) {
+        fz.splice(i, 1);
+        continue;
+      }
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy += 40 * dt;
+      const al = 1 - f.life / f.max;
+      a.globalAlpha = al;
+      a.fillStyle = f.c;
+      a.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
+      if (al > 0.5) {
+        a.fillRect(Math.round(f.x) - 1, Math.round(f.y), 3, 1);
+        a.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 3);
+      }
+      a.globalAlpha = 1;
+    }
+    if (day) {
+      birds.forEach((b, i) => {
+        if (b.wait > 0) {
+          b.wait -= dt;
+          if (b.wait <= 0) {
+            const dir = hash01(i + Math.floor(t)) > 0.5 ? 1 : -1;
+            b.v = dir * (9 + hash01(i * 7 + Math.floor(t)) * 9);
+            b.x = dir > 0 ? -8 : W + 8;
+            b.base = 26 + hash01(i * 3 + Math.floor(t * 2)) * 46;
+            b.ph = hash01(i + 5) * 6;
+          }
+          return;
+        }
+        b.x += b.v * dt;
+        const y = b.base + Math.sin(t * 1.6 + b.ph) * 3;
+        drawBird(a, b.x, y, Math.sin(t * 9 + b.ph) > 0, true);
+        if ((b.v > 0 && b.x > W + 10) || (b.v < 0 && b.x < -10)) b.wait = 2 + hash01(i + Math.floor(t)) * 5;
+      });
+      for (let i = 0; i < 8; i += 1) {
+        const x = (hash01(i) * W + t * (3 + hash01(i + 9) * 4)) % W;
+        const y = 24 + hash01(i + 3) * 110 + Math.sin(t * 0.8 + i) * 4;
+        const tw = Math.sin(t * 2.2 + i * 1.9);
+        if (tw > 0.55) {
+          a.fillStyle = "rgba(255,255,255,0.7)";
+          a.fillRect(Math.round(x), Math.round(y), 1, 1);
+          a.fillRect(Math.round(x) - 1, Math.round(y), 3, 1);
+          a.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+        }
+      }
+    } else {
+      for (let i = 0; i < 9; i += 1) {
+        const x = (hash01(i + 40) * W + Math.sin(t * 0.5 + i) * 10 + W) % W;
+        const y = 70 + hash01(i + 50) * 90 + Math.cos(t * 0.7 + i * 1.3) * 8;
+        const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(t * 1.8 + i * 2.1));
+        a.fillStyle = `rgba(255,236,140,${0.14 * pulse})`;
+        a.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
+        a.fillStyle = `rgba(255,244,170,${0.9 * pulse})`;
+        a.fillRect(Math.round(x), Math.round(y), 1, 1);
+      }
+      star.wait -= dt;
+      if (star.k < 0 && star.wait <= 0) star = { x: 30 + hash01(Math.floor(t)) * 100, y: 22 + hash01(Math.floor(t) + 2) * 30, k: 0, wait: 0 };
+      if (star.k >= 0) {
+        star.k += dt * 1.6;
+        for (let j = 0; j < 8; j += 1) {
+          const kk = star.k - j * 0.03;
+          if (kk < 0 || kk > 1) continue;
+          a.fillStyle = `rgba(255,255,255,${(1 - kk) * (1 - j / 8)})`;
+          a.fillRect(Math.round(star.x + kk * 40), Math.round(star.y + kk * 22), 1, 1);
+        }
+        if (star.k > 1.2) star = { x: 0, y: 0, k: -1, wait: 7 + hash01(Math.floor(t)) * 8 };
+      }
+    }
+  });
+  void tAmb;
+  return () => {
+    raf();
+    main.removeEventListener("pointerdown", onDown);
+    main.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+  };
+}
+
+function hash01(i: number) {
+  const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
 type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme; code?: readonly number[] };
 
 /** Kanvas adegan: menyiapkan loop game sekali, lalu membersihkannya saat ditutup. Digambar piksel asli lalu diperbesar tanpa penghalusan. */
 export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3] }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const ambRef = useRef<HTMLCanvasElement>(null);
   const opts = useRef({ onWin, theme, code });
   useEffect(() => {
     opts.current = { onWin, theme, code };
@@ -389,7 +578,13 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
       const r = canvas.getBoundingClientRect();
       return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
     };
-    return setup(c, canvas, to, opts);
+    const cleanup = setup(c, canvas, to, opts);
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas) : () => {};
+    return () => {
+      stopAmb();
+      cleanup();
+    };
   }, [setup]);
   return (
     <div className="flex w-full flex-col items-center [&_.scene-cap]:hidden">
@@ -402,6 +597,14 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
           aria-label={aria}
           style={{ touchAction: "none", imageRendering: "pixelated" }}
           className="block size-full"
+        />
+        <canvas
+          ref={ambRef}
+          width={W * Q}
+          height={H * Q}
+          aria-hidden="true"
+          style={{ touchAction: "none", imageRendering: "pixelated" }}
+          className="pointer-events-none absolute inset-0 block size-full"
         />
         {/* Vinyet lembut seperti thumbnail galeri */}
         <div

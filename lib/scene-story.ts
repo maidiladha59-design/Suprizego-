@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat" | "awan" | "jembatan" | "jendela" | "mercusuar" | "kotakpos";
+export type SceneKind = "loker" | "lorongbuku" | "teleskop" | "lampion" | "cincin" | "bendera" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat" | "awan" | "jembatan" | "jendela" | "mercusuar" | "kotakpos";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -292,6 +292,90 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Kotak merah muda ini cuma punya satu alamat: kamu.",
       "Kalau suratnya sampai, berarti keberanianku juga sampai.",
       "Surat terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  loker: {
+    title: ["LOKER", "RAHASIA"],
+    hint: "Ketuk tiga loker untuk menemukan angka kode, lalu ketuk roda angka sampai cocok untuk membuka loker merah muda. Tiap angka dan loker terakhir membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Surat",
+    back: "Simpan di loker",
+    shelf: "Ketuk surat yang terselip di loker.",
+    notes: [
+      "{n}, aku menyelipkan surat ini di loker yang paling kamu lewati tiap sore.",
+      "Angkanya kusebar di tiga loker, supaya kamu mau mencari sedikit lebih lama.",
+      "Kalau kamu membacanya, berarti kamu memang mau tahu isi hatiku.",
+      "Surat terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  lorongbuku: {
+    title: ["LORONG", "BUKU"],
+    hint: "Ketuk untuk melompati tumpukan buku, ambil catatan kecil di sepanjang lorong sampai pintu di ujung rak. Tiap catatan membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Catatan",
+    back: "Simpan di rak",
+    shelf: "Ketuk catatan yang terselip di rak.",
+    notes: [
+      "{n}, aku menyelipkan catatan kecil di antara buku-buku yang biasa kamu pinjam.",
+      "Lorong ini sepi, tapi rasanya selalu ramai kalau ada kamu.",
+      "Tiap halaman yang kubaca ujung-ujungnya kamu juga.",
+      "Catatan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  teleskop: {
+    title: ["RASI", "KITA"],
+    hint: "Geser lensa teleskop ke tiap bintang dan tahan sampai terkunci. Bintang tersambung jadi hati, tiap dua bintang membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Bintang",
+    back: "Simpan di teleskop",
+    shelf: "Ketuk catatan yang terselip di teleskop.",
+    notes: [
+      "{n}, dari atap ini aku selalu mencari satu rasi: yang bentuknya seperti kita.",
+      "Kalau bintangnya bisa disambung jadi hati, berarti aku tidak salah menyimpan perasaan ini.",
+      "Setiap tahun bersamamu terasa seperti bintang baru di langit yang sama.",
+      "Catatan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  lampion: {
+    title: ["LAMPION", "MALAM"],
+    hint: "Tarik kelereng ke belakang lalu lepas untuk menjentiknya ke atas. Kenai lampion yang bergoyang sampai menyala, tiap lampion membuka satu kata.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di lampion",
+    shelf: "Ketuk pesan yang tergantung di lampion.",
+    notes: [
+      "{n}, malam ini aku menyalakan lampion satu per satu supaya kamu bisa menemukan jalan ke arahku.",
+      "Ada yang meleset berkali-kali, tapi aku tidak berhenti mencoba.",
+      "Kalau semua lampion menyala, artinya kamu sudah membaca perasaanku.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  cincin: {
+    title: ["KOTAK", "CINCIN"],
+    hint: "Putar jari mengitari kotak untuk melepas pita lapis demi lapis. Tiap lapis membuka satu kata, lalu cincin berkilau muncul.",
+    pet: "bunny",
+    noteLabel: "Pita",
+    back: "Simpan di kotak cincin",
+    shelf: "Ketuk catatan yang terselip di balik pita.",
+    notes: [
+      "{n}, kotak kecil ini kubungkus berlapis-lapis karena isinya paling berharga.",
+      "Setiap lapis pita adalah satu hal yang ingin kukatakan sejak lama.",
+      "Aku ingin hari-hari kita seterusnya dibuka pelan-pelan seperti ini.",
+      "Catatan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  bendera: {
+    title: ["LARI", "MERAH PUTIH"],
+    hint: "Ketuk layar cepat-cepat untuk berlari membawa bendera. Serahkan ke teman di tiap gapura sampai bendera berkibar di tiang terakhir.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di tiang bendera",
+    shelf: "Ketuk pesan yang terselip di tiang bendera.",
+    notes: [
+      "{n}, perjalanan ini panjang, tapi bendera sampai karena kita berlari bergantian.",
+      "Merdeka itu bukan cuma hari ini, tapi juga keberanian untuk terus melangkah bersama.",
+      "Terima kasih sudah menjadi teman yang menerima tongkat estafetku.",
+      "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
   kotakpos: {

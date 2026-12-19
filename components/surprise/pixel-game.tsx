@@ -13,10 +13,10 @@ import { PixelSprite } from "@/components/landing/pixel-sprite";
 import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game HD. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat" | "awan" | "jembatan" | "jendela" | "mercusuar" | "kotakpos";
+export type PixelKind = "loker" | "lorongbuku" | "teleskop" | "lampion" | "cincin" | "bendera" | "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta" | "loteng" | "salju" | "taman" | "kapur" | "surat" | "awan" | "jembatan" | "jendela" | "mercusuar" | "kotakpos";
 
 /** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
-const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples", "sorot", "poles", "rumah", "bianglala", "piknik", "mangkuk", "beruang", "perahu", "payung", "halte", "lentera", "pesta", "loteng", "salju", "taman", "kapur", "surat", "awan", "jembatan", "jendela", "mercusuar", "kotakpos"];
+const SCENE_KINDS: readonly string[] = ["loker", "lorongbuku", "teleskop", "lampion", "cincin", "bendera", "kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples", "sorot", "poles", "rumah", "bianglala", "piknik", "mangkuk", "beruang", "perahu", "payung", "halte", "lentera", "pesta", "loteng", "salju", "taman", "kapur", "surat", "awan", "jembatan", "jendela", "mercusuar", "kotakpos"];
 export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
@@ -40,6 +40,12 @@ const TITLE: Record<PixelKind, [string, string]> = {
   taman: ["Taman Ibu", "Geser kaleng, siram lima bunga layu sampai mekar."],
   kapur: ["Papan Tulis Guru", "Seret kapur melewati titik-titik di papan tulis."],
   surat: ["Kotak Surat Merah Muda", "Tarik dan lepas untuk melempar surat ke kotak surat."],
+  loker: ["Loker Rahasia", "Cari angka di loker, buka loker merah muda."],
+  lorongbuku: ["Lari di Lorong Buku", "Lompati buku, ambil catatan kecil."],
+  teleskop: ["Rasi Kita", "Geser lensa teleskop ke tiap bintang."],
+  lampion: ["Lampion Malam", "Jentik kelereng, nyalakan lampion."],
+  cincin: ["Kotak Cincin", "Putar jari melepas pita kotak."],
+  bendera: ["Lari Merah Putih", "Ketuk cepat, estafet bendera."],
   kotakpos: ["Kotak Pos Tengah Malam", "Ketuk surat di bawah cahaya lampu jalan."],
   awan: ["Hujan Reda", "Tahan awan hujan sampai reda, pelangi muncul."],
   jembatan: ["Jembatan Damai", "Tahan sisi kiri dan kanan, dua tokoh bertemu di tengah."],

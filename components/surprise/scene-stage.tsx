@@ -28,12 +28,14 @@ import { Halte, Lentera, Pesta } from "@/components/surprise/scene-games-15";
 import { Kapur, Loteng, Salju, Surat, Taman } from "@/components/surprise/scene-games-16";
 import { Awan, Jembatan, Jendela, Mercusuar } from "@/components/surprise/scene-games-17";
 import { KotakPos } from "@/components/surprise/scene-games-18";
+import { Loker, LorongBuku } from "@/components/surprise/scene-games-20";
+import { Teleskop, Lampion, Cincin, Bendera } from "@/components/surprise/scene-games-19";
 
 /**
  * Bingkai penuh untuk game adegan. Alur: pembuka khas game -> main game (kata impian muncul tiap tahap selesai) -> langsung lanjut
  * ke halaman berikutnya (foto kenangan) tanpa amplop atau deretan catatan. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
-const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket, buku: Buku, gerbang: Gerbang, ijazah: Ijazah, kado: Kado, lemari: Lemari, kereta: Kereta, toples: Toples, sorot: Sorot, poles: Poles, rumah: Rumah, bianglala: Bianglala, piknik: Piknik, mangkuk: Mangkuk, beruang: Beruang, perahu: Perahu, payung: Payung, halte: Halte, lentera: Lentera, pesta: Pesta, loteng: Loteng, salju: Salju, taman: Taman, kapur: Kapur, surat: Surat, awan: Awan, kotakpos: KotakPos, jembatan: Jembatan, jendela: Jendela, mercusuar: Mercusuar };
+const GAMES = { loker: Loker, lorongbuku: LorongBuku, teleskop: Teleskop, lampion: Lampion, cincin: Cincin, bendera: Bendera, kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket, buku: Buku, gerbang: Gerbang, ijazah: Ijazah, kado: Kado, lemari: Lemari, kereta: Kereta, toples: Toples, sorot: Sorot, poles: Poles, rumah: Rumah, bianglala: Bianglala, piknik: Piknik, mangkuk: Mangkuk, beruang: Beruang, perahu: Perahu, payung: Payung, halte: Halte, lentera: Lentera, pesta: Pesta, loteng: Loteng, salju: Salju, taman: Taman, kapur: Kapur, surat: Surat, awan: Awan, kotakpos: KotakPos, jembatan: Jembatan, jendela: Jendela, mercusuar: Mercusuar };
 const PLUM = "#2A1B3D";
 
 type Phase = "intro" | "play";
@@ -57,7 +59,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   const theme = pixelTheme(moment, specialDay ?? null, kind);
   const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
   const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
-  const [phase, setPhase] = useState<Phase>(kind === "roket" || kind === "toga" || kind === "buku" || kind === "gerbang" || kind === "ijazah" || kind === "kado" || kind === "lemari" || kind === "kereta" || kind === "toples" || kind === "sorot" || kind === "poles" || kind === "rumah" || kind === "bianglala" || kind === "piknik" || kind === "mangkuk" || kind === "beruang" || kind === "perahu" || kind === "payung" || kind === "halte" || kind === "lentera" || kind === "pesta" || kind === "loteng" || kind === "salju" || kind === "taman" || kind === "kapur" || kind === "surat" || kind === "awan" || kind === "kotakpos" || kind === "jembatan" || kind === "jendela" || kind === "mercusuar" ? "play" : "intro");
+  const [phase, setPhase] = useState<Phase>(kind === "loker" || kind === "lorongbuku" || kind === "teleskop" || kind === "lampion" || kind === "cincin" || kind === "bendera" || kind === "roket" || kind === "toga" || kind === "buku" || kind === "gerbang" || kind === "ijazah" || kind === "kado" || kind === "lemari" || kind === "kereta" || kind === "toples" || kind === "sorot" || kind === "poles" || kind === "rumah" || kind === "bianglala" || kind === "piknik" || kind === "mangkuk" || kind === "beruang" || kind === "perahu" || kind === "payung" || kind === "halte" || kind === "lentera" || kind === "pesta" || kind === "loteng" || kind === "salju" || kind === "taman" || kind === "kapur" || kind === "surat" || kind === "awan" || kind === "kotakpos" || kind === "jembatan" || kind === "jendela" || kind === "mercusuar" ? "play" : "intro");
   const [open, setOpen] = useState<number | null>(null);
   const [muted, setMutedState] = useState(false);
   const [drops, setDrops] = useState(0);
@@ -230,23 +232,25 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
             <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
               {overlay}
             </div>
-            {hideSound ? null : (
-              <button
-                type="button"
-                aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
-                onClick={() => {
-                  setMuted(!muted);
-                  setMutedState(!muted);
-                }}
-                className="absolute right-2 top-2 z-20 flex size-11 items-center justify-center rounded-full border-[3px] border-[#FFC857] bg-[#1d1226] text-[#FFC857]"
-              >
-                <SpeakerIcon muted={muted} className="size-6" />
-              </button>
-            )}
           </div>
         </div>
       </div>
-      <p className="mx-auto min-h-[3.25rem] w-full max-w-[420px] shrink-0 whitespace-pre-line px-4 py-2 text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
+      <div className="mx-auto flex min-h-[3.25rem] w-full max-w-[420px] shrink-0 items-center gap-2 px-4 py-2">
+        <p className="min-w-0 flex-1 whitespace-pre-line text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
+        {hideSound ? null : (
+          <button
+            type="button"
+            aria-label={muted ? "Nyalakan suara" : "Matikan suara"}
+            onClick={() => {
+              setMuted(!muted);
+              setMutedState(!muted);
+            }}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border-[3px] border-[#FFC857] bg-[#1d1226] text-[#FFC857]"
+          >
+            <SpeakerIcon muted={muted} className="size-5" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
