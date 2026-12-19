@@ -52,6 +52,7 @@ function bigCap(c: Ctx, tassel: number) {
 }
 
 const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, to, opts) => {
+  const tr = t;
   const sparks: Spark[] = [];
   let tassel = 1;
   let phase: "tassel" | "throw" | "fly" = "tassel";
@@ -148,7 +149,7 @@ const makeFinaleToga = (t: (text: string) => string): SceneSetup => (c, canvas, 
       bigCap(c, -1);
       c.restore();
       if (Math.floor(t * 20) % 3 === 0 && capY > -300) burst(sparks, 80, 66 + capY, ["#FFD24A", "#FFFFFF", "#FF8FB8", "#5CC8FF"], 3, 50, 80);
-      label(c, t("SELAMAT WISUDA!"), 80, 150, "#FFF4E0", 9);
+      label(c, tr("SELAMAT WISUDA!"), 80, 150, "#FFF4E0", 9);
     }
     drawSparks(c, sparks);
     if (phase === "tassel") {
