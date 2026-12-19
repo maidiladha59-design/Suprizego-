@@ -368,11 +368,9 @@ const setupPinata: SceneSetup = (c, canvas, to, opts) => {
         c.closePath();
         c.fill();
       }
-      const shine = c.createRadialGradient(px - 4, py - 5, 0, px - 4, py - 5, 12);
-      shine.addColorStop(0, "rgba(255,255,255,0.55)");
-      shine.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = shine;
-      c.fillRect(px - 20, py - 20, 40, 40);
+      c.fillStyle = "rgba(255,255,255,0.5)";
+      c.fillRect(Math.round(px - 7), Math.round(py - 8), 4, 2);
+      c.fillRect(Math.round(px - 7), Math.round(py - 6), 2, 3);
       c.restore();
     }
     c.restore();

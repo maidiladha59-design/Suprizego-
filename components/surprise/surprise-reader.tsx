@@ -16,7 +16,6 @@ import { PIXEL_KINDS, PixelGame, type PixelKind } from "@/components/surprise/pi
 import { OpenerGame } from "@/components/surprise/opener-game";
 import { normalizeOpener } from "@/lib/openers";
 import { getSceneStory, isSceneKind, storyNotesFor, type Pet, type SceneKind } from "@/lib/scene-story";
-import { SceneMascot } from "@/components/surprise/scene-mascot";
 import { ScenePhotos } from "@/components/surprise/scene-photos";
 import { SceneQuestion } from "@/components/surprise/scene-question";
 import { GuessSender } from "@/components/surprise/guess-sender";
@@ -967,7 +966,6 @@ function ClosingStep({
               />
             ))}
           </div>
-          <SceneMascot pet={scenePet} interactive className="relative z-10 mt-1 w-[34%] max-w-[130px]" />
           <h2 className="relative z-10 mt-2 inline-block rounded-full bg-gradient-to-r from-[#FFC857] to-[#FF8FB8] px-4 py-1.5 font-display text-sm uppercase tracking-[0.06em] text-ink shadow-[0_4px_16px_rgba(255,143,184,0.45)]">
             {t("Kartu kenangan kalian")}
           </h2>

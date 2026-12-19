@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { beep } from "@/lib/pixel-sound";
 import { SPRITES, type PixelTheme, type Scene } from "@/lib/pixel-themes";
 import { chibi } from "@/components/surprise/scene-chibi";
-import { Q, bits, label, prepareHd, rect } from "@/components/surprise/scene-kit";
+import { Q, bits, label, prepareHd, rect, vgrad } from "@/components/surprise/scene-kit";
 
 /** Petualangan 8-bit: lari otomatis, ketuk untuk melompat, kumpulkan benda tema, capai hadiah. */
 const W = 160;
@@ -195,11 +195,7 @@ function cloud(c: CanvasRenderingContext2D, x: number, y: number) {
 
 function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: Palette) {
   const night = theme.night;
-  const sky = c.createLinearGradient(0, 0, 0, GROUND);
-  sky.addColorStop(0, night ? "#0B0F2E" : lighten(p.sky, 0.0));
-  sky.addColorStop(1, night ? p.sky : lighten(p.sky, 0.55));
-  c.fillStyle = sky;
-  c.fillRect(0, 0, W, GROUND);
+  vgrad(c, night ? "#0B0F2E" : lighten(p.sky, 0.0), night ? p.sky : lighten(p.sky, 0.55), 0, 0, W, GROUND);
   if (night) {
     for (let i = 0; i < 24; i += 1) {
       const big = (Math.floor(s.t * 2) + i) % 5 === 0;
@@ -222,18 +218,15 @@ function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: 
   const off = (s.scroll * 0.25) % W;
   for (const ox of [-off - W, -off, W - off]) drawFar(c, theme.scene, p, night, ox, theme);
 
-  const grass = c.createLinearGradient(0, GROUND, 0, GROUND + 8);
-  grass.addColorStop(0, lighten(p.ground, 0.25));
-  grass.addColorStop(1, p.ground);
-  c.fillStyle = grass;
-  c.fillRect(0, GROUND, W, 7);
-  const soil = c.createLinearGradient(0, GROUND + 6, 0, H);
-  soil.addColorStop(0, p.dirt);
-  soil.addColorStop(1, "rgba(27,18,38,0.55)");
+  vgrad(c, lighten(p.ground, 0.25), p.ground, 0, GROUND, W, 7);
   c.fillStyle = p.dirt;
   c.fillRect(0, GROUND + 6, W, H - GROUND - 6);
-  c.fillStyle = soil;
-  c.fillRect(0, GROUND + 6, W, H - GROUND - 6);
+  // tanah makin gelap ke bawah, berpita
+  const soilH = H - GROUND - 6;
+  for (let i = 0; i < 4; i += 1) {
+    c.fillStyle = `rgba(27,18,38,${0.14 * (i + 1)})`;
+    c.fillRect(0, Math.round(GROUND + 6 + (soilH * i) / 4), W, Math.ceil(soilH / 4) + 1);
+  }
   for (let i = -1; i < 11; i += 1) {
     const x = i * 16 - (s.scroll % 16);
     circle(c, "rgba(0,0,0,0.12)", x + 3, GROUND + 1.5, 1.4);

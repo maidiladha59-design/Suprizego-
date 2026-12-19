@@ -110,11 +110,8 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
       s.x += 120 * dt;
       s.y += 50 * dt;
       c.globalAlpha = Math.max(0, s.life);
-      const g = c.createLinearGradient(s.x - 24, s.y - 10, s.x, s.y);
-      g.addColorStop(0, "rgba(255,255,255,0)");
-      g.addColorStop(1, "#FFFFFF");
-      c.strokeStyle = g;
-      c.lineWidth = 1.2;
+      c.strokeStyle = "#FFFFFF";
+      c.lineWidth = 1;
       c.beginPath();
       c.moveTo(s.x - 24, s.y - 10);
       c.lineTo(s.x, s.y);
@@ -137,10 +134,7 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
       c.beginPath();
       HEART.forEach((s, i) => (i === 0 ? c.moveTo(s.x, s.y) : c.lineTo(s.x, s.y)));
       c.closePath();
-      const g = c.createRadialGradient(80, 80, 4, 80, 80, 60);
-      g.addColorStop(0, "rgba(255,143,184,0.75)");
-      g.addColorStop(1, "rgba(255,143,184,0.15)");
-      c.fillStyle = g;
+      c.fillStyle = "rgba(255,143,184,0.5)";
       c.fill();
     }
     if (lit.length > 1 || done) {
@@ -242,11 +236,7 @@ function balloon(c: Ctx, x: number, y: number, color: string, wobble: number, nu
   c.bezierCurveTo(-r * 1.1, r * 0.5, -r * 1.05, -r, 0, -r);
   c.bezierCurveTo(r * 1.05, -r, r * 1.1, r * 0.5, 0, r * 1.18);
   c.closePath();
-  const g = c.createRadialGradient(-5, -7, 1, 0, 0, r * 1.3);
-  g.addColorStop(0, "#FFFFFF");
-  g.addColorStop(0.25, color);
-  g.addColorStop(1, color);
-  c.fillStyle = g;
+  c.fillStyle = color;
   c.fill();
   c.lineJoin = "round";
   c.strokeStyle = INK;

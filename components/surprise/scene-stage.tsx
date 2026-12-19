@@ -11,7 +11,6 @@ import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scen
 import { Harta, Kembar, Labirin, Tangkap } from "@/components/surprise/scene-games-2";
 import { Balon, Bintang } from "@/components/surprise/scene-games-3";
 import { Roket } from "@/components/surprise/scene-games-4";
-import { SceneMascot } from "@/components/surprise/scene-mascot";
 import { gridPathD } from "@/lib/smooth-grid";
 
 /**
@@ -354,7 +353,6 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
             <Game onWin={onWin} t={t} theme={theme} code={code} />
             <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
               {overlay}
-              <SceneMascot pet={story.pet} interactive={phase !== "play"} className="absolute left-[30%] top-[10%] z-10 w-[36%]" />
             </div>
             {hideSound ? null : (
               <button

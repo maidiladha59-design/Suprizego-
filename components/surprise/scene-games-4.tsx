@@ -2,7 +2,7 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rect, rrect, starPath, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rect, rrect, starPath, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Roket Cita-Cita (desain wisuda): game pendaratan sungguhan. Tahan layar untuk menyalakan mesin,
@@ -219,11 +219,7 @@ const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     c.lineTo(W, GROUND_Y + 2);
     c.closePath();
     c.fill();
-    const g = c.createLinearGradient(0, GROUND_Y, 0, H);
-    g.addColorStop(0, st.ground[0]);
-    g.addColorStop(1, st.ground[1]);
-    c.fillStyle = g;
-    c.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    vgrad(c, st.ground[0], st.ground[1], 0, GROUND_Y, W, H - GROUND_Y);
     for (let i = 0; i < 7; i += 1) {
       c.fillStyle = "rgba(27,18,38,0.22)";
       c.beginPath();
