@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
@@ -25,8 +25,8 @@ export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }
 
 const TITLE: Record<PixelKind, [string, string]> = {
   petualangan: ["Petualangan", "Ketuk untuk melompat, kumpulkan 6 benda, capai hadiah."],
-  labirin: ["Labirin Surat", "Antar tokohmu ke ujung labirin."],
-  tangkap: ["Hujan Hati", "Geser keranjang, tangkap 8 benda yang jatuh."],
+  labirin: ["Labirin Surat", "Ketuk arah yang dituju, antar tokohmu ke ujung labirin."],
+  tangkap: ["Hujan Hati", "Ketuk atau geser di layar, tangkap 8 benda yang jatuh."],
   kembar: ["Kartu Kembar", "Temukan semua pasangan gambar."],
   harta: ["Gali Harta", "Gali tanah dan temukan 3 harta."],
   bintang: ["Rasi Bintang", "Sambung 8 bintang, tiap bintang memunculkan satu kata."],
@@ -53,10 +53,18 @@ function Labirin({ onWin, theme }: GameProps) {
     setPos([nx, ny]);
     if (nx === 6 && ny === 6) onWin();
   }
-  const pad: [string, number, number, string][] = [["▲", 0, -1, "col-start-2"], ["◀", -1, 0, "col-start-1"], ["▼", 0, 1, ""], ["▶", 1, 0, ""]];
+  /** Ketuk labirin: tokoh melangkah satu petak ke arah yang diketuk (relatif terhadap posisinya). */
+  function tap(e: ReactPointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const dc = Math.floor(((e.clientX - box.left) / box.width) * 7) - x;
+    const dr = Math.floor(((e.clientY - box.top) / box.height) * 7) - y;
+    if (dc === 0 && dr === 0) return;
+    if (Math.abs(dc) >= Math.abs(dr)) move(Math.sign(dc), 0);
+    else move(0, Math.sign(dr));
+  }
   return (
     <>
-      <div className="grid w-full max-w-[224px] grid-cols-7 border-4 border-ink bg-paper">
+      <div onPointerDown={tap} style={{ touchAction: "none" }} className="grid w-full max-w-[224px] grid-cols-7 border-4 border-ink bg-paper">
         {MAZE.flatMap((row, r) =>
           [...row].map((cell, c) => (
             <div key={`${r}-${c}`} className={`aspect-square p-0.5 ${cell === "1" ? "bg-ink" : ""}`}>
@@ -64,13 +72,6 @@ function Labirin({ onWin, theme }: GameProps) {
             </div>
           )),
         )}
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
-        {pad.map(([label, dx, dy, col]) => (
-          <button key={label} type="button" onClick={() => move(dx, dy)} className={`${col} size-12 border-4 border-ink bg-sun text-ink shadow-[3px_3px_0_#111] active:translate-y-0.5`}>
-            {label}
-          </button>
-        ))}
       </div>
     </>
   );
@@ -96,22 +97,20 @@ function Tangkap({ onWin, theme }: GameProps) {
   useEffect(() => {
     if (state.score > 0 && state.score < 8) beep("ambil");
   }, [state.score]);
-  const move = (d: number) => setState((s) => ({ ...s, basket: Math.min(4, Math.max(0, s.basket + d)) }));
+  /** Ketuk atau geser di area game: keranjang pindah ke kolom yang disentuh. */
+  const aim = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const col = Math.min(4, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * 5)));
+    setState((s) => ({ ...s, basket: col }));
+  };
   return (
     <>
       <p className="mb-2 text-xs font-bold">{state.score}/8</p>
-      <div className="grid w-full max-w-[200px] grid-cols-5 border-4 border-ink bg-ink">
+      <div onPointerDown={aim} onPointerMove={(e) => (e.buttons ? aim(e) : undefined)} style={{ touchAction: "none" }} className="grid w-full max-w-[200px] grid-cols-5 border-4 border-ink bg-ink">
         {Array.from({ length: 35 }, (_, i) => (
           <div key={i} className="aspect-square p-1">
             {i === state.y * 5 + state.x ? <Pixel name={theme.item} color="#FF8FB8" /> : i === 30 + state.basket ? <Pixel name="keranjang" color="#FFD84D" /> : null}
           </div>
-        ))}
-      </div>
-      <div className="mt-3 flex gap-6">
-        {[-1, 1].map((d) => (
-          <button key={d} type="button" onClick={() => move(d)} className="h-12 w-20 border-4 border-ink bg-sun text-ink shadow-[3px_3px_0_#111]">
-            {d < 0 ? "◀" : "▶"}
-          </button>
         ))}
       </div>
     </>

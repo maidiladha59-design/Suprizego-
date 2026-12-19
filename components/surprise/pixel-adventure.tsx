@@ -441,13 +441,6 @@ export function Petualangan({ onWin, t, theme }: Props) {
         style={{ touchAction: "none" }}
         className="aspect-[160/192] w-full max-w-[290px] border-4 border-ink bg-paper shadow-[4px_4px_0_#111]"
       />
-      <button
-        type="button"
-        onPointerDown={() => jumpRef.current()}
-        className="mt-3 h-12 w-48 border-4 border-ink bg-sun font-bold uppercase text-ink shadow-[4px_4px_0_#111] active:translate-y-0.5"
-      >
-        ▲ {t("Lompat")}
-      </button>
     </div>
   );
 }
