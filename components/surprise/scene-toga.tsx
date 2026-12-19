@@ -25,6 +25,16 @@ const TIMES = ["07.30 TIRAI", "08.00 MASUK", "08.20 SOROTAN", "08.40 SOROTAN", "
 let stageCv: HTMLCanvasElement | null = null;
 
 /** Foto kenangan piksel kecil (bukit senja, dua wisudawan) untuk layar proyektor. */
+/** Foto kenangan bawaan yang dipotong rapi ke kotaknya (aman dipakai di mana saja). */
+export function photoArt(c: Ctx, x: number, y: number, w: number, h: number) {
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  memoryArt(c, x, y, w, h);
+  c.restore();
+}
+
 export function memoryArt(c: Ctx, x: number, y: number, w: number, h: number) {
   bands(c, ["#FF6A3D", "#FF8E5E", "#FF93BE"], y, h);
   disc(c, "#FFF2B0", x + w - 14, y + 13, 7);

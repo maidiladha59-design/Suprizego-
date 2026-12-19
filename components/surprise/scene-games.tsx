@@ -1,11 +1,12 @@
 "use client";
 
 import { sfx, startPour, startRoll } from "@/lib/scene-sound";
+import { photoArt } from "@/components/surprise/scene-toga";
 import { bust, chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
-  SceneCanvas, reportStep, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
-  type Spark, type SceneSetup,
+  SceneCanvas, reportStep, setCaption, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
+  type Ctx, type Spark, type SceneSetup,
   cloudAt,
   starPath,
 } from "@/components/surprise/scene-kit";
@@ -35,6 +36,74 @@ const WD = 24;
 const STEP = 22;
 const BIRD = ["...bbb.", "..bkbbo", ".bbbbb.", ".bwwwb.", "..y.y.."];
 
+const ITEMS = [
+  { x: 31, y: 84, w: 34, h: 44 },
+  { x: 71, y: 98, w: 24, h: 30 },
+  { x: 103, y: 108, w: 28, h: 20 },
+] as const;
+
+/** Tampilan isi brankas diperbesar: foto kenangan, buku catatan (halaman terbalik), dan surat yang ditarik dari amplop. */
+function drawViewer(c: Ctx, which: number, vt: number, t: number, accent: string) {
+  const ease = clamp(vt / 0.35, 0, 1);
+  rect(c, "rgba(10,4,20,0.72)", 0, 0, W, H);
+  const k = 0.3 + 0.7 * ease;
+  c.save();
+  c.translate(80, 100);
+  c.scale(k, k);
+  c.translate(-80, -100);
+  if (which === 0) {
+    rect(c, INK, 20, 46, 120, 100);
+    rect(c, "#B8864B", 22, 48, 116, 96);
+    rect(c, "#8B5E2E", 22, 48, 116, 3);
+    rect(c, INK, 30, 56, 100, 80);
+    rect(c, PAPER, 32, 58, 96, 76);
+    photoArt(c, 40, 66, 80, 60);
+    rect(c, "#FFE9A8", 74, 43, 12, 5);
+    for (let i = 0; i < 3; i += 1) bits(c, SPRITES.hati, 36 + i * 44, 52 - Math.round(Math.sin(t * 3 + i) * 3), 2, accent);
+  } else if (which === 1) {
+    rect(c, INK, 18, 58, 124, 84);
+    rect(c, "#3F6FD1", 20, 60, 120, 80);
+    rect(c, "#FFF4E0", 24, 64, 55, 72);
+    rect(c, "#FFF4E0", 81, 64, 55, 72);
+    rect(c, INK, 79, 62, 2, 76);
+    for (let r = 0; r < 7; r += 1) {
+      rect(c, "#C9B287", 30, 72 + r * 9, 40 - (r % 3) * 7, 2);
+      rect(c, "#C9B287", 87, 72 + r * 9, 40 - ((r + 1) % 3) * 7, 2);
+    }
+    bits(c, SPRITES.hati, 104, 120, 2, "#FF8FB8");
+    const ft = (t * 0.7) % 1;
+    const wf = Math.round(55 * Math.cos(ft * Math.PI));
+    if (Math.abs(wf) > 1) {
+      rect(c, INK, wf >= 0 ? 81 : 81 + wf, 63, Math.abs(wf) + 1, 74);
+      rect(c, "#FFFDF4", wf >= 0 ? 81 : 82 + wf, 64, Math.abs(wf), 72);
+    }
+  } else {
+    const slide = clamp((vt - 0.4) / 0.9, 0, 1);
+    rect(c, INK, 28, 100, 104, 56);
+    rect(c, "#E2C592", 30, 102, 100, 52);
+    const py = 104 - Math.round(slide * 62);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, W, 154);
+    c.clip();
+    rect(c, INK, 40, py, 80, 80);
+    rect(c, PAPER, 42, py + 2, 76, 76);
+    for (let r = 0; r < 7; r += 1) rect(c, "#C9B287", 48, py + 12 + r * 9, 64 - (r % 3) * 9, 2);
+    bits(c, SPRITES.hati, 104, py + 62, 2, accent);
+    c.restore();
+    rect(c, INK, 28, 124, 104, 32);
+    rect(c, "#F6E3C5", 30, 126, 100, 28);
+    for (let i = 0; i < 24; i += 1) {
+      rect(c, "#D8B98A", 30 + i, 126 + i, 1, 1);
+      rect(c, "#D8B98A", 129 - i, 126 + i, 1, 1);
+    }
+    if (slide < 0.2) disc(c, "#E5487D", 80, 130, 7);
+  }
+  c.restore();
+  label(c, ["FOTO KENANGAN", "BUKU KENANGAN", "SURAT UNTUKMU"][which] ?? "", 80, 32, "#FFE9A8", 8);
+  if (vt > 0.9 && Math.floor(t * 2) % 2) label(c, "Ketuk untuk menutup", 80, 176, "#FFFFFF", 6);
+}
+
 const setupKunci: SceneSetup = (c, canvas, to, opts) => {
   // Kode brankas diisi pembuat halaman (3 angka); bawaan 1-4-3. Dibekukan saat game dimulai.
   const CODE = [...opts.current.code].slice(0, 3);
@@ -48,6 +117,9 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
   let hintT = 0;
   let birdT = 0;
   let timer = 0;
+  const opened = new Set<number>();
+  let viewing = -1;
+  let viewT = 0;
   let drag: { i: number; acc: number; last: number; total: number } | null = null;
 
   const step = (i: number, d: number) => {
@@ -57,18 +129,41 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
     sfx("tick", mod10(w.v));
     if (hint === i) hint = -1;
     const mc = wheels.filter((x, k) => mod10(x.v) === CODE[k]).length;
-    if (mc > bestMatch && mc < 3) reportStep(mc, 3);
     bestMatch = Math.max(bestMatch, mc);
     if (wheels.every((x, k) => mod10(x.v) === CODE[k])) {
       solved = true;
       sfx("unlock");
       burst(sparks, 80, 110, [opts.current.theme.color, SUN, "#FFFFFF", "#FF8FB8"], 40, 90, 160);
-      timer = window.setTimeout(() => opts.current.onWin(), 1700);
+      setCaption("Brankasnya terbuka!\nKetuk bingkai, buku, dan surat satu per satu");
     }
   };
 
   const down = (e: PointerEvent) => {
     const p = to(e);
+    if (solved) {
+      if (open < 1) return;
+      if (viewing >= 0) {
+        if (viewT < 0.6) return;
+        viewing = -1;
+        sfx("page");
+        if (opened.size >= 3) {
+          setCaption("");
+          timer = window.setTimeout(() => opts.current.onWin(), 500);
+        } else setCaption(`Bagus! Tinggal ${3 - opened.size} lagi\nKetuk isi brankas yang belum dibuka`);
+        return;
+      }
+      const hit = ITEMS.findIndex((it) => p.x >= it.x - 3 && p.x <= it.x + it.w + 3 && p.y >= it.y - 3 && p.y <= it.y + it.h + 3);
+      if (hit >= 0) {
+        viewing = hit;
+        viewT = 0;
+        sfx("ting");
+        const first = !opened.has(hit);
+        opened.add(hit);
+        setCaption(["Foto kenangan kalian", "Buku catatan kalian", "Surat untukmu"][hit] ?? "");
+        if (first) reportStep(opened.size, 3);
+      }
+      return;
+    }
     if (p.x > 116 && p.x < 150 && p.y > 34 && p.y < 66) {
       sfx("chirp");
       birdT = 0.6;
@@ -117,6 +212,7 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
   const stop = loop((dt, t) => {
     for (const w of wheels) w.disp += (w.v - w.disp) * Math.min(1, dt * 14);
     if (solved) open = Math.min(1, open + dt * 1.1);
+    if (viewing >= 0) viewT += dt;
     hintT = Math.max(0, hintT - dt);
     birdT = Math.max(0, birdT - dt);
     stepSparks(sparks, dt);
@@ -171,8 +267,45 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
       rect(c, "#3A1230", 25, 59, 110, 98);
       rect(c, "#5C2048", 25, 59, 110, 12);
       const rise = Math.min(1, open * 1.3);
-      bits(c, SPRITES.surat, 62, 112 - rise * 14, 6, PAPER);
-      bits(c, SPRITES.hati, 56, 92 - rise * 22 + Math.sin(t * 4) * 2, 6, theme.color);
+      // rak kayu di dalam brankas; bingkai foto, buku, dan surat berdiri di atasnya
+      rect(c, "#8B5E48", 25, 130, 110, 4);
+      rect(c, INK, 25, 134, 110, 1);
+      rect(c, "#2A0C24", 25, 135, 110, 22);
+      glow(c, "#FFE9A8", 80, 100, 56, 0.16 + Math.sin(t * 3) * 0.04);
+      ITEMS.forEach((it, i) => {
+        const yy = it.y + Math.round((1 - rise) * 26);
+        if (i === 0) {
+          rect(c, INK, it.x, yy, it.w, it.h);
+          rect(c, "#B8864B", it.x + 1, yy + 1, it.w - 2, it.h - 2);
+          rect(c, PAPER, it.x + 4, yy + 4, it.w - 8, it.h - 8);
+          photoArt(c, it.x + 6, yy + 6, it.w - 12, it.h - 12);
+          rect(c, INK, it.x + 10, yy + it.h, it.w - 20, 3);
+        } else if (i === 1) {
+          rect(c, INK, it.x, yy, it.w, it.h);
+          rect(c, "#3F6FD1", it.x + 1, yy + 1, it.w - 2, it.h - 2);
+          rect(c, "#2B4FA0", it.x + 1, yy + 1, 4, it.h - 2);
+          rect(c, "#FFE9A8", it.x + 9, yy + 6, it.w - 15, 3);
+          rect(c, "#FFE9A8", it.x + 9, yy + 12, it.w - 20, 2);
+          bits(c, SPRITES.hati, it.x + 12, yy + 18, 2, "#FF8FB8");
+        } else {
+          rect(c, INK, it.x, yy, it.w, it.h);
+          rect(c, "#F6E3C5", it.x + 1, yy + 1, it.w - 2, it.h - 2);
+          for (let k = 0; k < 9; k += 1) {
+            rect(c, "#D8B98A", it.x + 1 + k, yy + 1 + k, 1, 1);
+            rect(c, "#D8B98A", it.x + it.w - 2 - k, yy + 1 + k, 1, 1);
+          }
+          disc(c, "#E5487D", it.x + Math.round(it.w / 2), yy + 12, 4);
+        }
+        if (open >= 1 && !opened.has(i)) {
+          const pulse = 0.5 + 0.5 * Math.sin(t * 5 + i);
+          glow(c, "#FFFFFF", it.x + it.w / 2, yy + it.h / 2, 18, 0.12 + pulse * 0.16);
+          rect(c, "#FFFFFF", it.x + it.w - 3, yy - 4 - Math.round(pulse * 2), 2, 2);
+        } else if (open >= 1) {
+          rect(c, "#7CFFB2", it.x + it.w - 6, yy - 6, 2, 2);
+          rect(c, "#7CFFB2", it.x + it.w - 4, yy - 8, 2, 2);
+          rect(c, "#7CFFB2", it.x + it.w - 8, yy - 8, 2, 2);
+        }
+      });
     }
 
     // Pintu (bergeser membuka dari kanan)
@@ -234,6 +367,7 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
     }
 
     drawSparks(c, sparks);
+    if (viewing >= 0) drawViewer(c, viewing, viewT, t, theme.color);
     if (t < 8 && !solved) label(c, "Geser angka. Butuh bantuan? Ketuk burung", 80, 182, "#FFE9A8", 6);
   });
 
