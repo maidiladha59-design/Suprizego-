@@ -11,7 +11,9 @@ import {
   cloudAt,
   ridge,
   starPath,
+  topState,
 } from "@/components/surprise/scene-kit";
+import { topKelereng, topSiram } from "@/components/surprise/scene-top";
 
 /** Lima game 8-bit bergaya adegan penuh. Tiap game punya mekanik dan efek suara sesuai tema. */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -577,6 +579,7 @@ const PEGS: Peg[] = [
 const MARBLE_NEED = 3;
 
 const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const roll = startRoll();
   const sparks: Spark[] = [];
   const m = { x: START.x, y: START.y, vx: 0, vy: 0 };
@@ -720,6 +723,7 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
     // Alas pastel ber-dither (warna tema), konfeti kecil, bingkai meja
     const tone = theme.color;
     const frame = mix(tone, "#2B1B3D", 0.62);
+    topKelereng(c, t, mix(tone, "#FFFFFF", 0.9));
     bands(c, [mix(tone, "#FFFFFF", 0.9), mix(tone, "#FFFFFF", 0.76), mix(tone, "#FFFFFF", 0.6)], 0, H);
     for (let i = 0; i < 26; i += 1) rect(c, CANDY[i % 6] as string, 12 + ((i * 47) % 134), 32 + ((i * 61) % 146), 2, 2 + (i % 2));
     rect(c, frame, 0, 0, W, 26);
@@ -793,6 +797,7 @@ const ZONES: ReadonlyArray<readonly [number, number]> = [[0.45, 0.65], [0.55, 0.
 const GAUGE = { x: 136, top: 72, h: 80 };
 
 const setupSiram: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const pour = startPour();
   const sparks: Spark[] = [];
   const drops: Spark[] = [];
@@ -881,6 +886,7 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
 
     // Langit mengikuti tahap bunga
     const SKY = [["#7C7A9A", "#A3A3C0", "#D5D3E4"], ["#98A8C8", "#BBCBE0", "#E2E9EF"], ["#7FC0E8", "#A9DDF5", "#EAF7FF"], ["#62C2FF", "#9FE0FF", "#FFF3C4"]];
+    topSiram(c, t, (SKY[stage] ?? SKY[0] ?? [])[0] ?? "#BFE6FF");
     bands(c, SKY[stage] ?? SKY[0] ?? [], 0, 118);
     if (stage === 0) for (let i = 0; i < 26; i += 1) rect(c, "#8E9AC0", (i * 37) % W, (i * 53 + t * 80) % 112, 1, 4);
     if (stage >= 3) {

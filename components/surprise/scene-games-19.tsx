@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topRasi, topCincin } from "@/components/surprise/scene-top";
+import { topState, reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, vgrad, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -39,6 +40,7 @@ const HEART = Array.from({ length: 8 }, (_, i) => {
 });
 
 const setupRasi: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const lens = { x: 80, y: 110, tx: 80, ty: 110 };
@@ -85,6 +87,7 @@ const setupRasi: SceneSetup = (c, canvas, to, opts) => {
       }
     });
 
+    topRasi(c, t);
     vgrad(c, "#0A0A22", "#6A3A7A", 0, 0, W, 150);
     for (let i = 0; i < 48; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 9) * 120, 0.4 + (Math.sin(t * 2 + i) > 0.6 ? 0.5 : 0));
     glow(c, "#FFD8F0", 134, 24, 20, 0.3);
@@ -351,6 +354,7 @@ const CY = 108;
 const TURN = 5.2;
 
 const setupCincin: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   let rot = 0;
@@ -399,6 +403,7 @@ const setupCincin: SceneSetup = (c, canvas, to, opts) => {
     for (const p of trail) p.a -= dt * 2.2;
     while (trail.length && trail[0]!.a <= 0) trail.shift();
 
+    topCincin(c, t);
     vgrad(c, "#2A0F2A", "#A83A68", 0, 0, W, 150);
     glow(c, "#FFD0E0", CX, 96, 70, 0.3);
     for (let i = 0; i < 14; i += 1) {

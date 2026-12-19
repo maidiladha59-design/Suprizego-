@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, ridge, rrect, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topMercusuar, topAwan, topJembatan } from "@/components/surprise/scene-top";
+import { topState, reportStep, SceneCanvas, W, INK, burst, disc, drawSparks, glow, label, loop, ridge, rrect, stepSparks, vgrad, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 import { chibi } from "@/components/surprise/scene-chibi";
 
@@ -48,6 +49,7 @@ const RAINBOW = ["#FF5C5C", "#FFB13B", "#FFE14A", "#6AD86A", "#5CC8FF", "#7C7CFF
 type Cloud = { bx: number; y: number; w: number; sp: number; ph: number; drain: number; gone: number };
 
 const setupAwan: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const clouds: Cloud[] = [
@@ -121,6 +123,7 @@ const setupAwan: SceneSetup = (c, canvas, to, opts) => {
     const pr = clouds.reduce((s, k) => s + (k.gone > 0 ? 1 : k.drain), 0) / 4;
 
     // langit yang makin cerah
+    topAwan(c, t, mix("#4A5878", "#8AD0FF", pr), pr);
     vgrad(c, mix("#4A5878", "#8AD0FF", pr), mix("#7A8AA8", "#FFF0D8", pr), 0, 0, W, 152);
     glow(c, "#FFF4C0", 122, 36, 54, pr * 0.8);
     // pelangi muncul bertahap
@@ -215,6 +218,7 @@ const LANT = [38, 64, 96, 122] as const;
 const deckY = (x: number) => 120 - 32 * Math.sin((Math.PI * (clamp(x, 8, 152) - 8)) / 144);
 
 const setupJembatan: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const lit = LANT.map(() => false);
@@ -270,6 +274,7 @@ const setupJembatan: SceneSetup = (c, canvas, to, opts) => {
     leaf += dt * (gust ? 4 : 1);
 
     // langit senja dan matahari
+    topJembatan(c, t);
     vgrad(c, "#FFB3A0", "#FFD9B0", 0, 0, W, 120);
     glow(c, "#FFF2B0", 80, 112, 64, 0.55);
     disc(c, "#FFF2B0", 80, 112, 15);
@@ -537,6 +542,7 @@ const ROW_Y = [112, 124, 104, 118] as const;
 type Boat = { x: number; dir: number; lit: number; port: number };
 
 const setupMercusuar: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const fx: Fx = { flash: 0, t1: 0, t2: 0 };
   const boat: Boat = { x: -8, dir: 1, lit: 0, port: 0 };
@@ -614,6 +620,7 @@ const setupMercusuar: SceneSetup = (c, canvas, to, opts) => {
     for (let i = 0; i < count; i += 1) moored.push(i);
 
     // langit senja yang menuju malam
+    topMercusuar(c, t, mix("#3A2A7A", "#161040", pr), pr);
     vgrad(c, mix("#3A2A7A", "#161040", pr), mix("#FF8A7A", "#7A3A7A", pr), 0, 0, W, HORIZON);
     rrect(c, mix("#FFD9A0", "#E89A8A", pr), 0, 64, W, HORIZON - 64, 0);
     for (let i = 0; i < 20; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 7) * 52, 0.7 * (0.2 + pr));

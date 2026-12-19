@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { SceneCanvas, reportStep, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topRoket } from "@/components/surprise/scene-top";
+import { SceneCanvas, reportStep, topState, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { INTRO_GY, LEVER_BOT, LEVER_TOP, LEVER_X, PAD_X, backdrop, drawArrow, drawIntro, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
 
 /**
@@ -29,6 +30,7 @@ const STAGES: readonly Stage[] = [
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const r = { x: 36, y: 22, vx: 0, vy: 0, fuel: 1 };
   let stage = 0;
@@ -223,6 +225,7 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
 
     // latar diam (langit ber-dither, planet, bukit, kawah) disalin dari cache
     c.drawImage(backdrop(st, stage, GROUND_Y), 0, 0);
+    topRoket(c, t, st.sky[0] ?? "#070A24");
     for (let i = 0; i < 12; i += 1) {
       if (Math.sin(t * 2.4 + i * 1.9) > 0.2) {
         const x = (i * 71 + 13) % W;

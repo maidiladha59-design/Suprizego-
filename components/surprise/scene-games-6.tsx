@@ -3,7 +3,8 @@
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { chibi } from "@/components/surprise/scene-chibi";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topGerbang } from "@/components/surprise/scene-top";
+import { reportStep, SceneCanvas, W, H, INK, topState, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Gerbang Kampus (desain wisuda): tahan layar agar wisudawan berjalan menyusuri taman kampus.
@@ -18,10 +19,13 @@ const WORDS = ["KELAS", "SIDANG", "LULUS"] as const;
 const SLOT = ["#FF8FB8", "#5CC8FF", "#7CFFB2"] as const;
 const MARK = [120, 235, 352] as const;
 const END = 372;
+/** Titik berhenti tiap penanda: di samping bangku/air mancur, dan di depan tengah gerbang. */
+const STOP = [MARK[0] - 14, MARK[1] - 14, MARK[2] + 5] as const;
 const SPEED = 42;
 const GROUND = 150;
 
 const setupGerbang: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const flyers: { word: number; age: number }[] = [];
   const got = new Set<number>();
@@ -91,8 +95,8 @@ const setupGerbang: SceneSetup = (c, canvas, to, opts) => {
       pos = Math.min(END, pos + SPEED * dt);
       step += dt * 2.2;
       MARK.forEach((m, i) => {
-        if (!got.has(i) && open !== i && pos >= m - 14) {
-          pos = Math.max(pos, m - 14);
+        if (!got.has(i) && open !== i && pos >= (STOP[i] ?? m - 14)) {
+          pos = Math.max(pos, STOP[i] ?? m - 14);
           if (!done) arrive(i);
         }
       });
@@ -101,6 +105,7 @@ const setupGerbang: SceneSetup = (c, canvas, to, opts) => {
     const sx = (wx: number) => wx - cam;
 
     // langit, awan, bukit
+    topGerbang(c, t, cam);
     bands(c, ["#7AC8FF", "#A8DCFF", "#D0EEFF", "#F2FAFF"], 0, 124);
     for (let i = 0; i < 4; i += 1) {
       const cx = ((i * 90 - cam * 0.25 + t * 2) % 220) - 30;
@@ -127,7 +132,7 @@ const setupGerbang: SceneSetup = (c, canvas, to, opts) => {
     for (let i = 0; i < 4; i += 1) rrect(c, "#7AA8D8", bx + 10 + i * 30, 84, 16, 26, 8);
     rrect(c, "#5A3A2A", bx + 52, 104, 26, 36, 10);
     // pohon
-    [60, 200, 300].forEach((tx) => {
+    [60, 140, 300].forEach((tx) => {
       const x = sx(tx);
       rrect(c, "#6A4A2A", x - 2, 112, 5, 38, 0);
       rrect(c, "#3A8A4A", x - 15, 88, 31, 31, 15);

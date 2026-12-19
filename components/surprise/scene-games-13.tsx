@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topRumah, topBianglala, topPiknik } from "@/components/surprise/scene-top";
+import { topState, reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
 
@@ -32,6 +33,7 @@ const FLOOR_W = 42;
 const GROUND = 150;
 
 const setupRumah: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   void to;
   const sparks: Spark[] = [];
   const stack: { x: number; col: string }[] = [];
@@ -51,7 +53,7 @@ const setupRumah: SceneSetup = (c, canvas, to, opts) => {
   };
   canvas.addEventListener("pointerdown", down);
 
-  const stop = loop((dt) => {
+  const stop = loop((dt, t) => {
     stepSparks(sparks, dt);
     flash = Math.max(0, flash - dt * 0.8);
     miss = Math.max(0, miss - dt);
@@ -99,6 +101,7 @@ const setupRumah: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // langit, awan, rumput
+    topRumah(c, t);
     bands(c, ["#7AB8F0", "#BFE0FF", "#F0F6FF"], 0, GROUND);
     for (const [x, y] of [[26, 30], [118, 56], [88, 18]] as const) {
       disc(c, "#FFFFFF", x, y, 6);
@@ -192,6 +195,7 @@ const WY = 64;
 const WR = 46;
 
 const setupBianglala: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   void to;
   const sparks: Spark[] = [];
   const boarded = Array.from({ length: N_G }, () => false);
@@ -245,6 +249,7 @@ const setupBianglala: SceneSetup = (c, canvas, to, opts) => {
     cool = Math.max(0, cool - dt);
     rot += dt * (0.55 + count * 0.12) * (finished ? 0.25 : 1);
 
+    topBianglala(c, t);
     bands(c, ["#1A1050", "#6A2A8A", "#FF8AA8"], 0, 150);
     for (let i = 0; i < 24; i += 1) disc(c, "rgba(255,255,255,0.7)", (i * 47 + 5) % W, 4 + ((i * 29) % 60), 0.8);
     disc(c, "#FFF2B0", 140, 22, 7);
@@ -325,6 +330,7 @@ const ITEMS = [{ x: 52, col: "#FFB8D4" }, { x: 80, col: "#FF7A5C" }, { x: 108, c
 const TOTAL_T = 27;
 
 const setupPiknik: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   const have = [true, true, true];
   type Bird = { x: number; y: number; target: number; carry: number; flee: boolean; away: number; vx: number };
@@ -436,6 +442,7 @@ const setupPiknik: SceneSetup = (c, canvas, to, opts) => {
     }
 
     // langit senja dan matahari yang turun
+    topPiknik(c, t);
     bands(c, ["#FF9A7A", "#FFC08A", "#FFE9B0"], 0, 128);
     const sy = 52 + prog * 60;
     glow(c, "#FFF2B0", 120, sy, 40, 0.5);

@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topIjazah } from "@/components/surprise/scene-top";
+import { reportStep, SceneCanvas, W, H, INK, topState, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Gulungan Ijazah (desain wisuda): peti kayu bergembok emas. Ketuk roda angka (atas = naik, bawah = turun) sampai cocok
@@ -73,6 +74,7 @@ function drawMedal(c: CanvasRenderingContext2D, x: number, y: number, k: number)
 }
 
 const setupIjazah: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const CODE = [...opts.current.code].slice(0, 3);
   while (CODE.length < 3) CODE.push(0);
   const wheels = CODE.map((_, i) => ({ v: (i * 3 + 2) % 10, disp: 0 }));
@@ -152,6 +154,7 @@ const setupIjazah: SceneSetup = (c, canvas, to, opts) => {
       const k = 0.5 + 0.5 * Math.sin(t * 2 + i);
       glow(c, "#FFE8A0", (i * 41) % W, (i * 23) % 110, i % 6 === 0 ? 2.6 : 1.4, 0.3 + k * 0.5);
     }
+    topIjazah(c, t, open);
     glow(c, SUN, 80, 100, 70, 0.3 + open * 0.3);
     rrect(c, "#1A2040", 0, 146, W, 12, 0);
     rrect(c, "#2A3260", 0, 146, W, 3, 0);
@@ -191,7 +194,7 @@ const setupIjazah: SceneSetup = (c, canvas, to, opts) => {
     // tutup peti membuka dengan engsel di kiri
     c.save();
     c.translate(30, 96);
-    c.rotate(-open * 1.25);
+    c.rotate(-open * 1.6);
     rrect(c, "#9A5A32", 0, -18, 100, 18, 7);
     rrect(c, SUN, 0, -10, 100, 5, 0);
     c.restore();

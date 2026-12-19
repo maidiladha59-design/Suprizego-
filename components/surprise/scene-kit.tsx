@@ -13,6 +13,8 @@ export const W = 160;
 export const H = 192;
 /** Revision 150: semua game berbingkai 2:3 (160 x 240). Adegan 160 x 192 digeser turun DY px; ruang atas diperpanjang dari tepi atas adegan. */
 export const DY = 48;
+/** Revision 157: game yang menggambar sendiri 48 px atasnya (y -48..0) menyalakan own; extendTop berhenti menimpanya. */
+export const topState = { own: false };
 export const TH = H + DY;
 /** Faktor resolusi internal kanvas: 1 = piksel asli (tidak diperhalus). */
 export const Q = 1;
@@ -605,6 +607,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     if (!canvas || !c) return;
     prepareHd(canvas, c, W, h, undefined, dy);
     pauseState.paused = false;
+    topState.own = false;
     const block = (e: Event) => {
       if (pauseState.paused) e.stopImmediatePropagation();
     };
@@ -618,7 +621,9 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current, h, dy) : () => {};
     // Revision 147: bila ukuran layar baru siap (jendela demo, animasi buka), tajamkan ulang kanvas agar tidak blur
-    const stopExt = native ? () => {} : loop(() => extendTop(canvas, c, dy), false);
+    const stopExt = native ? () => {} : loop(() => {
+          if (!topState.own) extendTop(canvas, c, dy);
+        }, false);
     const ro =
       typeof ResizeObserver === "undefined"
         ? null
@@ -634,6 +639,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     ro?.observe(canvas);
     return () => {
       pauseState.paused = false;
+      topState.own = false;
       canvas.removeEventListener("pointerdown", block);
       canvas.removeEventListener("pointermove", block);
       ro?.disconnect();

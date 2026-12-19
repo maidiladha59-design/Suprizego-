@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topPanggung, topPiala } from "@/components/surprise/scene-top";
+import { reportStep, SceneCanvas, W, INK, topState, bands, burst, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
 
@@ -23,6 +24,7 @@ const LY = 66;
 
 const setupSorot: SceneSetup = (c, canvas, to, opts) => {
   void opts;
+  topState.own = true;
   const sparks: Spark[] = [];
   const lit = Array.from({ length: BANNER.length }, () => 0); // 0..1 tiap huruf
   const done = Array.from({ length: PAIRS.length }, () => false);
@@ -98,6 +100,7 @@ const setupSorot: SceneSetup = (c, canvas, to, opts) => {
     for (const f of fly) f.age += dt;
 
     // langit malam, tirai samping, lantai panggung
+    topPanggung(c, t);
     bands(c, ["#1A0F3A", "#2E1A5C", "#4A2A7A"], 0, 150);
     for (let i = 0; i < 18; i += 1) disc(c, "rgba(255,255,255,0.6)", (i * 47 + 9) % W, 6 + ((i * 29) % 30), 0.8);
     rrect(c, "#7A1F3A", 0, 0, 12, 150, 0);
@@ -140,8 +143,8 @@ const setupSorot: SceneSetup = (c, canvas, to, opts) => {
     const lampX = clamp(sx * 0.6 + 32, 20, 140);
     c.save();
     c.beginPath();
-    c.moveTo(lampX - 3, 4);
-    c.lineTo(lampX + 3, 4);
+    c.moveTo(lampX - 3, -14);
+    c.lineTo(lampX + 3, -14);
     c.lineTo(sx + 16, sy + 8);
     c.lineTo(sx - 16, sy + 8);
     c.closePath();
@@ -149,8 +152,8 @@ const setupSorot: SceneSetup = (c, canvas, to, opts) => {
     c.fill();
     c.restore();
     glow(c, "#FFF2B0", sx, sy, 20, 0.45);
-    rrect(c, "#2A2A4A", lampX - 6, 0, 12, 7, 2);
-    rrect(c, "#FFF2B0", lampX - 3, 5, 6, 2, 1);
+    rrect(c, "#2A2A4A", lampX - 6, -20, 12, 7, 2);
+    rrect(c, "#FFF2B0", lampX - 3, -15, 6, 2, 1);
     // penonton
     for (let i = 0; i < 9; i += 1) {
       const y = 162 + (i % 2) * 3 + Math.max(0, Math.sin(t * 2 + i)) * 1.2;
@@ -216,6 +219,7 @@ const region = (y: number) => (y < 80 ? 0 : y < 100 ? 1 : 2);
 
 const setupPoles: SceneSetup = (c, canvas, to, opts) => {
   void opts;
+  topState.own = true;
   const sparks: Spark[] = [];
   type Cell = { x: number; y: number; dust: number; reg: number };
   const cells: Cell[] = [];
@@ -297,8 +301,9 @@ const setupPoles: SceneSetup = (c, canvas, to, opts) => {
     for (const f of fly) f.age += dt;
 
     // ruang piala: langit ungu ke merah muda, sinar emas, alas
-    bands(c, ["#3A1A6A", "#7A3A9A", "#B05A9A"], 0, 150);
+    bands(c, ["#4A1428", "#7A2A3A", "#B0583E"], 0, 150);
     const shine = done.filter(Boolean).length / 3;
+    topPiala(c, t, shine);
     for (let i = 0; i < 10; i += 1) {
       c.save();
       c.beginPath();
@@ -312,10 +317,10 @@ const setupPoles: SceneSetup = (c, canvas, to, opts) => {
     }
     for (let i = 0; i < 14; i += 1) disc(c, "rgba(255,232,160,0.7)", (i * 53 + 11) % W, 6 + ((i * 31) % 80), 0.8);
     glow(c, "#FFD24A", 80, 70, 70, 0.25 + shine * 0.4);
-    rrect(c, "#4A2060", 0, 148, W, 12, 0);
-    rrect(c, "#6A3080", 0, 148, W, 3, 0);
-    rrect(c, "#8A3A4A", 44, 118, 72, 30, 3);
-    rrect(c, "#B0586A", 44, 118, 72, 5, 2);
+    rrect(c, "#3A1A2A", 0, 148, W, 12, 0);
+    rrect(c, "#5A2A3A", 0, 148, W, 3, 0);
+    rrect(c, "#3A2A5A", 44, 115, 72, 33, 3);
+    rrect(c, "#5A4A82", 44, 115, 72, 5, 2);
 
     // piala emas: gagang, mangkuk, tangkai, alas
     rrect(c, "#E8A020", 42, 36, 8, 30, 4);
@@ -327,7 +332,7 @@ const setupPoles: SceneSetup = (c, canvas, to, opts) => {
       rrect(c, y < 36 ? "#FFE680" : "#FFD24A", CX - half, y, half * 2, 2.4, 0);
     }
     rrect(c, "#FFF2B0", CX - 26, 30, 7, 30, 3);
-    rrect(c, "#E8A020", CX - 6, 78, 12, 20, 0);
+    rrect(c, "#E8A020", CX - 6, 78, 12, 24, 0);
     rrect(c, "#FFD24A", CX - 24, 100, 48, 16, 3);
     rrect(c, "#E8A020", CX - 24, 110, 48, 6, 3);
     rrect(c, "#E5487D", CX - 5, 44, 10, 9, 3);

@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, H, INK, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topPerpus } from "@/components/surprise/scene-top";
+import { reportStep, SceneCanvas, W, H, INK, topState, bands, burst, drawSparks, glow, label, loop, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /**
  * Perpustakaan Terakhir (desain wisuda): cari tiga buku berpita hati di rak yang penuh buku.
@@ -47,6 +48,7 @@ function buildShelf(): Book[] {
 }
 
 const setupBuku: SceneSetup = (c, canvas, to, opts) => {
+  topState.own = true;
   const books = buildShelf();
   const sparks: Spark[] = [];
   const found = new Set<number>();
@@ -152,11 +154,12 @@ const setupBuku: SceneSetup = (c, canvas, to, opts) => {
       const my = m.y + Math.sin(t * 0.9 + m.x) * 4;
       rrect(c, "rgba(255,230,170,0.55)", mx, my, 1.4, 1.4, 0.7);
     }
+    topPerpus(c, t);
     drawSparks(c, sparks);
 
     // meja kata di bawah
-    rrect(c, "#6A4228", 4, 156, W - 8, 32, 5);
-    rrect(c, "#8A5A38", 4, 156, W - 8, 4, 3);
+    rrect(c, "#24543A", 4, 156, W - 8, 32, 5);
+    rrect(c, "#C8A04A", 4, 156, W - 8, 4, 3);
     WORDS.forEach((w, i) => {
       const got = found.has(i) && !flyers.some((f) => f.word === i && f.age < 0.8);
       rrect(c, got ? (SLOT[i] ?? SUN) : "#3B3050", 9 + i * 49, 164, 46, 20, 4);

@@ -2,7 +2,8 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { reportStep, SceneCanvas, W, INK, bands, burst, cloudAt, ridge, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topMangkuk, topBeruang, topPayung, topPerahu } from "@/components/surprise/scene-top";
+import { topState, reportStep, SceneCanvas, W, INK, bands, burst, cloudAt, ridge, disc, drawSparks, glow, label, loop, rrect, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { board, CELLC } from "@/components/surprise/scene-games-13";
 
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -155,6 +156,8 @@ const mangkuk = setupPasang({
   tol: 13,
   hint: "Seret kepingan ke mangkuk yang pecah",
   back: (c, t) => {
+    topState.own = true;
+    topMangkuk(c, t);
     bands(c, ["#3A2418", "#5A3A26", "#7A5236"], 0, 150);
     for (let i = 0; i < 10; i += 1) rrect(c, "rgba(0,0,0,0.12)", i * 17, 0, 2, 150, 0);
     glow(c, "#FFD98A", 80, 70, 70, 0.25 + 0.05 * Math.sin(t * 2));
@@ -207,6 +210,8 @@ const beruang = setupPasang({
   tol: 11,
   hint: "Seret tambalan ke lubang yang bentuknya sama",
   back: (c, t) => {
+    topState.own = true;
+    topBeruang(c, t);
     bands(c, ["#FFE9F2", "#FFD0E4", "#FFB8D4"], 0, 125);
     for (let i = 0; i < 9; i += 1) disc(c, "rgba(255,255,255,0.5)", (i * 41 + 12) % W, 8 + ((i * 23) % 100), 2 + (i % 3));
     rrect(c, "#C27A8A", 0, 118, W, 50, 0);
@@ -389,6 +394,8 @@ const perahu = setupBertahan({
     const s = perahuState;
     const SX = 112;
     // langit senja berlapis dan matahari
+    topState.own = true;
+    topPerahu(c, t);
     bands(c, ["#2B3A8C", "#7C5AB0", "#F2788E", "#FFB27A", "#FFE2A8"], 0, HOR + 1);
     for (let i = 0; i < 18; i += 1) disc(c, "#FFFFFF", hash(i + 60) * W, hash(i + 70) * 26, 0.6);
     glow(c, "#FFE9A8", SX, 54, 34, 0.5);
@@ -562,6 +569,8 @@ const payung = setupBertahan({
   },
   draw: (c, t, prog) => {
     const s = payungState;
+    topState.own = true;
+    topPayung(c, t);
     bands(c, ["#5A6A8A", "#7A8AAA", "#A8B4CC"], 0, 150);
     for (let i = 0; i < 4; i += 1) disc(c, "#6A7894", 20 + i * 44, 14 + (i % 2) * 8, 16);
     for (let i = 0; i < 10; i += 1) rrect(c, "#4A5A78", i * 17 + 4, 100 + ((i * 7) % 18), 10, 50, 0);

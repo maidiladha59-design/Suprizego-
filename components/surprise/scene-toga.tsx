@@ -3,7 +3,8 @@
 import { useMemo, useRef } from "react";
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { INK, W, H, bands, burst, disc, drawSparks, label, loop, rect, reportStep, SceneCanvas, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { topToga } from "@/components/surprise/scene-top";
+import { INK, W, H, topState, bands, burst, disc, drawSparks, label, loop, rect, reportStep, SceneCanvas, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { chibi } from "@/components/surprise/scene-chibi";
 
 /**
@@ -123,6 +124,7 @@ function curtainHalf(c: Ctx, x0: number, x1: number, left: boolean) {
 }
 
 export const makeToga = (t: (text: string) => string): SceneSetup => (c, canvas, to, opts) => {
+  topState.own = true;
   const sparks: Spark[] = [];
   let phase: "curtain" | "walk" | "screen" | "end" = "curtain";
   let open = 0;
@@ -239,6 +241,7 @@ export const makeToga = (t: (text: string) => string): SceneSetup => (c, canvas,
 
     // ── gambar ──
     c.drawImage(ceremonyStage(), 0, 0);
+    topToga(c, t);
     // sorotan ke tanda berikutnya
     if (phase === "walk" || phase === "screen") {
       const bx = phase === "screen" ? MARKS[2] : beamX;
