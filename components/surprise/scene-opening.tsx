@@ -46,6 +46,10 @@ const CFG: Record<OpeningKind, Cfg> = {
   kembar: { g: "tap", fx: "shake", prompt: "Ketuk 3 kali untuk membalik kartu", sky: ["#1f1a4a", "#3a2e82", "#6b58c8"], floor: "#150f33", icon: ICONS.kembar! },
   harta: { g: "lever", fx: "lift", prompt: "Dorong tuas ke atas untuk membuka peti", sky: ["#3a2410", "#7a4a1e", "#c88a3a"], floor: "#24140a", icon: ICONS.harta! },
   bintang: { g: "hold", fx: "grow", prompt: "Tahan layar untuk mengumpulkan cahaya", sky: ["#070a24", "#101444", "#2a2f8a"], floor: "#060820", icon: ICONS.bintang! },
+  kado: { g: "tap", fx: "shake", prompt: "Ketuk 3 kali untuk mengguncang kado", sky: ["#7a3a50", "#c8705a", "#ffb08a"], floor: "#5a2a2a", icon: ICONS.pinata! },
+  ijazah: { g: "slide", fx: "slide", prompt: "Geser untuk membuka peti", sky: ["#1a2a5a", "#2a3a8a", "#5a6ac0"], floor: "#1a2040", icon: ICONS.harta! },
+  gerbang: { g: "hold", fx: "lift", prompt: "Tahan layar untuk berjalan", sky: ["#4aa8e8", "#8fd0f4", "#d8f2ff"], floor: "#2f8f4e", icon: ICONS.petualangan! },
+  buku: { g: "lever", fx: "lift", prompt: "Dorong tuas ke atas", sky: ["#3a2410", "#7a4a1e", "#c88a3a"], floor: "#24140a", icon: ICONS.harta! },
   balon: { g: "hold", fx: "grow", prompt: "Tahan layar untuk meniup balon", sky: ["#0e2a5a", "#2a58a8", "#7ab8e8"], floor: "#0a1c3c", icon: ICONS.balon! },
   roket: { g: "lever", fx: "lift", prompt: "Dorong tuas ke atas", sky: ["#070a24", "#101444", "#2a2f8a"], floor: "#060820", icon: ICONS.bintang! },
 };

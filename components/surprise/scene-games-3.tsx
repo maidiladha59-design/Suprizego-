@@ -53,9 +53,26 @@ const HEART: { x: number; y: number }[] = [
   { x: 54, y: 38 },
 ];
 
+/** Delapan titik berbentuk piala, searah jarum jam dari bibir kiri. */
+const CUP: { x: number; y: number }[] = [
+  { x: 34, y: 42 },
+  { x: 126, y: 42 },
+  { x: 116, y: 82 },
+  { x: 92, y: 100 },
+  { x: 108, y: 132 },
+  { x: 52, y: 132 },
+  { x: 68, y: 100 },
+  { x: 44, y: 82 },
+];
+const CUP_WORDS = ["Setiap", "begadang", "dan", "revisi", "kini", "jadi", "piala", "untukmu"];
+
 type Float = { text: string; x: number; y: number; life: number };
 
 const setupBintang: SceneSetup = (c, canvas, to, opts) => {
+  // Piala Juara (wisuda) menyambung bintang jadi bentuk piala; desain lain tetap berbentuk hati.
+  const cup = opts.current.theme.setting === "piala";
+  const SHAPE = cup ? CUP : HEART;
+  const WORDS_NOW = cup ? CUP_WORDS : STAR_WORDS;
   const sparks: Spark[] = [];
   const floats: Float[] = [];
   const shooting: { x: number; y: number; life: number }[] = [];
@@ -68,27 +85,27 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
   const down = (e: PointerEvent) => {
     if (done) return;
     const p = to(e);
-    const hit = HEART.findIndex((s) => Math.hypot(s.x - p.x, s.y - p.y) < 13);
+    const hit = SHAPE.findIndex((s) => Math.hypot(s.x - p.x, s.y - p.y) < 13);
     if (hit < 0) return;
     if (hit !== next) {
       shake = 0.35;
       sfx("oops");
       return;
     }
-    const star = HEART[hit];
+    const star = SHAPE[hit];
     if (!star) return;
     sfx("plink");
     burst(sparks, star.x, star.y, [SUN, "#FFFFFF", opts.current.theme.color], 14, 40, 110);
-    floats.push({ text: STAR_WORDS[hit] ?? "", x: star.x, y: star.y - 14, life: 1.6 });
+    floats.push({ text: WORDS_NOW[hit] ?? "", x: star.x, y: star.y - 14, life: 1.6 });
     next += 1;
-    if (next >= HEART.length) {
+    if (next >= SHAPE.length) {
       done = true;
       sfx("cheer");
       burst(sparks, 80, 84, [SUN, "#FF8FB8", "#FFFFFF"], 40, 60, 160);
       timer = window.setTimeout(() => opts.current.onWin(), 1600);
     } else {
       sfx("ting");
-      reportStep(next, HEART.length);
+      reportStep(next, SHAPE.length);
     }
   };
   canvas.addEventListener("pointerdown", down);
@@ -132,16 +149,16 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
     // Garis rasi
     c.lineJoin = "round";
     c.lineCap = "round";
-    const lit = HEART.slice(0, next);
+    const lit = SHAPE.slice(0, next);
     if (done) {
       c.beginPath();
-      HEART.forEach((s, i) => (i === 0 ? c.moveTo(s.x, s.y) : c.lineTo(s.x, s.y)));
+      SHAPE.forEach((s, i) => (i === 0 ? c.moveTo(s.x, s.y) : c.lineTo(s.x, s.y)));
       c.closePath();
       c.fillStyle = "rgba(255,143,184,0.5)";
       c.fill();
     }
     if (lit.length > 1 || done) {
-      const pts = done ? [...lit, HEART[0] as { x: number; y: number }] : lit;
+      const pts = done ? [...lit, SHAPE[0] as { x: number; y: number }] : lit;
       for (const [w, a, col] of [[5, 0.18, SUN], [2.2, 0.95, "#FFF1A8"]] as const) {
         c.globalAlpha = a;
         c.strokeStyle = col;
@@ -153,7 +170,7 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
       c.globalAlpha = 1;
     }
     // Bintang
-    HEART.forEach((s, i) => {
+    SHAPE.forEach((s, i) => {
       const on = i < next;
       const isNext = i === next && !done;
       const pulse = isNext ? 1 + Math.sin(t * 6) * 0.12 : 1;
@@ -188,8 +205,8 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
     label(c, sentence || "Ketuk bintang bernomor 1", 80, 176, sentence ? "#FFF1A8" : "#9FB4E8", 8);
 
     // Penghitung
-    rrect(c, "rgba(11,10,34,0.72)", 4, 4, HEART.length * 9 + 6, 12, 4);
-    for (let i = 0; i < HEART.length; i += 1) {
+    rrect(c, "rgba(11,10,34,0.72)", 4, 4, SHAPE.length * 9 + 6, 12, 4);
+    for (let i = 0; i < SHAPE.length; i += 1) {
       starPath(c, 10 + i * 9, 10, 3.6, 1.6);
       c.fillStyle = i < next ? SUN : "#4A4A7A";
       c.fill();

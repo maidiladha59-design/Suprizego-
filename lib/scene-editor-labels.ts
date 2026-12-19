@@ -17,6 +17,10 @@ const LABELS: Record<SceneKind, Labels> = {
   harta: { heading: "Kata di harta galian", hint: "Tiap harta yang digali penerima membawa satu kata darimu.", unit: "Harta" },
   toga: { heading: "Kata di tiap sorotan", hint: "Wisudawan berjalan ke tanda sorotan lalu meja hakim. Tiap sorotan memunculkan kata.", unit: "Sorotan" },
   bintang: { heading: "Kata dari tiap bintang", hint: "Bintang disambung berurutan, tiap bintang memunculkan satu kata.", unit: "Bintang" },
+  kado: { heading: "Doa di kado berpita emas", hint: "Tiap kado berpita emas yang dibuka penerima memunculkan satu kata darimu.", unit: "Kado" },
+  ijazah: { heading: "Kata di isi peti ijazah", hint: "Gulungan ijazah, topi toga, dan medali masing-masing memunculkan satu kata darimu.", unit: "", fixed: ["Kata di gulungan ijazah", "Kata di topi toga", "Kata di medali"] },
+  gerbang: { heading: "Kata di taman kampus", hint: "Di bangku, air mancur, dan gerbang kampus muncul satu kata darimu.", unit: "Titik taman" },
+  buku: { heading: "Kata di buku kenangan", hint: "Tiap buku berpita hati yang ditemukan membuka satu kata darimu.", unit: "Buku" },
   balon: { heading: "Kata di balon rahasia", hint: "Tiap balon yang pecah membuka satu kata rahasia.", unit: "Balon" },
   roket: { heading: "Kata di tiap planet", hint: "Tiap roket mendarat di planet, satu kata darimu muncul.", unit: "Planet" },
 };

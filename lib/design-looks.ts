@@ -14,6 +14,9 @@ const LOOKS: Record<string, DesignLook> = {
   "pengakuan:harta": { setting: "kotak-pos", scene: "kota", night: true },
   "pengakuan:bintang": { setting: "atap", scene: "kota", night: true },
   "pengakuan:balon": { setting: "halte", scene: "taman" },
+  // Wisuda
+  "wisuda:balon": { setting: "panggung", scene: "kampus", night: true },
+  "wisuda:bintang": { setting: "piala", scene: "kampus", night: true },
 };
 
 export function designLook(moment: string, specialDay: string | null | undefined, kind?: string | null): DesignLook | null {

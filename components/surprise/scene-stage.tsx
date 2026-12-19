@@ -14,12 +14,16 @@ import { PinataGame as Pinata } from "@/components/surprise/scene-pinata";
 import { Harta, Kembar, Labirin, Tangkap } from "@/components/surprise/scene-games-2";
 import { Balon, Bintang } from "@/components/surprise/scene-games-3";
 import { Roket } from "@/components/surprise/scene-games-4";
+import { Buku } from "@/components/surprise/scene-games-5";
+import { Gerbang } from "@/components/surprise/scene-games-6";
+import { Ijazah } from "@/components/surprise/scene-games-7";
+import { Kado } from "@/components/surprise/scene-games-8";
 
 /**
  * Bingkai penuh untuk game adegan. Alur: pembuka khas game -> main game (kata impian muncul tiap tahap selesai) -> langsung lanjut
  * ke halaman berikutnya (foto kenangan) tanpa amplop atau deretan catatan. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
-const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket };
+const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket, buku: Buku, gerbang: Gerbang, ijazah: Ijazah, kado: Kado };
 const PLUM = "#2A1B3D";
 
 type Phase = "intro" | "play";
@@ -43,7 +47,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   const theme = pixelTheme(moment, specialDay ?? null, kind);
   const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
   const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
-  const [phase, setPhase] = useState<Phase>(kind === "roket" || kind === "toga" ? "play" : "intro");
+  const [phase, setPhase] = useState<Phase>(kind === "roket" || kind === "toga" || kind === "buku" || kind === "gerbang" || kind === "ijazah" || kind === "kado" ? "play" : "intro");
   const [open, setOpen] = useState<number | null>(null);
   const [muted, setMutedState] = useState(false);
   const [drops, setDrops] = useState(0);

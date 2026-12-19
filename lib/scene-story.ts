@@ -1,7 +1,7 @@
 import type { MomentId } from "./moments";
 
 /** Alur cerita tiap game adegan: judul, petunjuk, maskot, dan catatan bawaan. Tiap momen punya versinya sendiri. */
-export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket";
+export type SceneKind = "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "labirin" | "tangkap" | "kembar" | "harta" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado";
 export type Pet = "cat" | "dog" | "bunny";
 
 export type SceneStory = {
@@ -182,6 +182,62 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
       "Pesan terakhirnya menunggumu setelah ini.",
     ],
   },
+  kado: {
+    title: ["KADO", "BERTUMPUK"],
+    hint: "Ketuk kado di tumpukan. Cari tiga yang berpita emas, tiap kado menyimpan satu kata.",
+    pet: "bunny",
+    noteLabel: "Pesan",
+    back: "Simpan di meja",
+    shelf: "Ketuk pesan yang terselip di kado.",
+    notes: [
+      "{n}, tiga kado berpita emasnya ketemu. Isinya kusiapkan dari jauh hari.",
+      "Aku tidak tahu kado mana yang paling kamu suka, jadi kubungkus semua doaku.",
+      "Semoga tahun ini penuh hal baik, sebanyak tumpukan kado ini.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  ijazah: {
+    title: ["GULUNGAN", "IJAZAH"],
+    hint: "Ketuk roda angka sampai cocok dengan kode di kertas. Lalu ketuk gulungan, topi, dan medali di dalam peti.",
+    pet: "cat",
+    noteLabel: "Pesan",
+    back: "Simpan di peti",
+    shelf: "Ketuk pesan yang terselip di peti.",
+    notes: [
+      "{n}, petinya terbuka. Isinya kusimpan khusus untukmu.",
+      "Ada hal yang selama ini kukunci rapat, dan kamu yang memegang kodenya.",
+      "Terima kasih sudah sabar memutar angkanya sampai sini.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  gerbang: {
+    title: ["GERBANG", "KAMPUS"],
+    hint: "Tahan layar untuk berjalan. Di bangku dan air mancur berhenti sebentar, lalu lanjut sampai gerbang.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di meja",
+    shelf: "Ketuk pesan yang terselip di taman.",
+    notes: [
+      "{n}, kamu sampai di gerbang. Aku menunggu di sini sejak tadi.",
+      "Taman ini menyimpan banyak langkah kita yang tidak pernah kuceritakan.",
+      "Apa pun yang ada di balik gerbang, aku mau tetap berjalan di sampingmu.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
+  buku: {
+    title: ["PERPUS", "TERAKHIR"],
+    hint: "Ketuk buku berpita hati di rak. Tiap buku yang benar menyimpan satu kata kenangan.",
+    pet: "dog",
+    noteLabel: "Pesan",
+    back: "Simpan di meja",
+    shelf: "Ketuk pesan yang terselip di buku.",
+    notes: [
+      "{n}, kamu menemukan ketiga bukunya. Ada kenangan yang kusimpan di sana.",
+      "Di rak ini aku pernah diam-diam melihatmu belajar sampai larut.",
+      "Tiap halaman yang kamu baca bikin aku makin kagum.",
+      "Pesan terakhirnya menunggumu setelah ini.",
+    ],
+  },
 };
 
 export const SCENE_KIND_IDS = Object.keys(SCENE_STORY) as SceneKind[];
@@ -201,6 +257,70 @@ type Override = Partial<SceneStory>;
 
 /** Versi cerita per momen untuk game yang dipakai beberapa momen. Pengakuan memakai cerita dasar di atas. */
 const MOMENT_STORY: Partial<Record<SceneKind, Partial<Record<MomentId, Override>>>> = {
+  kado: {
+    "ulang-tahun": {
+      title: ["KADO", "BERTUMPUK"],
+      hint: "Ketuk kado di tumpukan. Cari tiga yang berpita emas, tiap kado menyimpan satu doa ulang tahun.",
+      pet: "bunny",
+      noteLabel: "Doa",
+      back: "Simpan di meja",
+      shelf: "Ketuk doa yang terselip di kado.",
+      notes: [
+        "Selamat ulang tahun, {n}! Tiga kado berpita emasnya sudah kamu buka.",
+        "Semoga sehat, bahagia, dan sukses menemanimu sepanjang tahun ini.",
+        "Kadonya belum habis, masih ada kejutan sesudah ini.",
+        "Sekarang waktunya tiup lilin.",
+      ],
+    },
+  },
+  ijazah: {
+    wisuda: {
+      title: ["GULUNGAN", "IJAZAH"],
+      hint: "Ketuk roda angka sampai cocok dengan kode angkatan di kertas. Lalu ketuk gulungan ijazah, topi toga, dan medali di dalam peti.",
+      pet: "cat",
+      noteLabel: "Kenangan",
+      back: "Simpan di peti",
+      shelf: "Ketuk kenangan yang terselip di peti.",
+      notes: [
+        "Selamat, {n}! Peti ijazahmu terbuka dan isinya semua hasil kerja kerasmu.",
+        "Gulungan ini bukti tiap begadang, tiap revisi, dan tiap doa yang tidak putus.",
+        "Topi dan medalinya kecil, tapi bangga kami besar sekali.",
+        "Sekarang bab baru menunggu.",
+      ],
+    },
+  },
+  gerbang: {
+    wisuda: {
+      title: ["GERBANG", "KAMPUS"],
+      hint: "Tahan layar untuk berjalan menyusuri taman kampus. Di bangku dan air mancur berhenti sebentar, lalu lanjut sampai gerbang terakhir.",
+      pet: "dog",
+      noteLabel: "Kenangan",
+      back: "Simpan di meja",
+      shelf: "Ketuk kenangan yang terselip di taman.",
+      notes: [
+        "Selamat, {n}! Kamu akhirnya melewati gerbang kampus untuk yang terakhir kali sebagai mahasiswa.",
+        "Bangku, air mancur, dan lorong-lorong ini sudah jadi saksi perjuanganmu.",
+        "Gerbangnya tertutup di belakang, tapi jalan di depanmu terbuka lebar.",
+        "Sekarang bab baru menunggu.",
+      ],
+    },
+  },
+  buku: {
+    wisuda: {
+      title: ["PERPUS", "TERAKHIR"],
+      hint: "Ketuk buku berpita hati di rak. Tiap buku yang benar menyimpan satu kata kenangan kuliah.",
+      pet: "dog",
+      noteLabel: "Kenangan",
+      back: "Simpan di meja",
+      shelf: "Ketuk kenangan yang terselip di buku.",
+      notes: [
+        "Selamat, {n}! Ketiga bukunya ketemu: begadang, revisi, dan akhirnya lulus.",
+        "Di rak ini kamu pernah menghabiskan banyak malam. Semuanya terbayar hari ini.",
+        "Perpustakaan ini boleh sepi, tapi ceritamu akan terus dibaca.",
+        "Sekarang bab baru menunggu."
+      ],
+    },
+  },
   roket: {
     wisuda: {
       title: ["ROKET", "CITA-CITA"],

@@ -1,5 +1,5 @@
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { W, disc, glow, rect, rrect, vgrad, type Ctx } from "@/components/surprise/scene-kit";
+import { W, disc, glow, label, rect, rrect, vgrad, type Ctx } from "@/components/surprise/scene-kit";
 
 /**
  * Latar gambar per desain galeri (lib/design-looks.ts memilih `theme.setting`).
@@ -132,11 +132,57 @@ function halte(c: Ctx, t: number, h: number) {
   for (let i = 0; i < 4; i += 1) disc(c, "#241A3C", 96 + i * 13, h + 1, 7 + hash(i) * 3);
 }
 
+/** Panggung Selamat (wisuda): tirai ungu, tiga lampu sorot, spanduk SELAMAT!, mimbar kecil di kanan. */
+function panggung(c: Ctx, t: number, h: number) {
+  vgrad(c, "#1A0F3A", "#6A2A6A", 0, 0, W, h);
+  [28, 80, 132].forEach((x, i) => {
+    const a = 0.1 + Math.sin(t * 1.5 + i * 2) * 0.03;
+    c.fillStyle = `rgba(255,242,176,${a})`;
+    c.beginPath();
+    c.moveTo(x - 4, 0);
+    c.lineTo(x + 4, 0);
+    c.lineTo(x + (1 - i) * 30 + 16, h);
+    c.lineTo(x + (1 - i) * 30 - 16, h);
+    c.closePath();
+    c.fill();
+    rrect(c, "#2A2A4A", x - 7, 0, 14, 6, 2);
+    glow(c, "#FFF2B0", x, 9, 10, 0.55);
+  });
+  rrect(c, "#6A2A5A", 0, 0, 12, h, 0);
+  rrect(c, "#6A2A5A", W - 12, 0, 12, h, 0);
+  rrect(c, "#8A3A74", 8, 0, 4, h, 0);
+  rrect(c, "#8A3A74", W - 12, 0, 4, h, 0);
+  rrect(c, "#4A1A4A", 34, 16, 92, 16, 4);
+  label(c, "SELAMAT!", 80, 28, "#FFE08A", 9);
+  rrect(c, "#A8683A", 124, h - 24, 22, 24, 1);
+  disc(c, "#FFD24A", 135, h - 13, 4);
+}
+
+/** Piala Juara (wisuda): langit ungu ke merah muda, sinar emas dari tengah, alas piala. */
+function piala(c: Ctx, t: number, h: number) {
+  vgrad(c, "#3A1A6A", "#C0507A", 0, 0, W, h);
+  for (let i = 0; i < 12; i += 1) {
+    const x0 = i * 26 - 6;
+    c.fillStyle = `rgba(255,232,160,${0.08 + Math.sin(t * 1.2 + i) * 0.02})`;
+    c.beginPath();
+    c.moveTo(80, 90);
+    c.lineTo(x0 - 6, -10);
+    c.lineTo(x0 + 6, -10);
+    c.closePath();
+    c.fill();
+  }
+  glow(c, "#FFD24A", 80, 90, 70, 0.4);
+  rrect(c, "#8A3A4A", 36, h - 4, 88, 22, 3);
+  rrect(c, "#B0586A", 36, h - 4, 88, 4, 2);
+}
+
 const SETTINGS: Record<string, (c: Ctx, t: number, h: number) => void> = {
   jendela,
   "kotak-pos": kotakPos,
   atap,
   halte,
+  panggung,
+  piala,
 };
 
 /** Menggambar latar desain; true bila latar umum tema perlu dilewati. */

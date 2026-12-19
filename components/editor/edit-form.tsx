@@ -97,7 +97,7 @@ export function EditForm({ page, token }: { page: EditablePage; token: string })
           <span className={labelClass}>Namamu</span>
           <input className={inputClass} value={values.senderName} maxLength={40} onChange={(e) => set("senderName", e.target.value)} />
         </label>
-        {values.opener === "kunci" ? (
+        {values.opener === "kunci" || values.opener === "ijazah" ? (
           <label className="mt-3 block">
             <span className={labelClass}>Kode brankas (3 angka, kosong = 143)</span>
             <input className={inputClass} inputMode="numeric" maxLength={3} value={values.vaultCode} onChange={(e) => set("vaultCode", e.target.value.replace(/\D/g, "").slice(0, 3))} />

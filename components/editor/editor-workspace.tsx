@@ -643,7 +643,7 @@ export function EditorWorkspace({
         motif: normalizeMotif(draft.motif),
         envelopeColor: normalizeEnvelopeColor(draft.envelopeColor),
         opener: normalizeOpener(draft.opener),
-        vaultCode: normalizeOpener(draft.opener) === "kunci" ? normalizeVaultCode(draft.vc) : null,
+        vaultCode: normalizeOpener(draft.opener) === "kunci" || normalizeOpener(draft.opener) === "ijazah" ? normalizeVaultCode(draft.vc) : null,
         anonymous: draft.anon === true,
         specialDay: draft.specialDay,
         planId: plan.id,
@@ -1052,7 +1052,7 @@ export function EditorWorkspace({
               </div>
             </div>
 
-            {normalizeOpener(draft.opener) === "kunci" ? (
+            {normalizeOpener(draft.opener) === "kunci" || normalizeOpener(draft.opener) === "ijazah" ? (
               <div className={`${labelClass} mt-4 block${only(2)}`}>
                 Kode brankas (opsional)
                 <div className="mt-1 flex items-center gap-3">
