@@ -2,17 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { gridLoops } from "@/lib/smooth-grid";
-import { vectorOfRows } from "@/lib/vector-icons";
 
 /**
- * Perkakas bersama game adegan penuh. Kanvas logis 160 x 192, digambar HD (4x) dan halus:
- * lingkaran asli, tepi berpinggir membulat, langit bergradasi, tanpa kotak piksel.
+ * Perkakas bersama game adegan penuh. Kanvas logis 160 x 192 digambar apa adanya (1 sel = 1 piksel nyata)
+ * lalu diperbesar tanpa penghalusan, sehingga seluruh game tampil bergaya piksel 8-bit.
  */
 export const W = 160;
 export const H = 192;
-/** Faktor resolusi internal kanvas (640 x 768). */
-export const Q = 4;
+/** Faktor resolusi internal kanvas: 1 = piksel asli (tidak diperhalus). */
+export const Q = 1;
 /** Warna tinta yang sama dengan thumbnail galeri. */
 export const INK = "#1b1226";
 
@@ -21,15 +19,15 @@ export type Pt = { x: number; y: number };
 export type SceneOpts = { current: { onWin: () => void; theme: PixelTheme; code: readonly number[] } };
 export type SceneSetup = (c: Ctx, canvas: HTMLCanvasElement, to: (e: PointerEvent) => Pt, opts: SceneOpts) => () => void;
 
-/** Menyiapkan kanvas beresolusi tinggi: ukuran internal Q kali, koordinat tetap W x H. */
+/** Menyiapkan kanvas piksel: ukuran internal = ukuran logis, diperbesar tanpa penghalusan. */
 export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q = Q) {
   canvas.width = w * q;
   canvas.height = h * q;
+  canvas.style.imageRendering = "pixelated";
   c.setTransform(q, 0, 0, q, 0, 0);
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = "high";
+  c.imageSmoothingEnabled = false;
   c.lineJoin = "round";
-  c.lineCap = "round";
+  c.lineCap = "butt";
 }
 
 let fontCache = "";
@@ -43,7 +41,6 @@ export function displayFont(size: number) {
 }
 
 const tint = (color: string) => (color === "#111111" || color === "#111" ? INK : color);
-const snap = (v: number) => Math.round(v * Q) / Q;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function luma(color: string) {
@@ -51,204 +48,198 @@ function luma(color: string) {
   return 0.299 * parseInt(color.slice(1, 3), 16) + 0.587 * parseInt(color.slice(3, 5), 16) + 0.114 * parseInt(color.slice(5, 7), 16);
 }
 
-/** Persegi panjang halus: yang kecil dibulatkan sudutnya, yang besar dirapatkan ke kisi HD agar tanpa garis sambungan. */
-export function rect(c: Ctx, color: string, x: number, y: number, w: number, h: number) {
-  if (w <= 0 || h <= 0) return;
-  c.fillStyle = tint(color);
-  const x0 = snap(x);
-  const y0 = snap(y);
-  const x1 = snap(x + w);
-  const y1 = snap(y + h);
-  const rw = Math.max(x1 - x0, 1 / Q);
-  const rh = Math.max(y1 - y0, 1 / Q);
-  if (rw <= 8 && rh <= 8) {
-    c.beginPath();
-    c.roundRect(x0, y0, rw, rh, Math.min(rw, rh) * 0.34);
-    c.fill();
-  } else {
-    c.fillRect(x0, y0, rw, rh);
+function mix(a: string, b: string, t: number) {
+  const ch = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+  const out = [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t));
+  return `rgb(${out[0]},${out[1]},${out[2]})`;
+}
+
+/** Warna di posisi t (0..1) pada deretan warna heksa. */
+function sample(stops: readonly string[], t: number) {
+  if (stops.length === 1) return stops[0] as string;
+  const pos = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
+  const i = Math.min(Math.floor(pos), stops.length - 2);
+  return mix(stops[i] as string, stops[i + 1] as string, pos - i);
+}
+
+/** Lingkaran bertepi kotak-kotak (garis demi garis, tanpa anti-alias). */
+function fillCircle(c: Ctx, cx: number, cy: number, r: number) {
+  const x = Math.round(cx);
+  const y = Math.round(cy);
+  if (r < 1) {
+    c.fillRect(x, y, 1, 1);
+    return;
+  }
+  const n = Math.ceil(r);
+  for (let dy = -n; dy <= n; dy += 1) {
+    const w2 = r * r - dy * dy;
+    if (w2 < 0) continue;
+    const half = Math.round(Math.sqrt(w2));
+    c.fillRect(x - half, y + dy, half * 2 + 1, 1);
   }
 }
 
-/** Persegi panjang sudut membulat (anti-alias halus). */
+/** Elips bertepi kotak-kotak. */
+function fillEllipse(c: Ctx, cx: number, cy: number, rx: number, ry: number) {
+  const x = Math.round(cx);
+  const y = Math.round(cy);
+  if (rx < 1 || ry < 1) {
+    c.fillRect(x, y, Math.max(1, Math.round(rx * 2)), 1);
+    return;
+  }
+  const n = Math.ceil(ry);
+  for (let dy = -n; dy <= n; dy += 1) {
+    const k = 1 - (dy * dy) / (ry * ry);
+    if (k < 0) continue;
+    const half = Math.round(rx * Math.sqrt(k));
+    c.fillRect(x - half, y + dy, half * 2 + 1, 1);
+  }
+}
+
+/** Persegi panjang tajam di kisi piksel. */
+export function rect(c: Ctx, color: string, x: number, y: number, w: number, h: number) {
+  if (w <= 0 || h <= 0) return;
+  c.fillStyle = tint(color);
+  const x0 = Math.round(x);
+  const y0 = Math.round(y);
+  c.fillRect(x0, y0, Math.max(Math.round(x + w) - x0, 1), Math.max(Math.round(y + h) - y0, 1));
+}
+
+/** Persegi panjang dengan sudut dipotong satu atau dua piksel (gaya 8-bit). */
 export function rrect(c: Ctx, color: string, x: number, y: number, w: number, h: number, r = 3) {
+  const x0 = Math.round(x);
+  const y0 = Math.round(y);
+  const rw = Math.round(x + w) - x0;
+  const rh = Math.round(y + h) - y0;
+  if (rw <= 0 || rh <= 0) return;
   c.fillStyle = color;
-  c.beginPath();
-  c.roundRect(x, y, w, h, r);
-  c.fill();
+  const n = Math.min(r >= 6 ? 2 : r >= 2 ? 1 : 0, Math.floor(Math.min(rw, rh) / 2));
+  if (n === 0) {
+    c.fillRect(x0, y0, rw, rh);
+    return;
+  }
+  c.fillRect(x0 + n, y0, rw - n * 2, rh);
+  c.fillRect(x0, y0 + n, rw, rh - n * 2);
 }
 
-/** Isi persegi dengan gradasi vertikal dari atas ke bawah. */
+/** Gradasi bertingkat (pita warna) dari atas ke bawah, tanpa halus. */
+function stepped(c: Ctx, stops: readonly string[], x: number, y: number, w: number, h: number) {
+  const list = stops.map(tint);
+  if (list.length === 0) return;
+  if (!list.every((s) => HEX.test(s))) {
+    c.fillStyle = list[0] as string;
+    c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    return;
+  }
+  const n = Math.max(2, Math.min(12, Math.round(h / 9)));
+  for (let i = 0; i < n; i += 1) {
+    const y0 = Math.round(y + (h * i) / n);
+    const y1 = Math.round(y + (h * (i + 1)) / n);
+    c.fillStyle = sample(list, n === 1 ? 0 : i / (n - 1));
+    c.fillRect(Math.round(x), y0, Math.round(w), Math.max(1, y1 - y0));
+  }
+}
+
+/** Isi persegi dengan pita warna dari atas ke bawah. */
 export function vgrad(c: Ctx, from: string, to: string, x: number, y: number, w: number, h: number) {
-  const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, from);
-  g.addColorStop(1, to);
-  c.fillStyle = g;
-  c.fillRect(x, y, w, h);
+  stepped(c, [from, to], x, y, w, h);
 }
 
-/** Cahaya lembut berbentuk lingkaran (lampu, bintang, matahari). */
+/** Cahaya berlapis (tiga lingkaran kotak-kotak) untuk lampu, bintang, matahari. */
 export function glow(c: Ctx, color: string, cx: number, cy: number, r: number, alpha = 0.6) {
-  const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-  g.addColorStop(0, color);
-  g.addColorStop(1, `${color}00`);
   c.save();
-  c.globalAlpha = alpha;
-  c.fillStyle = g;
-  c.beginPath();
-  c.arc(cx, cy, r, 0, Math.PI * 2);
-  c.fill();
+  c.fillStyle = color;
+  [1, 0.68, 0.36].forEach((k, i) => {
+    c.globalAlpha = alpha * (0.2 + i * 0.12);
+    fillCircle(c, cx, cy, r * k);
+  });
   c.restore();
 }
 
-/** Bayangan lonjong lembut di lantai. */
+/** Bayangan lonjong di lantai. */
 export function shadow(c: Ctx, cx: number, cy: number, rx: number, ry: number, alpha = 0.28) {
   c.save();
   c.globalAlpha = alpha;
   c.fillStyle = "#000000";
-  c.beginPath();
-  c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  c.fill();
+  fillEllipse(c, cx, cy, rx, ry);
   c.restore();
 }
 
-/** Lingkaran asli dengan kilau lembut di kiri atas. */
+/** Lingkaran piksel dengan satu kilau kecil di kiri atas. */
 export function disc(c: Ctx, color: string, cx: number, cy: number, r: number) {
   const fill = tint(color);
   c.fillStyle = fill;
-  c.beginPath();
-  c.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
-  c.fill();
+  fillCircle(c, cx, cy, r + 0.5);
   if (r >= 4 && luma(fill) > 90) {
-    const g = c.createRadialGradient(cx - r * 0.35, cy - r * 0.4, 0, cx - r * 0.35, cy - r * 0.4, r * 1.1);
-    g.addColorStop(0, "rgba(255,255,255,0.5)");
-    g.addColorStop(0.45, "rgba(255,255,255,0.1)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = "rgba(27,18,38,0.16)";
-    c.lineWidth = 0.7;
-    c.beginPath();
-    c.arc(cx, cy, r, 0.15 * Math.PI, 0.85 * Math.PI);
-    c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.45)";
+    const k = Math.max(1, Math.round(r * 0.28));
+    c.fillRect(Math.round(cx - r * 0.5), Math.round(cy - r * 0.55), k + 1, k);
+    c.fillRect(Math.round(cx - r * 0.5), Math.round(cy - r * 0.55) + k, k, k);
   }
 }
 
-/* ───── Bentuk dari kisi: kisi bit digambar sebagai satu bentuk yang dihaluskan ───── */
-
-type Shape = { path: Path2D };
-
-const shapeCache = new Map<string, Shape>();
-
-/** Bentuk halus untuk sel-sel kisi yang menyala (satuan = 1 sel). */
-function gridShape(lit: (cx: number, cy: number) => boolean, cols: number, rows: number): Path2D {
-  const path = new Path2D();
-  for (const loop of gridLoops(lit, cols, rows)) {
-    loop.forEach((p, i) => (i === 0 ? path.moveTo(p[0], p[1]) : path.lineTo(p[0], p[1])));
-    path.closePath();
-  }
-  return path;
-}
-
-function shapeOf(key: string, build: () => Path2D): Shape {
-  const hit = shapeCache.get(key);
-  if (hit) return hit;
-  if (shapeCache.size > 400) shapeCache.clear();
-  const shape = { path: build() };
-  shapeCache.set(key, shape);
-  return shape;
-}
-
-/** Sprite berwarna-warni sebagai bentuk halus per warna (bukan kotak piksel). */
+/** Sprite berwarna-warni: tiap sel digambar sebagai kotak piksel (sel berurutan digabung per baris). */
 export function sprite(c: Ctx, rows: readonly string[], x: number, y: number, s: number, colors: Record<string, string>) {
-  const cols = Math.max(...rows.map((r) => r.length), 1);
-  const keys = Object.keys(colors).filter((ch) => rows.some((r) => r.includes(ch)));
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  c.lineJoin = "round";
-  const all = shapeOf(`u|${rows.join("/")}|${keys.join("")}`, () => gridShape((cx, cy) => keys.includes(rows[cy]?.[cx] ?? " "), cols, rows.length));
-  // alas: warna utama menutup celah antar-warna
-  const base = keys.reduce((best, ch) => (rows.join("").split(ch).length > rows.join("").split(best).length ? ch : best), keys[0] ?? "");
-  if (base && colors[base]) {
-    c.fillStyle = tint(colors[base] as string);
-    c.strokeStyle = tint(colors[base] as string);
-    c.lineWidth = 0.18;
-    c.fill(all.path);
-    c.stroke(all.path);
-  }
-  for (const ch of keys) {
-    const color = colors[ch];
-    if (!color) continue;
-    const shape = shapeOf(`g|${rows.join("/")}|${ch}`, () => gridShape((cx, cy) => rows[cy]?.[cx] === ch, cols, rows.length));
-    c.fillStyle = tint(color);
-    c.strokeStyle = tint(color);
-    c.lineWidth = 0.14;
-    c.fill(shape.path);
-    c.stroke(shape.path);
-  }
-  c.restore();
+  rows.forEach((row, cy) => {
+    const y0 = Math.round(y + cy * s);
+    const y1 = Math.round(y + (cy + 1) * s);
+    let cx = 0;
+    while (cx < row.length) {
+      const ch = row[cx] as string;
+      let end = cx + 1;
+      while (end < row.length && row[end] === ch) end += 1;
+      const color = colors[ch];
+      if (color) {
+        const x0 = Math.round(x + cx * s);
+        c.fillStyle = tint(color);
+        c.fillRect(x0, y0, Math.max(1, Math.round(x + end * s) - x0), Math.max(1, y1 - y0));
+      }
+      cx = end;
+    }
+  });
 }
 
-/** Sprite satu warna dengan garis tepi tinta, bentuknya dihaluskan. */
+/** Sprite satu warna dengan garis tepi tinta satu piksel. */
 export function bits(c: Ctx, rows: readonly string[], x: number, y: number, s: number, color: string, outline = true) {
-  const cols = Math.max(...rows.map((r) => r.length), 1);
-  const vec = vectorOfRows(rows);
-  const rule: CanvasFillRule = vec?.rule ?? "nonzero";
-  const shape = vec
-    ? shapeOf(`v|${vec.d}`, () => new Path2D(vec.d))
-    : shapeOf(`b|${rows.join("/")}`, () => gridShape((cx, cy) => rows[cy]?.[cx] === "1", cols, rows.length));
-  const high = vec ? 7 : rows.length;
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  c.lineJoin = "round";
+  const cells = (dx: number, dy: number, fill: string) => {
+    c.fillStyle = fill;
+    rows.forEach((row, cy) => {
+      let cx = 0;
+      while (cx < row.length) {
+        if (row[cx] !== "1") {
+          cx += 1;
+          continue;
+        }
+        let end = cx + 1;
+        while (end < row.length && row[end] === "1") end += 1;
+        const x0 = Math.round(x + cx * s);
+        const y0 = Math.round(y + cy * s);
+        c.fillRect(x0 + dx, y0 + dy, Math.max(1, Math.round(x + end * s) - x0), Math.max(1, Math.round(y + (cy + 1) * s) - y0));
+        cx = end;
+      }
+    });
+  };
   if (outline) {
-    c.strokeStyle = INK;
-    c.lineWidth = 0.2 + 2.2 / s;
-    c.stroke(shape.path);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) cells(dx, dy, INK);
   }
-  c.fillStyle = tint(color);
-  c.strokeStyle = tint(color);
-  c.lineWidth = 0.1;
-  c.fill(shape.path, rule);
-  c.stroke(shape.path);
-  // kilau lembut di bagian atas
-  if (s >= 3 && luma(tint(color)) > 80) {
-    c.save();
-    c.clip(shape.path, rule);
-    const g = c.createLinearGradient(0, 0, 0, high);
-    g.addColorStop(0, "rgba(255,255,255,0.34)");
-    g.addColorStop(0.5, "rgba(255,255,255,0)");
-    g.addColorStop(1, "rgba(27,18,38,0.16)");
-    c.fillStyle = g;
-    c.fillRect(-1, -1, cols + 2, high + 2);
-    c.restore();
-  }
-  c.restore();
+  cells(0, 0, tint(color));
 }
 
-/** Awan lembut dari tiga elips (lebar w, tinggi h). */
+/** Awan kotak-kotak dari tiga elips (lebar w, tinggi h). */
 export function cloudAt(c: Ctx, color: string, x: number, y: number, w = 30, h = 8) {
   c.fillStyle = tint(color);
-  c.beginPath();
-  c.ellipse(x + w * 0.5, y + h * 0.55, w * 0.5, h * 0.55, 0, 0, Math.PI * 2);
-  c.ellipse(x + w * 0.32, y + h * 0.1, w * 0.23, h * 0.75, 0, 0, Math.PI * 2);
-  c.ellipse(x + w * 0.62, y + h * 0.05, w * 0.27, h * 0.85, 0, 0, Math.PI * 2);
-  c.fill();
+  fillEllipse(c, x + w * 0.5, y + h * 0.55, w * 0.5, h * 0.55);
+  fillEllipse(c, x + w * 0.32, y + h * 0.1, w * 0.23, h * 0.75);
+  fillEllipse(c, x + w * 0.62, y + h * 0.05, w * 0.27, h * 0.85);
 }
 
-/** Punggung bukit halus: tepi atas mengikuti top(x), diisi sampai bawah. */
-export function ridge(c: Ctx, color: string, top: (x: number) => number, bottom: number, step = 3) {
+/** Punggung bukit: tepi atas mengikuti top(x), digambar kolom demi kolom, diisi sampai bawah. */
+export function ridge(c: Ctx, color: string, top: (x: number) => number, bottom: number) {
   c.fillStyle = tint(color);
-  c.beginPath();
-  c.moveTo(-2, bottom);
-  for (let x = -2; x <= W + 2; x += step) c.lineTo(x, top(x));
-  c.lineTo(W + 2, bottom);
-  c.closePath();
-  c.fill();
+  for (let x = -2; x <= W + 2; x += 1) {
+    const t = Math.round(top(x));
+    c.fillRect(x, t, 1, Math.max(0, Math.round(bottom) - t));
+  }
 }
 
 /** Bintang lima sudut sebagai jalur (untuk piñata dan hiasan). */
@@ -263,13 +254,9 @@ export function starPath(c: Ctx, cx: number, cy: number, outer: number, inner: n
   c.closePath();
 }
 
-/** Langit bergradasi halus melewati warna-warna yang diberikan. */
+/** Langit berpita melewati warna-warna yang diberikan. */
 export function bands(c: Ctx, colors: readonly string[], y0: number, h: number) {
-  if (colors.length === 0) return;
-  const g = c.createLinearGradient(0, y0, 0, y0 + h);
-  colors.forEach((color, i) => g.addColorStop(colors.length === 1 ? 0 : i / (colors.length - 1), tint(color)));
-  c.fillStyle = g;
-  c.fillRect(0, snap(y0), W, Math.ceil(h) + 1);
+  stepped(c, colors, 0, y0, W, Math.ceil(h) + 1);
 }
 
 /** Angka tebal (kotak 3 x 5 sel, diperbesar sesuai skala s). */
@@ -318,18 +305,14 @@ export function stepSparks(list: Spark[], dt: number) {
   for (let i = list.length - 1; i >= 0; i -= 1) if ((list[i]?.life ?? 0) <= 0) list.splice(i, 1);
 }
 
+/** Percikan berupa kotak piksel yang memudar. */
 export function drawSparks(c: Ctx, list: readonly Spark[]) {
   for (const p of list) {
     if (p.life <= 0) continue;
     c.globalAlpha = Math.min(1, (p.life / p.max) * 1.6);
     c.fillStyle = p.color;
-    c.beginPath();
-    c.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
-    c.fill();
-    c.globalAlpha = Math.min(0.4, c.globalAlpha * 0.4);
-    c.beginPath();
-    c.arc(p.x, p.y, p.size * 1.1, 0, Math.PI * 2);
-    c.fill();
+    const side = p.size >= 3 ? 2 : 1;
+    c.fillRect(Math.round(p.x), Math.round(p.y), side, side);
     c.globalAlpha = 1;
   }
 }
@@ -351,7 +334,7 @@ export function loop(step: (dt: number, t: number) => void): () => void {
 
 type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: () => void; theme: PixelTheme; code?: readonly number[] };
 
-/** Kanvas adegan: menyiapkan loop game sekali, lalu membersihkannya saat ditutup. Digambar HD, tanpa pikselasi. */
+/** Kanvas adegan: menyiapkan loop game sekali, lalu membersihkannya saat ditutup. Digambar piksel asli lalu diperbesar tanpa penghalusan. */
 export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3] }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const opts = useRef({ onWin, theme, code });
@@ -378,7 +361,7 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
           height={H * Q}
           role="img"
           aria-label={aria}
-          style={{ touchAction: "none" }}
+          style={{ touchAction: "none", imageRendering: "pixelated" }}
           className="block size-full"
         />
         {/* Vinyet lembut seperti thumbnail galeri */}

@@ -110,7 +110,7 @@ export function Glow({ x, y, r, c, o = 0.5 }: { x: number; y: number; r: number;
 
 export function Title({ lines, y = 70, c = "#fff", size = 30, stroke = INK }: { lines: string[]; y?: number; c?: string; size?: number; stroke?: string }) {
   return (
-    <g fontFamily="var(--font-display), 'Archivo Black', Impact, sans-serif" fontSize={size} textAnchor="middle" letterSpacing="1">
+    <g data-art-title="1" fontFamily="var(--font-display), 'Archivo Black', Impact, sans-serif" fontSize={size} textAnchor="middle" letterSpacing="1">
       {lines.map((line, i) => (
         <text key={line} x={W / 2} y={y + i * (size + 2)} fill={c} stroke={stroke} strokeWidth="5" strokeLinejoin="round" paintOrder="stroke">
           {line}

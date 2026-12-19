@@ -43,7 +43,7 @@ const HEART_D = gridPathD(["0110110", "1111111", "1111111", "0111110", "0011100"
 
 function Heart({ className }: { className?: string }) {
   return (
-    <svg viewBox="-0.3 -0.3 7.6 6.6" aria-hidden="true" className={className} fill="#EC4D78" stroke="#EC4D78" strokeWidth="0.14" strokeLinejoin="round">
+    <svg viewBox="-0.3 -0.3 7.6 6.6" aria-hidden="true" className={className} fill="#EC4D78" shapeRendering="crispEdges">
       <path d={HEART_D} />
     </svg>
   );

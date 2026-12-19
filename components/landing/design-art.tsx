@@ -1,9 +1,12 @@
-import type { ComponentType } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { displayFont, INK } from "@/components/surprise/scene-kit";
 import { BalonKejutan, Atap, Halte, Jendela, KadoBertumpuk, KeretaPesta, KotakPos, KueMalam, Lampion, Loker, Lorong, PinataPesta, TamanLampu, ToplesPermen } from "@/components/landing/design-art-a";
 import { Bianglala, BeruangTambal, BungaLayu, HujanReda, JembatanDamai, KotakCincin, MangkukEmas, Mercusuar, PayungBersama, PerahuKertas, PiknikSenja, RasiKita, RumahKita, TeplesKenangan } from "@/components/landing/design-art-b";
 import { BolaSalju, GerbangKampus, GulunganIjazah, HariToga, KotakSuratMerahMuda, LenteraRindu, Loteng, MerahPutih, PanggungSelamat, PapanTulis, PerpusTerakhir, PestaSahabat, PialaJuara, RoketCita, TamanIbu } from "@/components/landing/design-art-c";
 
-/** Satu thumbnail vektor per desain galeri, dipetakan lewat id galeri. */
+/** Satu thumbnail per desain galeri (digambar vektor, lalu diubah jadi piksel saat tampil), dipetakan lewat id galeri. */
 const ART: Record<string, ComponentType> = {
   "pengakuan-loker": Loker,
   "pengakuan-jendela": Jendela,
@@ -54,7 +57,122 @@ export function hasDesignArt(id: string) {
   return id in ART;
 }
 
+/** Ukuran gambar piksel (sumber vektor 300 x 360 dibagi 3) dan jumlah tingkat warna per kanal. */
+const SCALE = 3;
+const PW = 100;
+const PH = 120;
+const LEVELS = 6;
+
+const cache = new Map<string, string>();
+
+type TitleLine = { text: string; x: number; y: number; fill: string; size: number };
+
+/** Mengubah SVG thumbnail menjadi gambar piksel kecil (warna dikurangi, judul digambar ulang tajam). */
+async function pixelate(svg: SVGSVGElement): Promise<string> {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const titles: TitleLine[] = [];
+  clone.querySelectorAll("[data-art-title]").forEach((g) => {
+    const size = parseFloat(g.getAttribute("font-size") ?? "28");
+    g.querySelectorAll("text").forEach((t) => {
+      titles.push({
+        text: t.textContent ?? "",
+        x: parseFloat(t.getAttribute("x") ?? "150"),
+        y: parseFloat(t.getAttribute("y") ?? "70"),
+        fill: t.getAttribute("fill") ?? "#ffffff",
+        size,
+      });
+    });
+    g.remove();
+  });
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", "300");
+  clone.setAttribute("height", "360");
+  clone.removeAttribute("class");
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+  const img = new Image();
+  await new Promise<void>((ok, bad) => {
+    img.onload = () => ok();
+    img.onerror = () => bad(new Error("svg"));
+    img.src = url;
+  });
+  URL.revokeObjectURL(url);
+
+  const big = document.createElement("canvas");
+  big.width = 300;
+  big.height = 360;
+  big.getContext("2d")?.drawImage(img, 0, 0, 300, 360);
+  const small = document.createElement("canvas");
+  small.width = PW;
+  small.height = PH;
+  const c = small.getContext("2d");
+  if (!c) throw new Error("canvas");
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = "high";
+  c.drawImage(big, 0, 0, PW, PH);
+
+  // warna dikurangi supaya tampak seperti palet game lama
+  const data = c.getImageData(0, 0, PW, PH);
+  const px = data.data;
+  const step = 255 / (LEVELS - 1);
+  for (let i = 0; i < px.length; i += 4) {
+    for (let k = 0; k < 3; k += 1) px[i + k] = Math.round((px[i + k] as number) / step) * step;
+    px[i + 3] = 255;
+  }
+  c.putImageData(data, 0, 0);
+
+  c.textAlign = "center";
+  c.textBaseline = "alphabetic";
+  c.lineJoin = "round";
+  for (const t of titles) {
+    c.font = displayFont(t.size / SCALE);
+    c.strokeStyle = INK;
+    c.lineWidth = 5 / SCALE;
+    c.strokeText(t.text, t.x / SCALE, t.y / SCALE);
+    c.fillStyle = t.fill;
+    c.fillText(t.text, t.x / SCALE, t.y / SCALE);
+  }
+  return small.toDataURL("image/png");
+}
+
 export function DesignArt({ id }: { id: string }) {
   const Art = ART[id];
-  return Art ? <Art /> : <div className="size-full bg-ink" aria-hidden="true" />;
+  const holder = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string | null>(() => cache.get(id) ?? null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const hit = cache.get(id);
+    if (hit) {
+      setSrc(hit);
+      return;
+    }
+    const svg = holder.current?.querySelector("svg");
+    if (!svg) return;
+    let alive = true;
+    pixelate(svg)
+      .then((url) => {
+        cache.set(id, url);
+        if (alive) setSrc(url);
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (!Art) return <div className="size-full bg-ink" aria-hidden="true" />;
+  return (
+    <div className="relative size-full bg-ink" aria-hidden="true">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" className="absolute inset-0 size-full object-cover" style={{ imageRendering: "pixelated" }} />
+      ) : null}
+      {/* Sumber vektor: disembunyikan, hanya dipakai untuk dibuat jadi piksel (tampil bila gagal). */}
+      <div ref={holder} hidden={!failed} className="size-full">
+        {src ? null : <Art />}
+      </div>
+    </div>
+  );
 }

@@ -70,7 +70,8 @@ export function gridLoops(lit: (cx: number, cy: number) => boolean, cols: number
 /** Atribut d untuk elemen path SVG. */
 export function gridPathD(rows: readonly string[], on: (ch: string) => boolean = (ch) => ch === "1"): string {
   const cols = Math.max(...rows.map((r) => r.length), 1);
-  return gridLoops((x, y) => on(rows[y]?.[x] ?? " "), cols, rows.length)
+  // 0 putaran penghalusan = sudut tetap tajam (gaya piksel)
+  return gridLoops((x, y) => on(rows[y]?.[x] ?? " "), cols, rows.length, 0)
     .map((loop) => `M${loop.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}Z`)
     .join("");
 }
