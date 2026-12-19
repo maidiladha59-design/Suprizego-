@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
+import { SceneFxContext, drawFx, type SceneFx } from "@/components/surprise/scene-fx";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { pixelText } from "@/components/surprise/pixel-font";
 
@@ -393,7 +394,7 @@ function drawBird(a: Ctx, x: number, y: number, up: boolean, day: boolean) {
   });
 }
 
-function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement): () => void {
+function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement, fx: SceneFx | null): () => void {
   const a = canvas.getContext("2d");
   const m = main.getContext("2d", { willReadFrequently: true });
   if (!a || !m) return () => {};
@@ -457,6 +458,7 @@ function runAmbient(canvas: HTMLCanvasElement, main: HTMLCanvasElement): () => v
       }
     }
     a.clearRect(0, 0, W, H);
+    if (fx) drawFx(a, fx, t, day);
     trailWait = Math.max(0, trailWait - dt);
     for (let i = rings.length - 1; i >= 0; i -= 1) {
       const rg = rings[i]!;
@@ -565,6 +567,7 @@ type CanvasProps = { aria: string; caption: string; setup: SceneSetup; onWin: ()
 export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 3] }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const ambRef = useRef<HTMLCanvasElement>(null);
+  const fxRef = useRef<SceneFx | null>(useContext(SceneFxContext));
   const opts = useRef({ onWin, theme, code });
   useEffect(() => {
     opts.current = { onWin, theme, code };
@@ -580,8 +583,23 @@ export function SceneCanvas({ aria, caption, setup, onWin, theme, code = [1, 4, 
     };
     const cleanup = setup(c, canvas, to, opts);
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas) : () => {};
+    const stopAmb = ambRef.current && !reduce ? runAmbient(ambRef.current, canvas, fxRef.current) : () => {};
+    // Revision 147: bila ukuran layar baru siap (jendela demo, animasi buka), tajamkan ulang kanvas agar tidak blur
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            const cw = canvas.getBoundingClientRect().width;
+            const q = cw > 0 ? Math.min(6, Math.max(1, Math.round((cw * (window.devicePixelRatio || 1)) / W))) : 0;
+            if (!q || q === Math.round(canvas.width / W)) return;
+            prepareHd(canvas, c, W, H);
+            const amb = ambRef.current;
+            const ac = amb?.getContext("2d");
+            if (amb && ac) prepareHd(amb, ac, W, H);
+          });
+    ro?.observe(canvas);
     return () => {
+      ro?.disconnect();
       stopAmb();
       cleanup();
     };

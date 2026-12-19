@@ -214,6 +214,21 @@ function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: 
       const x = ((((i * 70 - s.scroll * 0.1) % 220) + 220) % 220) - 30;
       cloud(c, x, 22 + i * 18);
     }
+    // kilau matahari: berkas cahaya berdenyut dan kilau silang di tepi matahari
+    for (let i = 0; i < 3; i += 1) {
+      const ang = Math.PI * (0.3 + i * 0.22);
+      c.fillStyle = `rgba(255,244,190,${0.06 + 0.03 * Math.sin(s.t * 1.1 + i * 1.7)})`;
+      c.beginPath();
+      c.moveTo(129, 23);
+      c.lineTo(129 + Math.cos(ang - 0.07) * 150, 23 + Math.sin(ang - 0.07) * 150);
+      c.lineTo(129 + Math.cos(ang + 0.07) * 150, 23 + Math.sin(ang + 0.07) * 150);
+      c.closePath();
+      c.fill();
+    }
+    const gr = 13 + Math.sin(s.t * 2.4) * 2;
+    c.fillStyle = `rgba(255,252,220,${0.55 + 0.25 * Math.sin(s.t * 3)})`;
+    c.fillRect(129 - gr, 23, gr * 2, 1);
+    c.fillRect(129, 23 - gr, 1, gr * 2);
   }
   const off = (s.scroll * 0.25) % W;
   for (const ox of [-off - W, -off, W - off]) drawFar(c, theme.scene, p, night, ox, theme);
@@ -234,6 +249,15 @@ function drawWorld(c: CanvasRenderingContext2D, s: State, theme: PixelTheme, p: 
     circle(c, "rgba(0,0,0,0.16)", x + 14, GROUND + 27, 1.8);
   }
   for (const f of s.flecks) circle(c, f.color, f.x, f.y, 1.1, 0.9);
+  // kilau rumput/tanah yang berkelip mengikuti gulir
+  for (let i = 0; i < 9; i += 1) {
+    if (Math.sin(s.t * 3 + i * 2.3) > 0.5) {
+      const x = (((i * 19 - s.scroll) % W) + W) % W;
+      c.fillStyle = night ? "rgba(190,210,255,0.8)" : "rgba(255,255,255,0.85)";
+      c.fillRect(Math.round(x), GROUND + 1, 2, 1);
+      c.fillRect(Math.round(x), GROUND, 1, 3);
+    }
+  }
 }
 
 function drawPlayer(c: CanvasRenderingContext2D, s: State, theme: PixelTheme) {

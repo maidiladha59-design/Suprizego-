@@ -2080,10 +2080,13 @@ div[data-reader-frame]:has(> [data-reader-screen][data-night]) {
 /* Game adegan: kotak adegan selalu muat utuh di ruang yang tersedia, tanpa digulir. */
 .sg-fit-box { container-type: size; }
 .sg-fit {
-  width: min(100%, calc((100dvh - 300px) * 0.8333));
-  width: min(100cqw, calc(100cqh * 0.8333));
+  width: min(100%, calc((100dvh - 360px) * 0.8333));
+  /* Revision 148: bingkai selebar mungkin (seperti acuan), keterangan 3.5rem tepat di bawahnya */
+  width: min(100cqw, calc((100cqh - 3.5rem) * 0.8333));
   container-type: inline-size;
 }
+/* Bingkai penuh tanpa sudut membulat di dalam jendela demo dan halaman tautan */
+.sg-fit [class*="aspect-[160/192]"] { border-radius: 0; }
 .sg-scene-title { font-size: clamp(2rem, 11vw, 3.6rem); }
 @supports (width: 1cqw) {
   .sg-scene-title { font-size: clamp(1.4rem, 15cqw, 3.4rem); }

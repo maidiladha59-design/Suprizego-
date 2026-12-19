@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
+import { startAmbience } from "@/lib/scene-ambience";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { SceneStage } from "@/components/surprise/scene-stage";
@@ -244,6 +245,10 @@ function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
     setMutedState(isMuted());
     return () => stopMusic();
   }, []);
+  useEffect(() => {
+    if (phase !== "play") return;
+    return startAmbience(kind, theme.night);
+  }, [phase, kind, theme.night]);
   const win = useRef(() => {
     stopMusic();
     beep("menang");

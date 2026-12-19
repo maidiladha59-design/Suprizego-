@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { beep, isMuted, setMuted } from "@/lib/pixel-sound";
 import { sfx } from "@/lib/scene-sound";
+import { startAmbience } from "@/lib/scene-ambience";
+import { SCENE_FX, SceneFxContext } from "@/components/surprise/scene-fx";
 import { SceneCanvas, captionBus, stepBus } from "@/components/surprise/scene-kit";
 import { makeOpening, openingPrompt } from "@/components/surprise/scene-opening";
 import { getSceneStory, storyNotesFor, type SceneKind } from "@/lib/scene-story";
@@ -78,6 +80,10 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   const openingText = t(openingPrompt(kind));
   const opening = useMemo(() => makeOpening(kind, [openingTitle0, openingTitle1], openingText), [kind, openingTitle0, openingTitle1, openingText]);
   const Game = GAMES[kind];
+  useEffect(() => {
+    if (phase !== "play") return;
+    return startAmbience(kind, theme.night);
+  }, [phase, kind, theme.night]);
   captionBus.handler = (text, withName = false) => setGameCaption({ text, withName });
   phaseRef.current = phase;
   openRef.current = open;
@@ -226,16 +232,15 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
     >
       {/* Adegan selalu muat utuh di ruang yang tersedia (tanpa digulir): lebarnya mengikuti tinggi kotak. */}
       <div className="sg-fit-box relative min-h-0 flex-1">
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-start justify-center">
           <div className="sg-fit relative shrink-0"  ref={gameBox}>
-            <Game key={phase === "intro" ? "intro" : "run"} onWin={onWin} t={t} theme={theme} code={code} />
+            <SceneFxContext.Provider value={SCENE_FX[kind] ?? null}>
+              <Game key={phase === "intro" ? "intro" : "run"} onWin={onWin} t={t} theme={theme} code={code} />
+            </SceneFxContext.Provider>
             <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
               {overlay}
             </div>
-          </div>
-        </div>
-      </div>
-      <div className="mx-auto flex min-h-[3.25rem] w-full max-w-[420px] shrink-0 items-center gap-2 px-4 py-2">
+      <div className="flex min-h-[3.25rem] w-full items-center gap-2 px-3 py-2">
         <p className="min-w-0 flex-1 whitespace-pre-line text-xs font-bold leading-snug text-[#FFD36B]">{caption}</p>
         {hideSound ? null : (
           <button
@@ -250,6 +255,9 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
             <SpeakerIcon muted={muted} className="size-5" />
           </button>
         )}
+      </div>
+          </div>
+        </div>
       </div>
     </div>
   );
