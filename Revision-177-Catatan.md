@@ -1,0 +1,4 @@
+# Revision 177 - tahap 9 gambar ulang sprite: Lari di Lorong Buku (gabungan Revision 165-177)
+Basis: Revision 176 (SuprizeGo-36). Satu berkas kode berubah: components/surprise/scene-games-20.tsx. Loker Rahasia di berkas yang sama tidak disentuh. Aturan main tidak diubah (ketuk melompati tumpukan buku, ambil 4 catatan, ujung rak).
+Digambar ulang mengacu proposigo.app: rak buku berparalaks dengan tiang kayu, buku bergaris punggung dan bertepi bayangan, tanaman kecil di rak, lampu gantung hijau berpendar, lis lantai, lantai kayu bergradasi, karpet merah beranyam berbingkai emas yang bergulir, tumpukan buku bertepi halaman dan pembatas, catatan berkilau mengorbit, pintu ujung rak berpanel dan berjendela, kucing teman berekor mengayun, bertelinga dan bermata.
+Status: hanya cek sintaks; belum build, belum render, belum dilihat di HP. Cek: catatan dan tumpukan tetap terlihat jelas di atas karpet, lompatan tetap pas, pelari tidak tertutup lampu.

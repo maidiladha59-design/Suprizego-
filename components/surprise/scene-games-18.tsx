@@ -105,26 +105,69 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
 
     c.save();
     c.translate(0, DY);
-    // malam, bulan, gedung kota
-    vgrad(c, "#0D1230", "#3B4A8A", 0, -DY, W, 152 + DY);
+    // Revision 171: gambar ulang adegan Kotak Pos (langit senja malam, dua lapis kota, pagar, jalan basah, tiang lampu berukir)
+    const fr = (col: string, x: number, y: number, w: number, h: number) => {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    vgrad(c, "#0A0E2A", "#3B4A8A", 0, -DY, W, 152 + DY);
+    vgrad(c, "rgba(255,150,120,0)", "rgba(255,150,120,0.18)", 0, 100, W, 52);
     for (let i = 0; i < 40; i += 1) disc(c, "#FFFFFF", hash(i) * W, hash(i + 7) * (90 + DY) - DY, 0.5 + (Math.sin(t * 2 + i) > 0.7 ? 0.5 : 0));
-    glow(c, "#DDE8FF", 30, 8, 26, 0.35);
+    // bulan purnama berkawah dan awan tipis yang bergeser
+    glow(c, "#DDE8FF", 30, 8, 32, 0.4);
     disc(c, "#EEF3FF", 30, 8, 9);
-    disc(c, "#0D1230", 33, 6, 7.5);
+    disc(c, "rgba(160,175,215,0.6)", 27, 6, 1.8);
+    disc(c, "rgba(160,175,215,0.6)", 33, 11, 1.3);
+    disc(c, "rgba(160,175,215,0.5)", 32, 4, 1);
+    for (let k = 0; k < 4; k += 1) {
+      const cx = ((k * 47 + t * 4) % (W + 60)) - 30;
+      const cy = -20 + k * 24;
+      fr("rgba(120,140,200,0.16)", cx, cy, 36, 3);
+      fr("rgba(120,140,200,0.12)", cx + 7, cy - 2, 20, 2);
+    }
+    // kota jauh dan kota dekat
+    for (let i = 0; i < 10; i += 1) {
+      const h = 30 + hash(i + 70) * 42;
+      fr("#1E2759", i * 17 - 3, 152 - h, 16, h);
+      fr("#2A3470", i * 17 - 3, 152 - h, 16, 1);
+    }
     for (let i = 0; i < 12; i += 1) {
       const h = 22 + hash(i + 20) * 34;
-      rrect(c, "#141A3D", i * 14, 152 - h, 13, h, 0);
-      if (hash(i + 50) > 0.45) rrect(c, "#FFD98A", i * 14 + 4, 152 - h + 6, 3, 3, 0);
+      fr("#141A3D", i * 14, 152 - h, 13, h);
+      fr("#232C5E", i * 14, 152 - h, 13, 1);
+      if (hash(i + 33) > 0.6) fr("#141A3D", i * 14 + 6, 152 - h - 6, 1, 6);
+      for (let j = 0; j < 3; j += 1) {
+        if (hash(i * 7 + j + 50) > 0.45 && Math.sin(t * 0.7 + i * 3 + j) > -0.5) fr("#FFD98A", i * 14 + 3 + (j % 2) * 5, 152 - h + 6 + j * 8, 3, 3);
+      }
     }
-    rrect(c, "#1A1F3F", 0, 150, W, 22, 0);
-    rrect(c, "#2B3566", 0, 150, W, 2, 0);
-    for (let i = 0; i < 6; i += 1) rrect(c, "#3A4478", i * 28 + 6, 162, 14, 2, 0);
-    // tiang lampu dan lampu bergoyang
-    rrect(c, "#2B2F4D", 130, 40, 4, 112, 0);
+    // pagar besi di belakang trotoar
+    fr("#232A55", 0, 143, W, 1);
+    for (let i = 0; i < 27; i += 1) {
+      fr("#1F2650", i * 6 + 1, 138, 2, 14);
+      fr("#3A4478", i * 6 + 1, 137, 2, 1);
+    }
+    // jalan, tepi trotoar, marka, pantulan lampu di aspal basah
+    vgrad(c, "#232A52", "#141830", 0, 150, W, 22);
+    fr("#4A5690", 0, 150, W, 2);
+    fr("rgba(255,255,255,0.12)", 0, 150, W, 1);
+    for (let i = 0; i < 6; i += 1) fr("#58639A", i * 28 + 6, 164, 14, 2);
+    glow(c, "#FFE08A", lamp.x, 160, 26, 0.14);
+    // tiang lampu berukir dan lampu gantung
+    fr("#2B2F4D", 130, 40, 4, 112);
+    fr("#4A5080", 130, 40, 1, 112);
+    fr("rgba(0,0,0,0.3)", 133, 40, 1, 112);
+    fr("#3A4070", 129, 60, 6, 2);
+    fr("#3A4070", 129, 100, 6, 2);
+    rrect(c, "#2B2F4D", 127, 140, 10, 12, 1);
+    fr("#4A5080", 127, 140, 10, 1);
     rrect(c, "#2B2F4D", 96, 38, 38, 4, 2);
+    fr("#4A5080", 96, 38, 38, 1);
+    for (let k = 0; k < 6; k += 1) fr("#2B2F4D", 126 - k, 42 + k, 2, 2);
     rrect(c, "#2B2F4D", 99, 40, 1, 8, 0);
     glow(c, "#FFE08A", lamp.x, 44, 12, 0.7);
+    rrect(c, "#3A3F66", 94, 42, 10, 4, 1);
     disc(c, "#FFF2B0", 99, 49, 4);
+    disc(c, "#FFFFFF", 98, 48, 1.2);
 
     // surat yang melayang
     if (count < 4 && L.mode !== "wait") {
@@ -145,15 +188,24 @@ const setupKotakPos: SceneSetup = (c, canvas, to, opts) => {
       disc(c, "#E5487D", 0, 2, 1.2);
       c.restore();
     }
-    // kotak pos merah
+    // kotak pos merah: bayangan tanah, tiang, badan berkilau, celah surat, paku keling, bendera
+    fr("rgba(0,0,0,0.35)", BOX.x - 4, BOX.y + 48, 32, 3);
     rrect(c, "#3A3A58", BOX.x + 10, BOX.y + 14, 8, 36, 0);
+    fr("#5A5A82", BOX.x + 10, BOX.y + 14, 1, 36);
+    fr("#2A2A44", BOX.x + 17, BOX.y + 14, 1, 36);
+    rrect(c, "#2A2A44", BOX.x + 7, BOX.y + 46, 14, 4, 1);
     const bump = Math.sin(thump * Math.PI) * 2;
     rrect(c, INK, BOX.x - 5, BOX.y - 10 - bump, 38, 26, 9);
     rrect(c, "#D73A52", BOX.x - 4, BOX.y - 9 - bump, 36, 24, 8);
+    fr("rgba(60,0,20,0.28)", BOX.x - 2, BOX.y + 9 - bump, 32, 5);
     rrect(c, "#FF6A80", BOX.x - 1, BOX.y - 8 - bump, 30, 3, 1);
+    fr("rgba(255,255,255,0.35)", BOX.x - 2, BOX.y - 5 - bump, 2, 9);
     rrect(c, "#5A1030", BOX.x + 4, BOX.y + 1 - bump, 20, 3, 1);
+    fr("#FF9AAA", BOX.x + 4, BOX.y - bump, 20, 1);
+    for (let k = 0; k < 4; k += 1) disc(c, "#FFB0BC", BOX.x + 3 + k * 7.5, BOX.y + 11 - bump, 0.9);
     rrect(c, "#FFD24A", BOX.x + 30, BOX.y - 14 - bump, 3, 12, 0);
     rrect(c, "#FFD24A", BOX.x + 30, BOX.y - 14 - bump, 8, 4, 0);
+    fr("#FFF0A0", BOX.x + 30, BOX.y - 14 - bump, 8, 1);
     if (thump > 0) glow(c, "#FFE08A", BOX.x + 14, BOX.y, 20, thump * 0.6);
     // tokoh utama menunggu surat
     const happy = count >= 4;

@@ -447,24 +447,74 @@ const setupJendela: SceneSetup = (c, canvas, to, opts) => {
       }
     }
 
-    // langit malam
+    // Revision 170: gambar ulang adegan Jendela Seberang (tembok bata, jendela berisi siluet, lampu jalan, pagar balkon)
+    const fr = (col: string, x: number, y: number, w: number, h: number) => {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    // langit malam, bulan berpendar, bintang
     vgrad(c, "#120F2E", "#5A3A78", 0, 0, W, 172);
     for (let i = 0; i < 18; i += 1) disc(c, "rgba(255,255,255,0.8)", hash(i) * W, hash(i + 9) * 12, 0.6 + (Math.sin(t * 2 + i) > 0.6 ? 0.5 : 0));
+    glow(c, "#BFD4FF", 144, 7, 16, 0.32);
     disc(c, "#E8F0FF", 144, 7, 4);
-    // gedung seberang
-    rrect(c, "#6B3A4E", 4, 10, 152, 120, 0);
-    rrect(c, "rgba(0,0,0,0.18)", 4, 10, 152, 120, 0);
+    disc(c, "rgba(150,170,210,0.55)", 142.5, 6, 1.1);
+    disc(c, "rgba(150,170,210,0.55)", 145.5, 8.5, 0.8);
+    // gedung tetangga di kiri dan kanan
+    fr("#3A2447", 0, 6, 4, 126);
+    fr("#3A2447", 156, 6, 4, 126);
+    // tembok bata
+    fr("#7A3F52", 4, 10, 152, 120);
+    for (let r = 0; r < 24; r += 1) {
+      const ry = 10 + r * 5;
+      fr("rgba(30,10,24,0.28)", 4, ry + 4, 152, 1);
+      for (let k = 0; k < 11; k += 1) {
+        const vx = 4 + ((k * 14 + (r % 2) * 7) % 152);
+        fr("rgba(30,10,24,0.22)", vx, ry, 1, 4);
+      }
+      if (r % 3 === 0) fr("rgba(255,190,170,0.07)", 4 + ((r * 37) % 120), ry + 1, 14, 2);
+    }
+    fr("rgba(0,0,0,0.20)", 4, 10, 152, 120);
+    vgrad(c, "rgba(255,200,160,0.00)", "rgba(20,8,36,0.30)", 4, 80, 152, 50);
+    // lis atap bergerigi dan lisplang
+    fr("#CDB391", 2, 8, 156, 4);
+    fr("#EBD6B6", 2, 8, 156, 1);
+    fr("#7A6248", 2, 12, 156, 1);
+    for (let k = 0; k < 19; k += 1) fr("#B59A78", 5 + k * 8, 13, 4, 3);
+    // pipa air di antara kolom jendela
+    for (const px of [54, 102]) {
+      fr("#4C3F66", px, 16, 3, 114);
+      fr("rgba(255,255,255,0.18)", px, 16, 1, 114);
+      fr("rgba(0,0,0,0.30)", px + 2, 16, 1, 114);
+      for (let y = 26; y < 124; y += 28) fr("#2A2040", px - 1, y, 5, 2);
+    }
+    // jendela
     for (let i = 0; i < 12; i += 1) {
       const w = winPos(i);
       const isT = i === tg;
-      const col = WIN_COL[kind[i]! % 5]!;
-      rrect(c, "#E8D2B8", w.x - 2, w.y - 2, WIN_W + 4, WIN_H + 4, 3);
+      const k = kind[i]! % 5;
+      const cx = w.x + WIN_W / 2;
+      const cy = w.y + WIN_H / 2;
       if (isT) {
         const pulse = 0.5 + Math.sin(t * 8) * 0.5;
-        rrect(c, "#FFB3C8", w.x, w.y, WIN_W, WIN_H, 2);
-        glow(c, "#FF7AA8", w.x + WIN_W / 2, w.y + WIN_H / 2, 22 + pulse * 5, 0.55);
-        const hx = w.x + WIN_W / 2;
-        const hy = w.y + WIN_H / 2 + 1;
+        glow(c, "#FF7AA8", cx, cy, 34 + pulse * 6, 0.45);
+        rrect(c, `rgba(255,122,168,${0.25 + pulse * 0.35})`, w.x - 5, w.y - 5, WIN_W + 10, WIN_H + 12, 5);
+      } else if (k !== 0) {
+        glow(c, WIN_COL[k]!, cx, cy, 26, 0.16);
+      }
+      // bingkai batu, ambang atas dan bawah
+      fr("#2A1530", w.x - 3, w.y - 3, WIN_W + 6, WIN_H + 6);
+      fr("#D9BFA0", w.x - 2, w.y - 2, WIN_W + 4, WIN_H + 4);
+      fr("#F0DEC0", w.x - 2, w.y - 2, WIN_W + 4, 1);
+      fr("#CDB391", w.x - 4, w.y - 5, WIN_W + 8, 2);
+      fr("#EBD6B6", w.x - 4, w.y - 5, WIN_W + 8, 1);
+      fr("#CDB391", w.x - 4, w.y + WIN_H + 2, WIN_W + 8, 3);
+      fr("rgba(0,0,0,0.30)", w.x - 3, w.y + WIN_H + 5, WIN_W + 6, 1);
+      // isi jendela
+      if (isT) {
+        vgrad(c, "#FFD6E3", "#FF9DBB", w.x, w.y, WIN_W, WIN_H);
+        const pulse = 0.5 + Math.sin(t * 8) * 0.5;
+        const hx = cx;
+        const hy = cy + 1;
         const hs = 1 + pulse * 0.25;
         disc(c, "#E5487D", hx - 3 * hs, hy - 2 * hs, 3.6 * hs);
         disc(c, "#E5487D", hx + 3 * hs, hy - 2 * hs, 3.6 * hs);
@@ -475,35 +525,99 @@ const setupJendela: SceneSetup = (c, canvas, to, opts) => {
         c.lineTo(hx + 6.4 * hs, hy - 0.5 * hs);
         c.closePath();
         c.fill();
-      } else if (kind[i] === 0) {
-        rrect(c, "#2B2240", w.x, w.y, WIN_W, WIN_H, 2);
-      } else if (kind[i] === 2) {
+        disc(c, "rgba(255,255,255,0.7)", hx - 4 * hs, hy - 3.4 * hs, 1);
+      } else if (k === 0) {
+        vgrad(c, "#1B1633", "#2E2448", w.x, w.y, WIN_W, WIN_H);
+        fr("rgba(255,170,190,0.55)", w.x, w.y, 7, WIN_H);
+        fr("rgba(255,170,190,0.35)", w.x + WIN_W - 6, w.y, 6, WIN_H);
+        fr("rgba(255,255,255,0.12)", w.x + 10, w.y + 2, 3, WIN_H - 4);
+      } else if (k === 1) {
+        vgrad(c, "#FFE2A0", "#FF9E5E", w.x, w.y, WIN_W, WIN_H);
+        glow(c, "#FFF2C8", w.x + 28, w.y + 7, 9, 0.5);
+        fr("rgba(255,170,190,0.6)", w.x, w.y, 5, WIN_H);
+        fr("rgba(255,170,190,0.6)", w.x + WIN_W - 5, w.y, 5, WIN_H);
+        disc(c, "#4A2634", w.x + 15, w.y + 9, 4);
+        rrect(c, "#4A2634", w.x + 8, w.y + 13, 14, 9, 4);
+      } else if (k === 2) {
         const f = 0.5 + Math.sin(t * 9 + i) * 0.3;
-        rrect(c, mix("#2A5AA8", "#A8D8FF", f), w.x, w.y, WIN_W, WIN_H, 2);
-        rrect(c, "rgba(0,0,0,0.45)", w.x + 8, w.y + 12, 20, 10, 3);
-        disc(c, "rgba(0,0,0,0.45)", w.x + 18, w.y + 10, 4);
+        vgrad(c, mix("#2A5AA8", "#A8D8FF", f), "#16306A", w.x, w.y, WIN_W, WIN_H);
+        rrect(c, "rgba(8,6,24,0.7)", w.x + 5, w.y + 13, 24, 9, 3);
+        disc(c, "rgba(8,6,24,0.7)", w.x + 12, w.y + 10, 3.6);
+        fr("rgba(255,255,255,0.10)", w.x + 24, w.y + 3, 8, 6);
+      } else if (k === 3) {
+        vgrad(c, "#E2FFD8", "#7FD08A", w.x, w.y, WIN_W, WIN_H);
+        rrect(c, "#8A5A34", w.x + 21, w.y + 14, 10, 8, 1);
+        fr("#6A4220", w.x + 21, w.y + 14, 10, 1);
+        disc(c, "#2E9A46", w.x + 26, w.y + 9, 4.6);
+        disc(c, "#3AB858", w.x + 22, w.y + 12, 3.4);
+        disc(c, "#3AB858", w.x + 30, w.y + 12, 3.2);
+        disc(c, "#FF8FB0", w.x + 26, w.y + 6, 1.4);
       } else {
-        rrect(c, col, w.x, w.y, WIN_W, WIN_H, 2);
-        if (kind[i] === 1) {
-          disc(c, "rgba(40,20,30,0.6)", w.x + 14, w.y + 9, 4);
-          rrect(c, "rgba(40,20,30,0.6)", w.x + 9, w.y + 12, 10, 10, 4);
-        } else if (kind[i] === 3) {
-          rrect(c, "#6A4A2E", w.x + 22, w.y + 15, 8, 7, 1);
-          disc(c, "#3AA84A", w.x + 26, w.y + 11, 4);
-          disc(c, "#3AA84A", w.x + 22, w.y + 14, 3);
-        } else {
-          rrect(c, "rgba(40,20,30,0.6)", w.x + 8, w.y + 14, 12, 8, 3);
-          disc(c, "rgba(40,20,30,0.6)", w.x + 17, w.y + 12, 3);
-        }
+        vgrad(c, "#DCCBFF", "#8F78D8", w.x, w.y, WIN_W, WIN_H);
+        rrect(c, "#2E2147", w.x + 9, w.y + 14, 16, 8, 3);
+        disc(c, "#2E2147", w.x + 22, w.y + 12, 4);
+        c.fillStyle = "#2E2147";
+        c.beginPath();
+        c.moveTo(w.x + 19.5, w.y + 9.5);
+        c.lineTo(w.x + 20.5, w.y + 5.5);
+        c.lineTo(w.x + 22.5, w.y + 9);
+        c.lineTo(w.x + 24, w.y + 5.5);
+        c.lineTo(w.x + 25.5, w.y + 10);
+        c.closePath();
+        c.fill();
+        fr("#2E2147", w.x + 7, w.y + 15, 2, 5);
       }
-      rrect(c, "#E8D2B8", w.x + WIN_W / 2 - 0.8, w.y, 1.6, WIN_H, 0);
-      if (wrong[i]! > 0) rrect(c, `rgba(255,70,90,${wrong[i]! * 0.9})`, w.x, w.y, WIN_W, WIN_H, 2);
+      // kilau kaca miring, palang tengah, dan ambang bawah
+      if (!isT) {
+        c.fillStyle = "rgba(255,255,255,0.10)";
+        c.beginPath();
+        c.moveTo(w.x + 4, w.y + WIN_H);
+        c.lineTo(w.x + 12, w.y);
+        c.lineTo(w.x + 16, w.y);
+        c.lineTo(w.x + 8, w.y + WIN_H);
+        c.closePath();
+        c.fill();
+      }
+      fr("#E8D2B8", w.x + WIN_W / 2 - 0.8, w.y, 1.6, WIN_H);
+      fr("#E8D2B8", w.x, w.y + 6, WIN_W, 1);
+      if (k === 3 && !isT) {
+        fr("#7A4A2A", w.x - 2, w.y + WIN_H - 1, WIN_W + 4, 3);
+        for (let f = 0; f < 6; f += 1) disc(c, ["#FF6F9C", "#FFD84D", "#FFFFFF"][f % 3]!, w.x + 2 + f * 6.5, w.y + WIN_H - 2, 1.3);
+      }
+      if (wrong[i]! > 0) fr(`rgba(255,70,90,${wrong[i]! * 0.9})`, w.x, w.y, WIN_W, WIN_H);
     }
-    // jalan dan balkon tempat tokoh utama berdiri
-    rrect(c, "#2A1B3D", 0, 132, W, 40, 0);
-    rrect(c, "#4A3A62", 0, 132, W, 2, 0);
-    for (let i = 0; i < 8; i += 1) rrect(c, "#3A2A52", 4 + i * 21, 148, 2, 24, 0);
-    rrect(c, "#5A4A72", 0, 146, W, 3, 0);
+    // lampu jalan di kanan, cahaya jatuh ke tembok
+    c.fillStyle = "rgba(255,230,160,0.07)";
+    c.beginPath();
+    c.moveTo(146, 100);
+    c.lineTo(122, 130);
+    c.lineTo(160, 130);
+    c.closePath();
+    c.fill();
+    fr("#2A2540", 145, 100, 2, 36);
+    fr("#4A4068", 145, 100, 1, 36);
+    glow(c, "#FFE9A0", 146, 97, 20, 0.5 + Math.sin(t * 3) * 0.04);
+    rrect(c, "#FFE9A0", 142, 93, 8, 7, 2);
+    fr("#2A2540", 141, 91, 10, 2);
+    // trotoar berubin, tepi trotoar, jalan
+    vgrad(c, "#3A2A52", "#201233", 0, 132, W, 40);
+    fr("#6A5A82", 0, 132, W, 2);
+    fr("rgba(255,255,255,0.18)", 0, 132, W, 1);
+    for (let i = 0; i < 9; i += 1) {
+      fr("rgba(0,0,0,0.28)", i * 20 + 4, 134, 1, 12);
+      fr("rgba(255,255,255,0.05)", i * 20 + 5, 134, 1, 12);
+    }
+    fr("rgba(0,0,0,0.28)", 0, 140, W, 1);
+    glow(c, "#FFE9A0", 146, 140, 16, 0.22);
+    // pagar balkon: pegangan, tiang, dan alas
+    fr("#7A6A92", 0, 146, W, 3);
+    fr("#A898C2", 0, 146, W, 1);
+    for (let i = 0; i < 20; i += 1) {
+      fr("#5A4A72", 3 + i * 8, 149, 2, 11);
+      fr("rgba(255,255,255,0.14)", 3 + i * 8, 149, 1, 11);
+    }
+    fr("#7A6A92", 0, 160, W, 3);
+    fr("rgba(0,0,0,0.35)", 0, 163, W, 3);
     // berkas senter ke jendela terakhir
     if (beam.a > 0) {
       c.fillStyle = `rgba(255,236,160,${beam.a * 0.45})`;

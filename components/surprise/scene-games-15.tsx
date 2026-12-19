@@ -11,6 +11,10 @@ import { setupBertahan, setupPasang } from "@/components/surprise/scene-games-14
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
 
 const SUN = "#FFD84D";
+const fr = (c: Ctx, col: string, x: number, y: number, w: number, h: number) => {
+  c.fillStyle = col;
+  c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+};
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /* ------------------------------------------------------------------ */
@@ -29,33 +33,96 @@ const halte = setupPasang({
     topState.own = true;
     topHalte(c, t);
     bands(c, ["#5A4A9A", "#F08A7A", "#FFD9A0"], 0, 150);
-    glow(c, "#FFF2B0", 124, 118, 40, 0.5);
+    // Revision 172: gambar ulang Halte Senja (matahari terbenam, awan, kota dua lapis, jalan, bus, halte berkaca, pohon, lampu)
+    glow(c, "#FFF2B0", 124, 118, 46, 0.55);
     disc(c, "#FFF2B0", 124, 120, 12);
+    disc(c, "rgba(255,255,255,0.5)", 121, 116, 4);
+    for (let k = 0; k < 3; k += 1) {
+      const cx = ((k * 58 + t * 3) % (W + 60)) - 30;
+      const cy = 40 + k * 17;
+      fr(c, "rgba(255,230,210,0.35)", cx, cy, 34, 3);
+      fr(c, "rgba(255,230,210,0.28)", cx + 6, cy - 2, 20, 2);
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const h = 22 + ((i * 29) % 30);
+      fr(c, "#6A5AA8", i * 20 - 4, 138 - h, 19, h + 12);
+    }
     for (let i = 0; i < 12; i += 1) {
       const h = 14 + ((i * 19) % 28);
-      rrect(c, "#4A3A78", i * 14, 138 - h, 13, h + 12, 0);
-      if (i % 3 === 0) rrect(c, "#FFE2A8", i * 14 + 4, 138 - h + 5, 3, 3, 0);
+      fr(c, "#4A3A78", i * 14, 138 - h, 13, h + 12);
+      fr(c, "#5E4E92", i * 14, 138 - h, 13, 1);
+      if (i % 3 === 0 && Math.sin(t * 0.8 + i) > -0.6) fr(c, "#FFE2A8", i * 14 + 4, 138 - h + 5, 3, 3);
     }
-    rrect(c, "#3B3358", 0, 146, W, 28, 0);
-    rrect(c, "#FFE08A", 0, 156, W, 2, 0);
+    // pohon di kanan
+    fr(c, "#3A2A44", 147, 128, 3, 22);
+    disc(c, "#3A2F66", 148, 121, 10);
+    disc(c, "#3A2F66", 142, 126, 7);
+    disc(c, "#3A2F66", 154, 126, 7);
+    disc(c, "#5A4A8A", 145, 117, 4);
+    // jalan, tepi trotoar, marka
+    fr(c, "#3B3358", 0, 146, W, 28);
+    fr(c, "#2E2748", 0, 160, W, 14);
+    fr(c, "#7A6AA8", 0, 146, W, 2);
+    fr(c, "rgba(255,255,255,0.2)", 0, 146, W, 1);
+    for (let i = 0; i < 7; i += 1) fr(c, "#FFE08A", i * 24 + 4, 160, 12, 2);
     // bus lewat di belakang
     const bx = ((t * 18) % 260) - 50;
-    rrect(c, INK, bx, 147, 44, 14, 3);
-    rrect(c, "#E5487D", bx + 1, 148, 42, 12, 2);
-    for (let i = 0; i < 4; i += 1) rrect(c, "#A8D8F0", bx + 4 + i * 10, 150, 7, 5, 1);
-    disc(c, INK, bx + 10, 161, 3);
-    disc(c, INK, bx + 34, 161, 3);
-    // atap dan tiang halte, bangku, pasangan
+    rrect(c, INK, bx - 1, 146, 46, 17, 3);
+    rrect(c, "#E5487D", bx, 147, 44, 15, 3);
+    fr(c, "#FF8FB8", bx + 2, 147, 40, 1);
+    fr(c, "#FFD24A", bx, 157, 44, 2);
+    for (let i = 0; i < 5; i += 1) {
+      fr(c, "#A8D8F0", bx + 3 + i * 8, 150, 6, 5);
+      fr(c, "rgba(255,255,255,0.55)", bx + 3 + i * 8, 150, 2, 5);
+    }
+    glow(c, "#FFF2B0", bx + 46, 157, 10, 0.4);
+    disc(c, "#FFF2B0", bx + 43, 157, 1.6);
+    for (const wx of [10, 34]) {
+      disc(c, INK, bx + wx, 162, 3.6);
+      disc(c, "#8A82B0", bx + wx, 162, 1.3);
+    }
+    // lampu jalan di kiri
+    fr(c, "#2A1B3D", 13, 96, 2, 55);
+    fr(c, "#4A3A62", 13, 96, 1, 55);
+    glow(c, "#FFE08A", 14, 94, 14, 0.5);
+    rrect(c, "#FFE08A", 10, 90, 8, 6, 2);
+    fr(c, "#2A1B3D", 9, 88, 10, 2);
+    // atap, tiang, kaca, papan jadwal, bangku
     rrect(c, "#E5487D", 24, 92, 112, 7, 2);
+    fr(c, "#FF8FB8", 24, 92, 112, 1);
+    fr(c, "rgba(0,0,0,0.25)", 26, 99, 108, 3);
     label(c, "HALTE", 80, 98, "#FFFFFF", 6);
-    rrect(c, "#2A1B3D", 28, 99, 3, 52, 0);
-    rrect(c, "#2A1B3D", 129, 99, 3, 52, 0);
+    for (const px of [28, 129]) {
+      fr(c, "#2A1B3D", px, 99, 3, 52);
+      fr(c, "#4A3A62", px, 99, 1, 52);
+    }
     rrect(c, "rgba(168,216,240,0.3)", 31, 99, 98, 30, 0);
+    c.fillStyle = "rgba(255,255,255,0.14)";
+    c.beginPath();
+    c.moveTo(70, 129);
+    c.lineTo(88, 102);
+    c.lineTo(98, 102);
+    c.lineTo(80, 129);
+    c.closePath();
+    c.fill();
+    fr(c, "#FFFFFF", 34, 105, 9, 12);
+    for (let k = 0; k < 4; k += 1) fr(c, "#7A6AA8", 35, 107 + k * 2.6, 7, 1);
+    fr(c, "#3A2A22", 42, 133, 3, 18);
+    fr(c, "#3A2A22", 115, 133, 3, 18);
     rrect(c, "#8A5A3A", 38, 128, 84, 5, 1);
+    fr(c, "#A8714A", 38, 128, 84, 1);
+    fr(c, "#6A4226", 38, 132, 84, 1);
+    fr(c, "rgba(0,0,0,0.25)", 38, 133, 84, 3);
     for (const [x, col] of [[62, "#7AB2FF"], [96, "#FF7AA8"]] as const) {
+      fr(c, "rgba(0,0,0,0.25)", x - 6, 129, 12, 2);
       rrect(c, INK, x - 5, 116, 10, 13, 3);
       rrect(c, col, x - 4, 117, 8, 11, 2);
-      disc(c, "#F2C8A0", x, 112, 4.2);
+      fr(c, "rgba(0,0,0,0.2)", x - 4, 124, 8, 4);
+      fr(c, col, x - 6, 118, 2, 7);
+      fr(c, col, x + 4, 118, 2, 7);
+      disc(c, "#3B2314", x, 110.4, 4.5);
+      disc(c, "#F2C8A0", x, 112.4, 3.8);
+      fr(c, "rgba(255,150,150,0.5)", x - 3, 113, 2, 1);
     }
   },
   slot: (c, i, t) => {
@@ -75,7 +142,17 @@ const halte = setupPasang({
     c.stroke();
     disc(c, INK, bx, by, 9.4);
     disc(c, BALC[i] ?? "#FF5C8A", bx, by, 8.4);
-    rrect(c, "rgba(255,255,255,0.55)", bx - 4, by - 5, 2.4, 3.4, 1);
+    disc(c, "rgba(0,0,0,0.18)", bx + 1.6, by + 1.8, 5.8);
+    disc(c, "rgba(255,255,255,0.14)", bx - 1.8, by - 2, 4.6);
+    rrect(c, "rgba(255,255,255,0.7)", bx - 4.6, by - 5.4, 2.6, 3.6, 1);
+    disc(c, "rgba(255,255,255,0.7)", bx - 1.2, by - 6, 0.7);
+    c.fillStyle = INK;
+    c.beginPath();
+    c.moveTo(bx, by + 8.6);
+    c.lineTo(bx - 1.8, by + 11);
+    c.lineTo(bx + 1.8, by + 11);
+    c.closePath();
+    c.fill();
     if (placed) glow(c, BALC[i] ?? "#FFD24A", bx, by, 14, 0.3);
   },
 });

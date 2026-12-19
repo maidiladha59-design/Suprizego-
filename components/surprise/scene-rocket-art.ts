@@ -100,6 +100,20 @@ export function backdrop(st: RocketStage, i: number, groundY: number): HTMLCanva
       c.fillRect(x, y - 1, 1, 3);
     }
   }
+  // Revision 174: nebula lembut dan bintang berwarna
+  const neb = (cx: number, cy: number, r: number, col: string) => {
+    const g0 = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g0.addColorStop(0, col);
+    g0.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g0;
+    c.fillRect(cx - r, cy - r, r * 2, r * 2);
+  };
+  neb(34 + i * 18, 40 + i * 6, 44, "rgba(150,110,255,0.22)");
+  neb(118 - i * 10, 86, 36, "rgba(255,130,160,0.16)");
+  for (let k = 0; k < 14; k += 1) {
+    c.fillStyle = k % 2 ? "#9BD4FF" : "#FFC8A0";
+    c.fillRect((k * 61 + 17) % W, (k * 31 + 9) % (groundY - 40), 1, 1);
+  }
   drawDeco(c, st.deco);
   // bukit jauh
   const far = mixHex(st.sky[st.sky.length - 1] ?? "#223", st.ground[1], 0.5);
@@ -123,6 +137,17 @@ export function backdrop(st: RocketStage, i: number, groundY: number): HTMLCanva
   const gc = g.getContext("2d") as Ctx;
   bands(gc, [st.ground[0], st.ground[1]], 0, H - groundY);
   c.drawImage(g, 0, groundY);
+  // Revision 174: kabut tipis di ufuk dan batu besar berbayang
+  const hz = c.createLinearGradient(0, groundY - 34, 0, groundY - 2);
+  hz.addColorStop(0, "rgba(255,255,255,0)");
+  hz.addColorStop(1, "rgba(255,255,255,0.13)");
+  c.fillStyle = hz;
+  c.fillRect(0, groundY - 34, W, 32);
+  for (const [rx0, ry0, rr] of [[18, 8, 6], [140, 20, 7], [92, 30, 4]] as const) {
+    ball(c, rx0, groundY + ry0, rr, [mixHex(st.ground[0], "#FFFFFF", 0.3), st.ground[0], mixHex(st.ground[1], "#000000", 0.25)]);
+    c.fillStyle = "rgba(0,0,0,0.22)";
+    c.fillRect(rx0 - rr, groundY + ry0 + rr, rr * 2 + 3, 1);
+  }
   // kawah dan kerikil
   const dark = mixHex(st.ground[1], "#000000", 0.3);
   for (let k = 0; k < 7; k += 1) {
@@ -170,6 +195,13 @@ export function drawRocketPx(c: Ctx, x: number, bottom: number, tilt: number, fl
       if (w > 4 && k < len * 0.6) rect(c, "#FFFFFF", Math.round(x) - Math.floor((w - 4) / 2) + off, bottom + k, w - 4, 1);
     }
   }
+  if (flame > 0) {
+    const fg = c.createRadialGradient(x, bottom + 4, 0, x, bottom + 4, 8 + flame * 12);
+    fg.addColorStop(0, "rgba(255,190,90,0.45)");
+    fg.addColorStop(1, "rgba(255,120,40,0)");
+    c.fillStyle = fg;
+    c.fillRect(x - 24, bottom - 8, 48, 40);
+  }
   FIN_L.forEach((row, j) => sprite(c, [row], left - 2 + lean(15 + j), top + 15 + j, 1, COLORS));
   FIN_R.forEach((row, j) => sprite(c, [row], left + 12 + lean(15 + j), top + 15 + j, 1, COLORS));
   BODY.forEach((row, j) => sprite(c, [row], left + lean(j), top + j, 1, COLORS));
@@ -179,12 +211,21 @@ export function drawRocketPx(c: Ctx, x: number, bottom: number, tilt: number, fl
 export function drawPad(c: Ctx, pad: number, half: number, groundY: number, t: number) {
   const x0 = Math.round(pad - half);
   const w = Math.round(half * 2);
+  // Revision 174: cahaya bawah, penyangga, dan lampu landasan berurutan
+  c.fillStyle = "rgba(255,230,160,0.16)";
+  c.fillRect(x0 - 5, groundY - 8, w + 10, 12);
+  rect(c, "#6A6488", x0 + 5, groundY + 2, 3, 5);
+  rect(c, "#6A6488", x0 + w - 8, groundY + 2, 3, 5);
   rect(c, INK, x0 - 1, groundY - 4, w + 2, 7);
   rect(c, "#F4F1FA", x0, groundY - 3, w, 3);
   rect(c, "#B9B2D0", x0, groundY, w, 2);
   for (let k = 4; k < w - 4; k += 6) rect(c, "#E5487D", x0 + k, groundY - 3, 3, 1);
   rect(c, "#E5487D", x0, groundY - 3, 3, 5);
   rect(c, "#E5487D", x0 + w - 3, groundY - 3, 3, 5);
+  for (let k = 0; k < w - 8; k += 7) {
+    const on = Math.sin(t * 7 - k * 0.35) > 0.2;
+    rect(c, on ? "#FFF2B0" : "#8A7A3A", x0 + 6 + k, groundY + 1, 2, 1);
+  }
   const blink = Math.sin(t * 6) > 0;
   rect(c, blink ? "#FFD84D" : "#6B5A1E", x0 + 4, groundY - 5, 2, 2);
   rect(c, blink ? "#6B5A1E" : "#FFD84D", x0 + w - 6, groundY - 5, 2, 2);

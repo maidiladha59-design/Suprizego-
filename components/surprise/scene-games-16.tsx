@@ -750,18 +750,52 @@ const setupKapur: SceneSetup = (c, canvas, to, opts) => {
     fx.flash = Math.max(0, fx.flash - dt * 0.8);
     hold = Math.max(0, hold - dt);
     topKapur(c, t);
-    // dinding kelas
-    vgrad(c, "#E8D8B0", "#C8A878", 0, 0, W, 170);
-    rrect(c, "#B89868", 0, 138, W, 34, 0);
-    rrect(c, "#D8B888", 0, 138, W, 3, 0);
-    // papan tulis hijau dengan bingkai kayu
+    // Revision 175: gambar ulang kelas (dinding berpapan bawah, papan tulis berdebu kapur, bingkai kayu, rak kapur, lantai kayu)
+    const fr = (col: string, x: number, y: number, w: number, h: number) => {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    vgrad(c, "#EFE0B8", "#C8A878", 0, 0, W, 138);
+    for (let k = 0; k < 9; k += 1) fr("rgba(120,80,40,0.07)", k * 20 + 3, 0, 1, 138);
+    fr("rgba(255,255,255,0.35)", 0, 0, W, 2);
+    // lis dinding berpapan di bawah dan lantai kayu berperspektif
+    vgrad(c, "#A87E4E", "#8A6238", 0, 126, W, 12);
+    fr("#D8B888", 0, 126, W, 2);
+    fr("rgba(0,0,0,0.25)", 0, 137, W, 1);
+    vgrad(c, "#C9A06A", "#9A7040", 0, 138, W, 34);
+    fr("#D8B888", 0, 138, W, 2);
+    for (let r = 0; r < 4; r += 1) {
+      const py = 142 + r * 8;
+      fr("rgba(60,30,10,0.28)", 0, py, W, 1);
+      for (let k = 0; k < 8; k += 1) fr("rgba(60,30,10,0.2)", (k * 24 + (r % 2) * 12 + r * 5) % W, py - 8 + (r === 0 ? 4 : 0), 1, r === 0 ? 4 : 8);
+    }
+    fr("rgba(255,255,255,0.10)", 20, 150, 50, 2);
+    fr("rgba(255,255,255,0.08)", 90, 162, 40, 2);
+    // bayangan papan di dinding
+    fr("rgba(60,30,10,0.22)", BX.x - 3, BX.y - 2, BX.w + 12, BX.h + 14);
+    // bingkai kayu bersudut berpaku
     rrect(c, INK, BX.x - 6, BX.y - 6, BX.w + 12, BX.h + 12, 4);
     rrect(c, "#8A5A3A", BX.x - 5, BX.y - 5, BX.w + 10, BX.h + 10, 3);
-    rrect(c, "#1F4A3A", BX.x, BX.y, BX.w, BX.h, 2);
+    fr("rgba(255,220,170,0.35)", BX.x - 5, BX.y - 5, BX.w + 10, 1);
+    fr("rgba(40,20,10,0.35)", BX.x - 5, BX.y + BX.h + 4, BX.w + 10, 1);
+    for (const [qx, qy] of [[BX.x - 3, BX.y - 3], [BX.x + BX.w + 1, BX.y - 3], [BX.x - 3, BX.y + BX.h + 1], [BX.x + BX.w + 1, BX.y + BX.h + 1]] as const) disc(c, "#C9A878", qx + 1, qy + 1, 1.1);
+    // permukaan papan tulis: gradasi dither, bekas hapusan, garis lama, debu kapur
+    vgrad(c, "#255A48", "#1B4234", BX.x, BX.y, BX.w, BX.h);
+    for (let k = 0; k < 4; k += 1) fr("rgba(255,255,255,0.045)", BX.x + 8 + k * 30, BX.y + 10 + (k % 2) * 30, 34, 10);
     rrect(c, "rgba(255,255,255,0.05)", BX.x + 6, BX.y + 8, BX.w - 30, 16, 6);
+    for (let k = 0; k < 5; k += 1) fr("rgba(255,255,255,0.05)", BX.x + 6, BX.y + 22 + k * 18, BX.w - 12, 1);
+    for (let k = 0; k < 18; k += 1) fr("rgba(255,255,255,0.10)", BX.x + 6 + ((k * 47) % (BX.w - 14)), BX.y + 4 + ((k * 29) % (BX.h - 8)), 2, 1);
+    fr("rgba(255,255,255,0.07)", BX.x, BX.y, BX.w, 1);
+    // rak kapur dengan kapur dan penghapus
     rrect(c, "#6A4228", BX.x - 5, BX.y + BX.h + 3, BX.w + 10, 5, 1);
+    fr("#8A5A3A", BX.x - 5, BX.y + BX.h + 3, BX.w + 10, 1);
+    fr("rgba(0,0,0,0.3)", BX.x - 5, BX.y + BX.h + 8, BX.w + 10, 2);
     rrect(c, "#FFFFFF", 30, BX.y + BX.h + 1, 20, 4, 1);
     rrect(c, "#FFB3D0", 56, BX.y + BX.h + 1, 12, 4, 1);
+    rrect(c, "#FFE08A", 72, BX.y + BX.h + 2, 9, 3, 1);
+    rrect(c, "#4A3A6A", 100, BX.y + BX.h - 2, 22, 7, 2);
+    fr("#C9A878", 100, BX.y + BX.h - 2, 22, 2);
+    fr("rgba(255,255,255,0.35)", 102, BX.y + BX.h + 1, 8, 1);
     // hasil gambar tiap tahap yang selesai
     const cols = ["#FFD24A", "#FF9AC0", "#9AE8FF"];
     for (let s = 0; s < 3; s += 1) {

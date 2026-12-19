@@ -279,49 +279,105 @@ const setupLorong: SceneSetup = (c, canvas, _to, opts) => {
     const cam = cam0();
 
     topLorong(c, t);
-    vgrad(c, "#3A2A1A", "#6A4A2E", 0, 0, W, 150);
-    // rak buku bergulir (paralaks)
+    // Revision 177: gambar ulang Lorong Buku (tiang rak kayu, buku bergaris punggung, lampu gantung, karpet beranyam, lantai kayu)
+    const fr = (col: string, x: number, y: number, w: number, h: number) => {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    vgrad(c, "#2E1F12", "#6A4A2E", 0, 0, W, 150);
+    // rak buku bergulir (paralaks) dengan tiang kayu
     const px = cam * 0.7;
     for (let row = 0; row < 3; row += 1) {
       const yy = 30 + row * 40;
-      rrect(c, "#2A1A10", 0, yy + 28, W, 4, 0);
+      fr("rgba(0,0,0,0.28)", 0, yy - 12, W, 40);
       for (let i = -2; i < 12; i += 1) {
         const k = Math.floor(px / 14) + i;
         const h = 14 + hash(k + row * 50) * 12;
-        rrect(c, BKC[Math.abs(k + row) % 6]!, k * 14 - px, yy + 28 - h, 6 + hash(k + 9) * 5, h, 1);
+        const bw = 6 + hash(k + 9) * 5;
+        const bx = k * 14 - px;
+        const by = yy + 28 - h;
+        rrect(c, BKC[Math.abs(k + row) % 6]!, bx, by, bw, h, 1);
+        fr("rgba(255,255,255,0.28)", bx + 1, by + 3, bw - 2, 1);
+        fr("rgba(255,255,255,0.18)", bx + 1, by + h - 5, bw - 2, 1);
+        fr("rgba(0,0,0,0.28)", bx + bw - 1, by, 1, h);
+        if (hash(k + row * 13) > 0.9) {
+          fr("#3A6A4A", bx + 8, yy + 22, 5, 6);
+          disc(c, "#4AA85A", bx + 10.5, yy + 20, 3.4);
+        }
       }
+      fr("#2A1A10", 0, yy + 28, W, 4);
+      fr("#6A4A2E", 0, yy + 28, W, 1);
+      fr("rgba(0,0,0,0.3)", 0, yy + 32, W, 2);
+    }
+    for (let i = -1; i < 4; i += 1) {
+      const sx = (Math.floor(px / 60) + i) * 60 - px;
+      fr("#2A1A10", sx, 0, 5, 150);
+      fr("#7A5636", sx, 0, 1, 150);
     }
     glow(c, "#FFE08A", 80, 40, 80, 0.28);
+    for (const lx of [40, 120]) {
+      fr("#2A1A10", lx, 0, 1, 12);
+      rrect(c, "#3A6A4A", lx - 6, 12, 13, 5, 2);
+      fr("#6AAA7A", lx - 6, 12, 13, 1);
+      glow(c, "#FFE08A", lx, 20, 26, 0.35);
+    }
     for (let i = 0; i < 12; i += 1) disc(c, "rgba(255,240,200,0.6)", (hash(i) * 200 + t * 6 - cam * 0.2) % W, (hash(i + 3) * 150 + t * 4) % 150, 0.7);
-    // lantai kayu
-    rrect(c, "#C99A64", 0, FLOOR - 6 + 6, W, 26, 0);
-    rrect(c, "#E2B87C", 0, FLOOR, W, 2, 0);
-    for (let i = -1; i < 8; i += 1) rrect(c, "#A9784A", i * 24 - (cam % 24), FLOOR + 8, 12, 2, 0);
-    // tumpukan buku dan catatan
+    // lis lantai, lantai kayu, dan karpet panjang beranyam
+    fr("#3A2414", 0, 150, W, 8);
+    fr("#6A4A2E", 0, 150, W, 1);
+    vgrad(c, "#D8AA70", "#A9784A", 0, FLOOR, W, 26);
+    fr("#E2B87C", 0, FLOOR, W, 2);
+    fr("#8A2A3E", 0, FLOOR + 3, W, 12);
+    fr("#E8C068", 0, FLOOR + 3, W, 1);
+    fr("#E8C068", 0, FLOOR + 14, W, 1);
+    for (let i = -1; i < 9; i += 1) {
+      const dx = i * 20 - (cam % 20);
+      fr("#C0485E", dx + 4, FLOOR + 7, 4, 2);
+      fr("#E8C068", dx + 5, FLOOR + 6, 2, 1);
+      fr("#E8C068", dx + 5, FLOOR + 9, 2, 1);
+    }
+    for (let i = -1; i < 8; i += 1) fr("#A9784A", i * 24 - (cam % 24), FLOOR + 18, 12, 1);
+    // tumpukan buku (bertepi halaman dan pembatas) dan catatan berkilau
     STACKS.forEach((sx) => {
       const px2 = sx - cam;
       if (px2 < -20 || px2 > W + 20) return;
+      fr("rgba(0,0,0,0.3)", px2 - 9, FLOOR + 1, 19, 2);
       for (let k = 0; k < 3; k += 1) {
-        rrect(c, INK, px2 - 8 + (k % 2), FLOOR - 4 - k * 5 - 1, 17 - k * 2, 6, 1);
-        rrect(c, BKC[(k + sx) % 6 | 0]!, px2 - 7 + (k % 2), FLOOR - 4 - k * 5, 15 - k * 2, 4, 1);
+        const x0 = px2 - 8 + (k % 2);
+        const w0 = 17 - k * 2;
+        const y0 = FLOOR - 4 - k * 5 - 1;
+        rrect(c, INK, x0, y0, w0, 6, 1);
+        rrect(c, BKC[(k + sx) % 6 | 0]!, x0 + 1, y0 + 1, w0 - 2, 4, 1);
+        fr("#FFF4E0", x0 + w0 - 4, y0 + 2, 3, 2);
+        fr("rgba(255,255,255,0.32)", x0 + 1, y0 + 1, w0 - 3, 1);
       }
+      fr("#E5487D", px2 + 3, FLOOR - 19, 1, 4);
     });
     NOTES.forEach((nx, i) => {
       const px2 = nx - cam;
       if (taken[i] || px2 < -10 || px2 > W + 10) return;
       const by = FLOOR - 12 + Math.sin(t * 4 + i) * 2;
+      fr("rgba(0,0,0,0.25)", px2 - 4, FLOOR - 1, 8, 1);
       glow(c, SUN, px2, by, 12, 0.5);
       rrect(c, INK, px2 - 5, by - 5, 10, 10, 2);
       rrect(c, "#FFF4E0", px2 - 4, by - 4, 8, 8, 1);
+      fr("rgba(0,0,0,0.12)", px2 - 3, by + 2, 6, 1);
       disc(c, "#E5487D", px2, by, 1.8);
+      const a = t * 3 + i * 2;
+      disc(c, "#FFFFFF", px2 + Math.cos(a) * 8, by + Math.sin(a) * 6, 0.8);
     });
-    // pintu ujung rak
+    // pintu ujung rak berpanel dan berjendela
     const ex = END - cam;
     if (ex < W + 40) {
       rrect(c, "#2A1A10", ex - 16, FLOOR - 50, 36, 50, 4);
       rrect(c, "#8A5A32", ex - 13, FLOOR - 47, 30, 47, 3);
+      fr("rgba(255,255,255,0.12)", ex - 13, FLOOR - 47, 30, 1);
+      fr("rgba(0,0,0,0.25)", ex - 13, FLOOR - 22, 30, 1);
+      rrect(c, "rgba(255,224,138,0.55)", ex - 7, FLOOR - 44, 18, 12, 3);
+      fr("#2A1A10", ex + 1, FLOOR - 44, 1, 12);
       glow(c, "#FFE08A", ex + 2, FLOOR - 24, 26, 0.4 + Math.sin(t * 3) * 0.1);
       disc(c, "#FF5C8A", ex + 2, FLOOR - 28, 4);
+      disc(c, "#FFD24A", ex + 12, FLOOR - 20, 1.4);
       label(c, "UJUNG RAK", ex + 2, FLOOR - 54, "#FFE08A", 5, 40);
     }
     // pelari dan kucing teman
@@ -329,10 +385,22 @@ const setupLorong: SceneSetup = (c, canvas, _to, opts) => {
     const rx = finished ? 46 + (x - END + 14) : 46;
     chibi(c, rx, y, 1.7, { shirt: "#E5487D", pants: "#2B2B55", pose: finished ? "cheer" : y < FLOOR - 1 ? "jump" : run ? "walk" : "stand", step: x / 18, mouth: finished ? "open" : "smile" });
     const cy = FLOOR - 1 + (y < FLOOR - 1 ? 0 : Math.sin(x / 5) * 1);
+    fr("rgba(0,0,0,0.25)", rx - 32, cy - 1, 18, 2);
+    c.strokeStyle = "#F5A35B";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(rx - 30, cy - 7);
+    c.quadraticCurveTo(rx - 37, cy - 12 + Math.sin(t * 5) * 3, rx - 34, cy - 18);
+    c.stroke();
     rrect(c, "#F5A35B", rx - 30, cy - 9, 14, 7, 3);
+    for (let k = 0; k < 3; k += 1) fr("rgba(190,100,40,0.6)", rx - 27 + k * 4, cy - 9, 1, 4);
     disc(c, "#F5A35B", rx - 17, cy - 10, 5);
     rrect(c, "#F5A35B", rx - 20, cy - 16, 2.5, 4, 1);
     rrect(c, "#F5A35B", rx - 16, cy - 16, 2.5, 4, 1);
+    fr("#FFB0C0", rx - 19.5, cy - 15, 1, 2);
+    fr("#FFB0C0", rx - 15.5, cy - 15, 1, 2);
+    fr("#1B1226", rx - 19, cy - 11, 1, 1);
+    fr("#1B1226", rx - 15, cy - 11, 1, 1);
     if (stumble > 0) for (let i = 0; i < 3; i += 1) disc(c, SUN, rx + Math.cos(t * 8 + i * 2) * 9, y - 36 + Math.sin(t * 8 + i * 2) * 3, 1.2);
     drawSparks(c, sparks);
     if (!touched && t < 14) label(c, "Ketuk untuk melompat", 80, 12, "#FFFFFF", 5, 120);

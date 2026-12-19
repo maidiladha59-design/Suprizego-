@@ -39,6 +39,75 @@ function sky(c: Ctx, t: number, mode: Mode, horizon: number, stars: boolean) {
   }
 }
 
+const frc = (c: Ctx, col: string, x: number, y: number, w: number, h: number) => {
+  c.fillStyle = col;
+  c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+};
+
+/** Revision 176: Bima Sakti tipis dan bintang berwarna di atas langit Atap Bintang. */
+function milky(c: Ctx, t: number, mode: Mode) {
+  if (mode === "day") return;
+  c.save();
+  c.translate(80, 60);
+  c.rotate(-0.5);
+  for (let k = 0; k < 3; k += 1) {
+    const g = c.createLinearGradient(0, -22 + k * 3, 0, 22 - k * 3);
+    g.addColorStop(0, "rgba(180,160,255,0)");
+    g.addColorStop(0.5, `rgba(200,180,255,${0.1 - k * 0.025})`);
+    g.addColorStop(1, "rgba(180,160,255,0)");
+    c.fillStyle = g;
+    c.fillRect(-120, -22 + k * 3, 240, 44 - k * 6);
+  }
+  c.restore();
+  for (let i = 0; i < 26; i += 1) {
+    const a = 0.35 + 0.5 * Math.abs(Math.sin(t * 1.5 + i));
+    c.fillStyle = `rgba(${i % 2 ? "190,215,255" : "255,225,190"},${a})`;
+    c.fillRect(Math.round((i * 37 + 9) % W), Math.round((i * 19 + 5) % 110), 1, 1);
+  }
+}
+
+/** Revision 176: atap gedung: pagar bata, ubin, tandon air, antena berlampu merah, teleskop bertripod. */
+function rooftop(c: Ctx, t: number) {
+  bands(c, ["#141233", "#0B0A22"], 150, 42);
+  frc(c, "#1E1B4A", 0, 146, W, 6);
+  frc(c, "#2E2A66", 0, 146, W, 1);
+  for (let k = 0; k < 20; k += 1) frc(c, "rgba(0,0,0,0.3)", k * 8 + (k % 2) * 4, 147, 1, 5);
+  frc(c, "rgba(0,0,0,0.35)", 0, 152, W, 1);
+  for (let r = 0; r < 4; r += 1) frc(c, "rgba(255,255,255,0.04)", 0, 156 + r * 9, W, 1);
+  // tandon air
+  frc(c, "#15122E", 140, 138, 2, 8);
+  frc(c, "#15122E", 152, 138, 2, 8);
+  rrect(c, "#1E1B4A", 138, 124, 18, 14, 3);
+  frc(c, "#3A3680", 139, 125, 16, 1);
+  frc(c, "#15122E", 138, 130, 18, 1);
+  frc(c, "#2E2A66", 142, 121, 10, 3);
+  // antena dengan lampu merah berkedip
+  frc(c, "#15122E", 8, 108, 1, 38);
+  frc(c, "#15122E", 5, 114, 7, 1);
+  frc(c, "#15122E", 6, 120, 5, 1);
+  const on = Math.sin(t * 3) > 0;
+  glow(c, "#FF4A5A", 8.5, 107, 5, on ? 0.8 : 0.1);
+  disc(c, on ? "#FF6A7A" : "#7A2A34", 8.5, 107, 1.2);
+  // teleskop bertripod
+  c.strokeStyle = "#15122E";
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(30, 136);
+  c.lineTo(24, 150);
+  c.moveTo(30, 136);
+  c.lineTo(36, 150);
+  c.moveTo(30, 136);
+  c.lineTo(30, 150);
+  c.stroke();
+  c.save();
+  c.translate(30, 134);
+  c.rotate(-0.8);
+  frc(c, "#2E2A66", -2, -12, 4, 18);
+  frc(c, "#8A86D0", -2, -13, 4, 1);
+  frc(c, "#4A4690", -2, -12, 1, 18);
+  c.restore();
+}
+
 /* ───────────────────────── Rasi Bintang ───────────────────────── */
 
 const STAR_WORDS = ["Setiap", "bintang", "di", "langit", "ini", "menunjuk", "ke", "kamu"];
@@ -128,6 +197,7 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
     const mode = sceneMode(th);
     topAtap(c, t, mode);
     sky(c, t, mode, 130, true);
+    milky(c, t, mode);
     sceneBack(c, t, th, 130);
     for (const s of shooting) {
       s.life -= dt;
@@ -145,7 +215,7 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
     while (shooting.length > 0 && (shooting[0]?.life ?? 1) <= 0) shooting.shift();
 
     // Tanah gelap + siluet
-    bands(c, ["#141233", "#0B0A22"], 150, 42);
+    rooftop(c, t);
     shadow(c, 80, 152, 60, 4, 0.3);
 
     c.save();
@@ -185,6 +255,16 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
       c.strokeStyle = INK;
       c.lineWidth = 1.2;
       c.stroke();
+      if (on) {
+        c.strokeStyle = "rgba(255,241,168,0.8)";
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.moveTo(s.x - 13, s.y);
+        c.lineTo(s.x + 13, s.y);
+        c.moveTo(s.x, s.y - 13);
+        c.lineTo(s.x, s.y + 13);
+        c.stroke();
+      }
       if (!on) label(c, String(i + 1), s.x, s.y + 2.4, INK, 5.5);
       if (isNext) {
         c.strokeStyle = "rgba(255,241,168,0.7)";
@@ -262,13 +342,30 @@ function balloon(c: Ctx, x: number, y: number, color: string, wobble: number, nu
   c.closePath();
   c.fillStyle = color;
   c.fill();
+  // Revision 173: pencahayaan balon (sisi terang kiri atas, sisi gelap kanan bawah, cahaya pantul tepi)
+  c.save();
+  c.clip();
+  const bg = c.createRadialGradient(-6, -8, 2, 3, 3, r * 1.45);
+  bg.addColorStop(0, "rgba(255,255,255,0.38)");
+  bg.addColorStop(0.45, "rgba(255,255,255,0)");
+  bg.addColorStop(1, "rgba(40,0,30,0.4)");
+  c.fillStyle = bg;
+  c.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 3);
+  c.fillStyle = "rgba(255,255,255,0.18)";
+  c.beginPath();
+  c.ellipse(9, 9, 2, 6, 0.5, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
   c.lineJoin = "round";
   c.strokeStyle = INK;
   c.lineWidth = 1.5;
   c.stroke();
-  c.fillStyle = "rgba(255,255,255,0.55)";
+  c.fillStyle = "rgba(255,255,255,0.7)";
   c.beginPath();
   c.ellipse(-6, -8, 2.6, 5, -0.5, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.arc(-2.5, -13, 1, 0, Math.PI * 2);
   c.fill();
   // simpul
   c.fillStyle = color;
@@ -338,6 +435,22 @@ const setupBalon: SceneSetup = (c, canvas, to, opts) => {
     bands(c, ["#D9A066", "#B9783F"], 146, 46);
     c.fillStyle = "rgba(27,18,38,0.5)";
     c.fillRect(0, 145.5, W, 1.2);
+    // papan lantai, kilau, dan confetti di lantai (Revision 173)
+    for (let r = 0; r < 5; r += 1) {
+      const py = 147 + r * 9;
+      c.fillStyle = "rgba(255,240,200,0.08)";
+      c.fillRect(0, py, W, 1);
+      c.fillStyle = "rgba(60,30,10,0.28)";
+      c.fillRect(0, py + 8, W, 1);
+      for (let k = 0; k < 7; k += 1) {
+        c.fillStyle = "rgba(60,30,10,0.2)";
+        c.fillRect((k * 26 + (r % 2) * 13) % W, py, 1, 8);
+      }
+    }
+    for (let i = 0; i < 26; i += 1) {
+      c.fillStyle = BALON_COLORS[i % 5] ?? SUN;
+      c.fillRect((i * 53 + 11) % W, 148 + ((i * 37) % 40), 2, 1);
+    }
     // Balon
     BALON_SLOTS.forEach((s, i) => {
       if (popped.has(i)) return;
