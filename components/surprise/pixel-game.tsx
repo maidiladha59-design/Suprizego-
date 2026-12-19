@@ -202,7 +202,7 @@ function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   const Game = GAMES[kind as keyof typeof GAMES];
   const [name, hint] = TITLE[kind];
   const theme = pixelTheme(moment, specialDay, kind);
-  const music = !SCENE_KINDS.includes(kind);
+  const music = false; // Revision 144: tanpa musik latar, hanya efek suara game
   const [muted, setMutedState] = useState(false);
   const openText = t(openingPrompt("petualangan"));
   const opening = useMemo(() => makeOpening("petualangan", ["PETUALANGAN", "8-BIT"], openText), [openText]);

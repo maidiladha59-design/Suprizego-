@@ -388,7 +388,7 @@ export function SurpriseReader({
                 {t("Tebak pengirim")}
               </button>
             ) : null}
-            {hasMusic && activeStep !== "envelope" ? (
+            {hasMusic && (activeStep !== "envelope" || PIXEL_KINDS.includes(normalizeOpener(page.opener))) ? (
               <FlowMusicButton musicOn={musicOn} onToggle={toggleMusic} />
             ) : null}
           </div>

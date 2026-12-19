@@ -5,7 +5,7 @@ import { GamePicker } from "@/components/editor/game-picker";
 import { DEFAULT_VAULT_CODE, normalizeVaultCode, randomVaultCode } from "@/lib/vault-code";
 import { MOTIFS, autoMotif, normalizeMotif } from "@/lib/motifs";
 import { ENVELOPE_COLORS, normalizeEnvelopeColor } from "@/lib/envelope-colors";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LetterSection, MAX_LETTER_LENGTH } from "@/components/editor/letter-section";
 import { MainBerduaSection } from "@/components/editor/main-berdua-section";
@@ -35,7 +35,7 @@ import { normalizeGames, type Game } from "@/lib/games";
 import type { Moment } from "@/lib/moments";
 import { openSnap } from "@/lib/midtrans/snap-client";
 import type { SurprisePage } from "@/lib/types";
-import { normalizeMusicMood, stopMusicPreview, type MusicMood } from "@/lib/music";
+import { MUSIC_OPTIONS, normalizeMusicMood, stopMusicPreview, type MusicMood } from "@/lib/music";
 import { MAX_PHOTO_BYTES, isHeicPhoto, isSupportedPhoto } from "@/lib/photo-rules";
 import { photoStore } from "@/lib/photo-store";
 import { formatRupiah, getPlan, isPlanId, planAllowsCustomSlug, type PlanId } from "@/lib/plans";
@@ -750,20 +750,28 @@ export function EditorWorkspace({
   const sceneNow = isSceneKind(openerNow) ? openerNow : null;
   const storyNow = sceneNow ? getSceneStory(sceneNow, moment.id, draft.specialDay) : null;
   const gameLabels = sceneNow && storyNow ? sceneEditorLabels(sceneNow, WORDS_PER_GAME) : null;
-  const wizTitles = ["Pilih game", "Untuk siapa", gameLabels ? gameLabels.heading : "Kata tiap langkah", "Foto kenangan", "Surat & pesan", "Tampilan & musik", "Paket & selesai"];
+  const wizTitles = ["Untuk siapa", "Cerita & surat", "Tambahan", "Pratinjau & bayar"];
   const wizHints = [
-    "Pilih game yang akan dimainkan penerima. Alurnya sama untuk semua game: pembuka, 3 kata, foto, akhir bahagia + pesan, kartu kenangan.",
-    "Siapa pengirim dan penerimanya, plus pengaturan khusus game (mis. kode brankas).",
-    gameLabels ? gameLabels.hint : "Kata dari kamu yang muncul di tiap langkah permainan, satu per satu, lalu terkumpul.",
-    "Foto yang muncul setelah game selesai. Penerima bisa menggesernya satu per satu.",
-    "Surat dan pesan penutup. Muncul setelah penutup game, sebelum kartu kenangan.",
-    "Tampilan, musik, dan pengaturan tambahan.",
-    "Pilih paket, cek kontak, lalu kirim. Penerima mendapat kartu kenangan di akhir.",
+    "Pilih game, isi siapa pengirim dan penerimanya, plus pengaturan khusus game (mis. kode brankas).",
+    gameLabels ? gameLabels.hint : "Kata dari kamu yang muncul di tiap langkah permainan, lalu surat penutupnya.",
+    "Ketuk yang mau kamu tambah. Mau cepat? Bisa langsung lanjut tanpa isi bagian ini.",
+    "Cek pratinjau dan ringkasan, pilih paket, lalu kirim. Penerima mendapat kartu kenangan di akhir.",
   ];
   /** Mode game: tiap blok tampil hanya di langkahnya. Mode amplop: semua blok tampil (satu halaman). */
-  const only = (...steps: number[]) => (wizard && !steps.includes(wizStep) ? " hidden" : "");
+  /** 4 langkah tampilan memakai nomor blok lama: 1=pilih game, 2=untuk siapa, 3=kata game, 4=foto, 5=surat, 6=tampilan/tambahan, 7=paket. */
+  const NEW_TO_OLD: Record<number, number[]> = { 1: [1, 2], 2: [3, 5], 3: [4, 6], 4: [7] };
+  const only = (...steps: number[]) => (wizard && !steps.some((n) => NEW_TO_OLD[wizStep].includes(n)) ? " hidden" : "");
+  /** Urutan tampil per langkah (blok yang DOM-nya lebih awal dipindah ke bawah lewat CSS order). */
+  const late = wizard && (wizStep === 2 || wizStep === 3) ? { order: 5 } : undefined;
+  const first = wizard && wizStep === 4 ? { order: -1 } : undefined;
+  function openPreview() {
+    const el = document.getElementById("sg-preview") as HTMLDetailsElement | null;
+    if (!el || el.offsetParent === null) return;
+    el.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function goStep(n: number) {
-    setWizStep(Math.max(1, Math.min(7, n)));
+    setWizStep(Math.max(1, Math.min(4, n)));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -800,10 +808,10 @@ export function EditorWorkspace({
         {wizard ? (
           <div className="mt-6 px-6 sm:px-7">
             <p className="text-sm font-bold">
-              Langkah {wizStep} dari 7 · <span className="font-display uppercase">{wizTitles[wizStep - 1]}</span>
+              Langkah {wizStep} dari 4 · <span className="font-display uppercase">{wizTitles[wizStep - 1]}</span>
             </p>
             <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-[3px] border-ink bg-paper">
-              <div className="h-full bg-lime transition-all" style={{ width: `${(wizStep / 7) * 100}%` }} />
+              <div className="h-full bg-lime transition-all" style={{ width: `${(wizStep / 4) * 100}%` }} />
             </div>
             <div className="mt-3 flex gap-2 overflow-x-auto">
               {wizTitles.map((title, i) => (
@@ -812,9 +820,9 @@ export function EditorWorkspace({
                   type="button"
                   onClick={() => goStep(i + 1)}
                   aria-current={wizStep === i + 1}
-                  className={`shrink-0 rounded-full border-[3px] border-ink px-3 py-1.5 text-xs font-bold ${wizStep === i + 1 ? "bg-ink text-paper" : "bg-paper text-ink"}`}
+                  className={`shrink-0 rounded-full border-[3px] border-ink px-3 py-1.5 text-xs font-bold ${wizStep === i + 1 ? "bg-ink text-paper" : wizStep > i + 1 ? "bg-lime text-ink" : "bg-paper text-ink"}`}
                 >
-                  {i + 1}. {title}
+                  {wizStep > i + 1 ? "✓" : `${i + 1}.`} {title}
                 </button>
               ))}
             </div>
@@ -822,14 +830,14 @@ export function EditorWorkspace({
           </div>
         ) : null}
 
-        <div className="mt-6 space-y-6 sm:mt-9">
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(1, 6)}`}>
+        <div className="mt-6 flex flex-col gap-6 sm:mt-9">
+          <section style={wizStep === 3 ? late : undefined} className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(1, 6)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 1
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                {wizard && wizStep === 6 ? "Tampilan" : "Pilih desain"}
+                {wizard && wizStep === 3 ? "Tampilan" : "Pilih desain"}
               </h2>
             </div>
 
@@ -942,7 +950,7 @@ export function EditorWorkspace({
             </div>
           </section>
 
-          <div className={only(6).trim()}>
+          <div style={late} className={only(6).trim()}>
             <SpecialDaySection
               occurrences={specialDays}
               value={draft.specialDay}
@@ -950,13 +958,13 @@ export function EditorWorkspace({
             />
           </div>
 
-          <section className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(2, 5, 6, 7)}`}>
+          <section style={late} className={`rounded-card border-4 border-ink bg-white p-6 shadow-hard-lg sm:p-7${only(2, 5, 6, 7)}`}>
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-lime font-display text-lg">
                 2
               </span>
               <h2 className="font-display text-2xl uppercase leading-8">
-                {wizard ? ({ 2: "Untuk siapa", 5: "Pesan penutup", 6: "Pengaturan lanjutan", 7: "Kontak & link" } as Record<number, string>)[wizStep] ?? "" : "Siapa ke siapa"}
+                {wizard ? ({ 1: "Untuk siapa", 2: "Pesan penutup", 3: "Pengaturan lanjutan", 4: "Kontak & link" } as Record<number, string>)[wizStep] ?? "" : "Siapa ke siapa"}
               </h2>
             </div>
 
@@ -1194,6 +1202,7 @@ export function EditorWorkspace({
 
 
           <div className={only(4).trim()}>
+          <Collapse enabled={wizard} icon="📸" tint="bg-lime" title="Foto kenangan" summary={`${previewPhotos.length ? `${previewPhotos.length} foto` : "Belum ada"} · maks ${plan.photoLimit} foto`}>
           <PhotoSection
             photos={photos}
             maxPhotos={plan.photoLimit}
@@ -1204,20 +1213,24 @@ export function EditorWorkspace({
             onMove={movePhoto}
             onDismissNotices={() => setNotices([])}
           />
+          </Collapse>
           </div>
 
 
           <div className={only(6).trim()}>
+          <Collapse enabled={wizard} icon="🎮" tint="bg-pink" title="Main berdua" summary="Pilih permainan: kuis, kartu foto, roda hadiah, tebak kata…">
           <MainBerduaSection
             games={draft.games}
             plan={plan}
             photos={previewPhotos}
             onChange={(games) => update("games", games)}
           />
+          </Collapse>
           </div>
 
 
           <div className={only(6).trim()}>
+          <Collapse enabled={wizard} icon="🎵" tint="bg-sun" title="Musik & Spotify" summary={`${MUSIC_OPTIONS.find((o) => o.id === draft.song)?.name ?? "Tanpa Musik"} · diputar saat game mulai`}>
           <MusicSection
             mood={draft.song}
             spotify={plan.spotify ? draft.sp : ""}
@@ -1227,7 +1240,16 @@ export function EditorWorkspace({
               if (plan.spotify) update("sp", sp);
             }}
           />
+          </Collapse>
           </div>
+
+          {wizard ? (
+            <div className={only(6).trim()}>
+              <Collapse enabled icon="🎙️" tint="bg-pink" title="Pesan suara" summary={voice && plan.voiceNote ? "Sudah ada rekaman · diputar sebelum surat" : plan.voiceNote ? "Rekam atau unggah maks 1 menit · diputar sebelum surat" : "Tersedia di paket Plus"}>
+                <VoiceNoteEditor key={plan.id} value={plan.voiceNote ? voice : null} plan={plan} onSave={saveVoice} onRemove={removeVoice} />
+              </Collapse>
+            </div>
+          ) : null}
 
 
           <div className={only(5).trim()}>
@@ -1235,17 +1257,43 @@ export function EditorWorkspace({
             value={draft.letter}
             onChange={(letter) => update("letter", letter)}
           >
-            <VoiceNoteEditor
-              key={plan.id}
-              value={plan.voiceNote ? voice : null}
-              plan={plan}
-              onSave={saveVoice}
-              onRemove={removeVoice}
-            />
+            {wizard ? null : (
+              <VoiceNoteEditor
+                key={plan.id}
+                value={plan.voiceNote ? voice : null}
+                plan={plan}
+                onSave={saveVoice}
+                onRemove={removeVoice}
+              />
+            )}
             <SenderSignature onChange={setSignature} />
           </LetterSection>
           </div>
 
+
+          {wizard && wizStep === 4 ? (
+            <div style={first} className="space-y-4">
+              <div className="flex items-center justify-between gap-3 rounded-card border-4 border-ink bg-pink p-4 shadow-hard-lg">
+                <div className="min-w-0">
+                  <p className="font-display text-lg uppercase leading-6">👁 Lihat pratinjau penuh</p>
+                  <p className="text-xs font-bold leading-5">Coba mainkan persis seperti yang nanti dia terima.</p>
+                </div>
+                <button type="button" onClick={openPreview} className="shrink-0 rounded-xl border-[3px] border-ink bg-lime px-4 py-2 font-display uppercase shadow-[3px_3px_0_#111] lg:hidden">Buka</button>
+              </div>
+              <div className="rounded-card border-4 border-ink bg-white p-4 text-sm font-bold leading-6 shadow-hard-lg">
+                {([
+                  [`Untuk: ${draft.rn.trim() || "-"} · Dari: ${draft.sn.trim() || "-"}`, 1],
+                  [`Cerita: ${draft.reasons.filter((r) => r.trim()).length} catatan · Surat: ${draft.letter.trim().length} huruf`, 2],
+                  [`Foto: ${previewPhotos.length} · Tambahan opsional`, 3],
+                ] as [string, number][]).map(([text, step]) => (
+                  <div key={step} className="flex items-start justify-between gap-3 border-b-2 border-ink/20 py-2 last:border-b-0">
+                    <span>{text}</span>
+                    <button type="button" onClick={() => goStep(step)} className="shrink-0 underline">Ubah</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className={only(7).trim()}>
           <PlanSection
@@ -1259,22 +1307,29 @@ export function EditorWorkspace({
           </div>
 
           {wizard ? (
-            <div className="flex gap-3 px-1">
+            <div style={{ order: 10 }} className="sticky bottom-0 z-30 -mx-4 flex gap-3 border-t-4 border-ink bg-paper px-4 py-3">
               {wizStep > 1 ? (
-                <button type="button" onClick={() => goStep(wizStep - 1)} className="rounded-2xl border-4 border-ink bg-paper px-5 py-3 font-display uppercase text-ink shadow-[4px_4px_0_#111]">
-                  ← Kembali
+                <button type="button" aria-label="Kembali" onClick={() => goStep(wizStep - 1)} className="rounded-2xl border-4 border-ink bg-paper px-4 py-3 font-display uppercase text-ink shadow-[4px_4px_0_#111]">
+                  ←
                 </button>
               ) : null}
-              {wizStep < 7 ? (
+              <button type="button" aria-label="Lihat pratinjau" onClick={openPreview} className="rounded-2xl border-4 border-ink bg-paper px-4 py-3 shadow-[4px_4px_0_#111] lg:hidden">
+                👁
+              </button>
+              {wizStep < 4 ? (
                 <button type="button" onClick={() => goStep(wizStep + 1)} className="flex-1 rounded-2xl border-4 border-ink bg-ink px-5 py-3 font-display uppercase text-paper shadow-[4px_4px_0_#b6f22e]">
                   Lanjut →
                 </button>
-              ) : null}
+              ) : (
+                <button type="button" disabled={checkoutBusy} onClick={() => void checkout()} className="flex-1 rounded-2xl border-4 border-ink bg-ink px-5 py-3 font-display uppercase text-paper shadow-[4px_4px_0_#b6f22e] disabled:opacity-60">
+                  {checkoutBusy ? "Memproses…" : `Kirim ke ${draft.rn.trim() || "dia"} ${plan.price === 0 ? "Gratis" : formatRupiah(plan.price)}`}
+                </button>
+              )}
             </div>
           ) : null}
         </div>
 
-        <details className="mt-8 px-6 sm:px-7 lg:hidden">
+        <details id="sg-preview" className="mt-8 px-6 sm:px-7 lg:hidden">
           <summary className="flex h-[46px] cursor-pointer list-none items-center justify-center gap-2 rounded-xl border-[3px] border-ink bg-paper px-4 font-display text-sm uppercase tracking-[0.01em] text-ink shadow-[4px_4px_0_0_#111] [&::-webkit-details-marker]:hidden">
             Lihat pratinjau
             <ArrowRightIcon className="size-4" />
@@ -1345,6 +1400,25 @@ export function EditorWorkspace({
           {resetButton}
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** Kartu tambahan yang bisa dibuka-tutup (mode game); isi tetap dirender agar isian tidak hilang. */
+function Collapse({ enabled, icon, tint, title, summary, children }: { enabled: boolean; icon: string; tint: string; title: string; summary: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!enabled) return <>{children}</>;
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-4 rounded-card border-4 border-ink bg-white p-4 text-left shadow-hard-lg">
+        <span className={`grid size-14 shrink-0 place-items-center rounded-2xl border-[3px] border-ink text-2xl ${tint}`}>{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg uppercase leading-6">{title}</span>
+          <span className="block text-xs font-bold leading-5">{summary}</span>
+        </span>
+        <span aria-hidden="true">{open ? "▲" : "▼"}</span>
+      </button>
+      <div className={open ? "mt-4" : "hidden"}>{children}</div>
     </div>
   );
 }
