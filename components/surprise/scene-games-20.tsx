@@ -114,6 +114,16 @@ const setupLoker: SceneSetup = (c, canvas, to, opts) => {
     rrect(c, "#5B4378", 0, 126, W, 46, 0);
     rrect(c, "#7B5C98", 0, 126, W, 2, 0);
     for (let i = 0; i < 6; i += 1) rrect(c, "#4A3566", i * 28 + 4, 160, 18, 2, 0);
+    // Revision 169: lantai ubin berpola dan bayangan serta pantulan di dasar loker
+    for (let yy = 130; yy < 170; yy += 8) rrect(c, "rgba(20,8,40,0.18)", 0, yy, W, 1, 0);
+    for (let r = 0; r < 5; r += 1) for (let xx = (r % 2) * 14; xx < W; xx += 28) rrect(c, "rgba(20,8,40,0.14)", xx, 130 + r * 8, 1, 8, 0);
+    for (let i = 0; i < 5; i += 1) {
+      c.globalAlpha = 0.16;
+      c.fillStyle = LCOL[i]!;
+      c.fillRect(LX(i), LY + LH + 3, 26, 8);
+      c.globalAlpha = 1;
+      rrect(c, "rgba(20,8,40,0.36)", LX(i) - 2, LY + LH, 30, 3, 0);
+    }
     // loker
     for (let i = 0; i < 5; i += 1) {
       const x = LX(i);
@@ -144,6 +154,12 @@ const setupLoker: SceneSetup = (c, canvas, to, opts) => {
       if (o < 0.5) {
         for (let k = 0; k < 4; k += 1) rrect(c, "rgba(0,0,0,0.28)", x + 5, LY + 8 + k * 3, 16, 1.4, 0);
         rrect(c, "#D8D3E8", x + 10, LY + 46, 6, 14, 2);
+        rrect(c, "#FFFFFF", x + 11, LY + 47, 1, 12, 0);
+        rrect(c, "rgba(0,0,0,0.25)", x + 14, LY + 47, 2, 12, 0);
+        rrect(c, "#FFF4E0", x + 9, LY + 34, 8, 5, 1);
+        rrect(c, "#6B4A8A", x + 10, LY + 36, 6, 1, 0);
+        rrect(c, "rgba(255,255,255,0.28)", x, LY, dw, 2, 0);
+        rrect(c, "rgba(0,0,0,0.3)", x, LY + LH - 6, dw, 6, 0);
         if (big) {
           rrect(c, "#2A1B3D", x + 4, LY + 66, 18, 14, 2);
           for (let k = 0; k < 3; k += 1) disc(c, found >= 3 ? SUN : "#7C6F95", x + 8 + k * 5, LY + 73, 1.4);

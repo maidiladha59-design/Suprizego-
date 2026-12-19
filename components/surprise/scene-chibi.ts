@@ -100,7 +100,9 @@ export function chibi(c: Ctx, x: number, y: number, s: number, o: Chibi) {
   const g: G = { c, x: Math.round(x), y: Math.round(y), u, flip };
   const swing = pose === "walk" ? Math.sin(step * Math.PI * 2) : 0;
   const bob = pose === "walk" ? Math.round(Math.abs(Math.sin(step * Math.PI * 2)) * 0.9) : 0;
-  R(g, -5, 0, 10, 1, "rgba(27,18,38,0.22)");
+  R(g, -6, 0, 12, 1, "rgba(27,18,38,0.26)");
+  R(g, -4, 1, 8, 1, "rgba(27,18,38,0.16)");
+  R(g, -2, -1, 4, 1, "rgba(27,18,38,0.10)");
   g.y -= bob * u;
 
   // kaki
@@ -118,6 +120,11 @@ export function chibi(c: Ctx, x: number, y: number, s: number, o: Chibi) {
   R(g, -5, -13, 10, 9, INK);
   R(g, -4, -12, 8, 7, shirt);
   R(g, -3, -11, 2, 4, "rgba(255,255,255,0.22)");
+  // Revision 169: bayangan bawah badan berdither, kerah, dan sisi kanan gelap
+  R(g, -4, -6, 8, 1, "rgba(20,8,40,0.24)");
+  for (let i = -4; i < 4; i += 2) R(g, i, -7, 1, 1, "rgba(20,8,40,0.16)");
+  R(g, 3, -11, 1, 5, "rgba(20,8,40,0.14)");
+  R(g, -1, -12, 2, 1, "rgba(255,255,255,0.32)");
   // lengan depan
   let hx = pose === "cheer" ? 7 : pose === "jump" ? 6 : pose === "walk" ? 5 + swing * 1.4 : 5;
   let hy = pose === "cheer" ? -17 : pose === "jump" ? -14 : -7;
@@ -137,10 +144,20 @@ export function chibi(c: Ctx, x: number, y: number, s: number, o: Chibi) {
   // kepala
   S(g, HEAD, -5, -21, { X: skin });
   S(g, HAIR, -5, -21, { H: hair }, false);
+  // Revision 169: kulit berbayang (pipi kanan, dagu, leher), rambut berkilau
+  R(g, 4, -18, 1, 4, "rgba(150,70,60,0.2)");
+  R(g, -3, -14, 6, 1, "rgba(150,70,60,0.16)");
+  R(g, -2, -13, 4, 1, "rgba(150,70,60,0.22)");
+  R(g, -3, -20, 3, 1, "rgba(255,255,255,0.26)");
+  R(g, 1, -19, 1, 1, "rgba(255,255,255,0.18)");
+  R(g, -5, -18, 2, 1, "rgba(0,0,0,0.2)");
+  R(g, 3, -18, 2, 1, "rgba(0,0,0,0.2)");
   R(g, -3, -17, 1, 2, INK);
   R(g, 2, -17, 1, 2, INK);
-  R(g, -4, -15, 1, 1, "#FF8DA6");
-  R(g, 3, -15, 1, 1, "#FF8DA6");
+  R(g, -4, -15, 2, 1, "rgba(255,110,150,0.55)");
+  R(g, 2, -15, 2, 1, "rgba(255,110,150,0.55)");
+  R(g, -3, -17, 1, 1, "rgba(255,255,255,0.55)");
+  R(g, 2, -17, 1, 1, "rgba(255,255,255,0.55)");
   if (mouth === "open" || pose === "cheer") R(g, -1, -15, 2, 2, "#7A1F3D");
   else R(g, -1, -14, 2, 1, INK);
   hatShape(g, hat);
@@ -162,4 +179,7 @@ export function bust(c: Ctx, x: number, y: number, s: number, o: { shirt: string
   S(g, BUST_HAIR, -4, -14, { H: o.hair }, false);
   R(g, -2, -10, 1, 1, INK);
   R(g, 2, -10, 1, 1, INK);
+  R(g, -3, -13, 3, 1, "rgba(255,255,255,0.24)");
+  R(g, 3, -10, 1, 3, "rgba(150,70,60,0.2)");
+  R(g, -5, 3, 10, 2, "rgba(20,8,40,0.2)");
 }
