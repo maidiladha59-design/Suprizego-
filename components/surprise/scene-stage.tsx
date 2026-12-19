@@ -9,7 +9,8 @@ import { getSceneStory, storyNotesFor, type SceneKind } from "@/lib/scene-story"
 import { vaultDigits } from "@/lib/vault-code";
 import { pixelTheme } from "@/lib/pixel-themes";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
-import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
+import { Kelereng, Kunci, Siram, Toga } from "@/components/surprise/scene-games";
+import { PinataGame as Pinata } from "@/components/surprise/scene-pinata";
 import { Harta, Kembar, Labirin, Tangkap } from "@/components/surprise/scene-games-2";
 import { Balon, Bintang } from "@/components/surprise/scene-games-3";
 import { Roket } from "@/components/surprise/scene-games-4";

@@ -7,6 +7,7 @@ import { chibi } from "@/components/surprise/scene-chibi";
 import { ceremonyStage } from "@/components/surprise/scene-toga";
 import { drawCap } from "@/components/surprise/scene-toga-art";
 import { makeFinaleKunci } from "@/components/surprise/scene-finale-kunci";
+import { makeFinalePinata } from "@/components/surprise/scene-finale-pinata";
 import { FinalLanding } from "@/components/surprise/scene-final-landing";
 import { INK, H, bands, burst, disc, drawSparks, label, loop, rect, SceneCanvas, captionBus, setCaption, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
@@ -14,7 +15,7 @@ import { INK, H, bands, burst, disc, drawSparks, label, loop, rect, SceneCanvas,
  * Penutup tiap game, tampil setelah foto kenangan dan sebelum surat. Roket: mendarat terakhir kali.
  * Hari Toga: pindahkan tali toga dari kanan ke kiri, lalu lempar topinya ke udara.
  */
-const FINALES: readonly string[] = ["roket", "toga", "kunci"];
+const FINALES: readonly string[] = ["roket", "toga", "kunci", "pinata"];
 export function hasFinale(kind: string) {
   return FINALES.includes(kind);
 }
@@ -214,7 +215,7 @@ export function SceneFinale({ kind, onDone, t }: { kind: string; onDone: () => v
   const theme = pixelTheme("wisuda", null, "toga");
   const tRef = useRef(t);
   tRef.current = t;
-  const setup = useMemo(() => (kind === "kunci" ? makeFinaleKunci : makeFinaleToga)((s) => tRef.current(s)), [kind]);
+  const setup = useMemo(() => (kind === "kunci" ? makeFinaleKunci : kind === "pinata" ? makeFinalePinata : makeFinaleToga)((s) => tRef.current(s)), [kind]);
   const [caption, setCap] = useState("");
   // dipasang saat render supaya sudah siap ketika kanvas anak memulai game
   captionBus.handler = (text) => setCap(text);
@@ -233,7 +234,7 @@ export function SceneFinale({ kind, onDone, t }: { kind: string; onDone: () => v
   }
   return (
     <Fit caption={caption}>
-      <SceneCanvas aria={kind === "kunci" ? "Putar gagang brankas lalu tembakkan konfeti" : "Pindahkan tali toga lalu lempar topi"} caption="" setup={setup} onWin={onDone} theme={theme} />
+      <SceneCanvas aria={kind === "kunci" ? "Putar gagang brankas lalu tembakkan konfeti" : kind === "pinata" ? "Tiup lilin lalu tembakkan meriam konfeti" : "Pindahkan tali toga lalu lempar topi"} caption="" setup={setup} onWin={onDone} theme={theme} />
     </Fit>
   );
 }

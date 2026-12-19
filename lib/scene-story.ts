@@ -31,7 +31,7 @@ export const SCENE_STORY: Record<SceneKind, SceneStory> = {
   },
   pinata: {
     title: ["PUKUL", "PIÑATA"],
-    hint: "Ketuk untuk mengayun tongkat saat piñata lewat. 5 pukulan sampai pecah!",
+    hint: "Pukul piñata 5 kali sampai pecah, lalu ketuk kado dan kartu ulang tahun yang jatuh.",
     pet: "dog",
     noteLabel: "Kartu",
     back: "Selipkan lagi",

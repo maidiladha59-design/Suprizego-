@@ -8,7 +8,7 @@ export const WORDS_PER_GAME = 3;
 
 const LABELS: Record<SceneKind, Labels> = {
   kunci: { heading: "Kata di isi brankas", hint: "Penerima mengetuk bingkai foto, buku, dan surat di dalam brankas. Tiap benda memunculkan satu kata darimu.", unit: "", fixed: ["Kata di bingkai foto", "Kata di buku", "Kata di surat"] },
-  pinata: { heading: "Kata di kartu piñata", hint: "Tiap pukulan yang tepat menjatuhkan kartu ulang tahun. Tulis kata di tiap kartu.", unit: "Kartu ulang tahun" },
+  pinata: { heading: "Kata di piñata, kado, dan kartu", hint: "Kata pertama muncul saat piñata pecah, kata kedua saat penerima membuka kado, kata ketiga saat membuka kartu ulang tahun.", unit: "", fixed: ["Kata saat piñata pecah", "Kata di kado", "Kata di kartu ulang tahun"] },
   kelereng: { heading: "Kata di kelereng", hint: "Tiap kelereng yang masuk toples membuka satu kenangan. Tulis kenangannya.", unit: "Kenangan di kelereng" },
   siram: { heading: "Kata di kelopak bunga", hint: "Tiap kali bunga hidup, satu kelopak mekar membawa kata maafmu.", unit: "Kelopak" },
   labirin: { heading: "Kata di petunjuk labirin", hint: "Petunjuk muncul di tikungan jalan menuju surat. Tulis kata di tiap petunjuk.", unit: "Petunjuk di tikungan" },
