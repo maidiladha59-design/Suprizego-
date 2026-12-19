@@ -13,10 +13,10 @@ import { PixelSprite } from "@/components/landing/pixel-sprite";
 import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
 
 /** Mini game HD. Alur: layar judul, main, surat ditemukan. Tidak ada kalah. */
-export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples";
+export type PixelKind = "petualangan" | "labirin" | "tangkap" | "kembar" | "harta" | "kunci" | "pinata" | "kelereng" | "siram" | "toga" | "bintang" | "balon" | "roket" | "buku" | "gerbang" | "ijazah" | "kado" | "lemari" | "kereta" | "toples" | "sorot" | "poles" | "rumah" | "bianglala" | "piknik" | "mangkuk" | "beruang" | "perahu" | "payung" | "halte" | "lentera" | "pesta";
 
 /** Game bergaya adegan penuh: punya efek suara tema sendiri, tanpa musik latar. */
-const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples"];
+const SCENE_KINDS: readonly string[] = ["kunci", "pinata", "kelereng", "siram", "toga", "bintang", "balon", "roket", "buku", "gerbang", "ijazah", "kado", "lemari", "kereta", "toples", "sorot", "poles", "rumah", "bianglala", "piknik", "mangkuk", "beruang", "perahu", "payung", "halte", "lentera", "pesta"];
 export const PIXEL_KINDS: readonly string[] = ["petualangan", "labirin", "tangkap", "kembar", "harta", ...SCENE_KINDS];
 
 export function Pixel({ name, color = "#111" }: { name: Sprite; color?: string }) {
@@ -32,6 +32,18 @@ const TITLE: Record<PixelKind, [string, string]> = {
   bintang: ["Rasi Bintang", "Sambung 8 bintang, tiap bintang memunculkan satu kata."],
   balon: ["Balon Rahasia", "Pecahkan balon sesuai nomor, kata rahasia terkumpul."],
   kado: ["Kado Bertumpuk", "Ketuk kado berpita emas, tiap kado membuka satu doa."],
+  halte: ["Halte Senja", "Seret balon berpesan ke tali di bangku."],
+  lentera: ["Lentera Rindu", "Ketuk lentera yang meredup agar tetap menyala."],
+  pesta: ["Pesta Sahabat", "Tiru urutan tos para sahabat."],
+  mangkuk: ["Mangkuk Emas", "Seret kepingan, sambung dengan emas."],
+  beruang: ["Beruang Bertambal", "Seret tambalan ke lubang yang sama bentuknya."],
+  perahu: ["Perahu Kertas", "Geser jari, arahkan perahu menghindari batu."],
+  payung: ["Payung Bersama", "Geser payung, lindungi dua orang dari hujan."],
+  rumah: ["Rumah Kita", "Ketuk saat lantai tepat di atas rumah."],
+  bianglala: ["Bianglala Berdua", "Ketuk saat gondola merah muda di peron."],
+  piknik: ["Piknik Senja", "Ketuk burung yang mengincar makanan di tikar."],
+  sorot: ["Panggung Selamat", "Geser jari, sorotkan lampu ke tiap huruf SELAMAT!."],
+  poles: ["Piala Juara", "Gosok piala berdebu sampai berkilau."],
   toples: ["Toples Permen", "Ketuk saat permen tepat di atas toples."],
   kereta: ["Kereta Pesta", "Tahan layar untuk jalan, lepas untuk berhenti di peron."],
   lemari: ["Kue Tengah Malam", "Ketuk lemari dapur, temukan lilin, kue, dan kartu doa."],

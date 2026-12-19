@@ -50,7 +50,7 @@ export const GALLERY: readonly GalleryItem[] = [
     ["kotak-pos", "Kotak Pos Tengah Malam", "harta", "Gali di bawah lampu jalan, temukan tiga amplop yang tertinggal."],
     ["atap", "Atap Bintang", "bintang", "Dari atap gedung, sambungkan bintang sampai jadi namamu."],
     ["lorong", "Lari di Lorong Buku", "petualangan", "Lompati tumpukan buku, kumpulkan catatan kecil sampai ke ujung rak."],
-    ["halte", "Halte Senja", "balon", "Menunggu bus di halte, balon-balon membawa pesan yang belum terucap."],
+    ["halte", "Halte Senja", "halte", "Menunggu bus di halte: seret balon-balon pembawa pesan ke tali di bangku, tiap balon membuka satu kata."],
     ["lampion", "Lampion Malam", "kelereng", "Jentik kelereng menyalakan lampion satu per satu."],
   ]),
   ...build("ulang-tahun", [
@@ -64,30 +64,30 @@ export const GALLERY: readonly GalleryItem[] = [
   ]),
   ...build("anniversary", [
     ["rasi", "Rasi Kita", "bintang", "Lewat lensa teleskop di atap: sambung bintang jadi hati kalian."],
-    ["rumah", "Rumah Kita", "labirin", "Bangun rumah kalian lantai demi lantai, lewati lorongnya."],
+    ["rumah", "Rumah Kita", "rumah", "Bangun rumah kalian lantai demi lantai: ketuk saat lantai di derek tepat di atas rumah, tiap lantai membuka satu kata."],
     ["cincin", "Kotak Cincin", "kunci", "Putar kode tanggal jadian, buka kotak kecil di dalamnya."],
-    ["bianglala", "Bianglala Berdua", "petualangan", "Naik bianglala, kumpulkan hati sampai puncak malam."],
+    ["bianglala", "Bianglala Berdua", "bianglala", "Ketuk saat gondola merah muda tepat di peron, tiap pasangan yang naik membuka satu kata."],
     ["toples", "Toples Kenangan", "kelereng", "Satu kelereng, satu kenangan. Isi toplesnya sampai penuh."],
     ["mercusuar", "Mercusuar Senja", "harta", "Gali pasir pantai, cari tiga kunci menuju lampu mercusuar."],
-    ["piknik", "Piknik Senja", "balon", "Balon-balon di taman: pecahkan, susun ucapan untuk kalian."],
+    ["piknik", "Piknik Senja", "piknik", "Jaga makanan di tikar dari burung nakal sampai matahari terbenam, tiap sepertiga senja membuka satu kata."],
   ]),
   ...build("minta-maaf", [
     ["hujan", "Hujan Reda", "labirin", "Dari balik jendela kafe: usap embun, cari jalan pulang."],
-    ["mangkuk", "Mangkuk Emas", "harta", "Mangkuk yang pecah: putar dan pasang kepingannya dengan emas."],
+    ["mangkuk", "Mangkuk Emas", "mangkuk", "Mangkuk yang pecah: seret tiap kepingan ke tempatnya dan sambung dengan emas, tiap keping membuka satu kata."],
     ["bunga", "Bunga Layu", "siram", "Siram pelan-pelan sampai bunga mekar lagi."],
-    ["perahu", "Perahu Kertas", "petualangan", "Dayung perahu kertas di sungai, bawa surat maaf ke seberang."],
-    ["payung", "Payung Bersama", "balon", "Berteduh berdua, pecahkan balon janji satu per satu."],
+    ["perahu", "Perahu Kertas", "perahu", "Arahkan perahu kertas menghindari batu di sungai, bawa surat maaf ke seberang."],
+    ["payung", "Payung Bersama", "payung", "Geser payung melindungi dua orang dari hujan berangin, tiap sepertiga hujan membuka satu kata."],
     ["jembatan", "Jembatan Damai", "kunci", "Putar kode di gembok jembatan, seberangi untuk berdamai."],
-    ["beruang", "Beruang Bertambal", "bintang", "Tambal boneka beruang dengan bintang-bintang kecil."],
+    ["beruang", "Beruang Bertambal", "beruang", "Tambal boneka beruang: seret tiap tambalan ke lubang yang bentuknya sama."],
   ]),
   ...build("wisuda", [
     ["toga", "Hari Toga", "toga", "Tarik tirai, jalan ke tiap sorotan sampai meja hakim, foto kenangan di layar, pindahkan tali toga, lalu lempar topi."],
     ["roket", "Roket Cita-Cita", "roket", "Daratkan roket di tiap planet sampai ke bintang tujuan."],
-    ["panggung", "Panggung Selamat", "balon", "Pecahkan balon di panggung, susun ucapan selamatnya."],
+    ["panggung", "Panggung Selamat", "sorot", "Geser jari, sorotkan lampu panggung ke tiap huruf SELAMAT!, tiap dua huruf menyala membuka satu ucapan."],
     ["gerbang", "Gerbang Kampus", "gerbang", "Tahan layar, susuri taman kampus melewati bangku dan air mancur sampai gerbang terakhir."],
     ["perpus", "Perpustakaan Terakhir", "buku", "Cari tiga buku berpita hati di rak, tiap buku menyimpan satu kenangan kuliah."],
     ["ijazah", "Gulungan Ijazah", "ijazah", "Putar kode angkatan, buka peti gembok emas, ambil gulungan ijazah, topi, dan medali."],
-    ["piala", "Piala Juara", "bintang", "Sambung bintang jadi piala untuk si wisudawan."],
+    ["piala", "Piala Juara", "poles", "Gosok piala emas berdebu sampai berkilau, tiap bagian yang bersih membuka satu kata."],
   ]),
   {
     id: "kenangan-loteng", category: "kenangan", name: "Kotak di Loteng", blurb: "Kardus tua di loteng: kelupas pita, gali isinya satu per satu.",
@@ -98,8 +98,8 @@ export const GALLERY: readonly GalleryItem[] = [
     opener: "kelereng", moment: "pengakuan", themeDay: "natal", fitDays: ["natal", "tahun-baru"],
   },
   {
-    id: "kenangan-lentera", category: "kenangan", name: "Lentera Rindu", blurb: "Sambung bintang dan hilal untuk hari raya.",
-    opener: "bintang", moment: "pengakuan", themeDay: "lebaran",
+    id: "kenangan-lentera", category: "kenangan", name: "Lentera Rindu", blurb: "Jaga lentera-lentera tetap menyala di malam hari raya: ketuk yang meredup, tiap sepertiga malam membuka satu kata.",
+    opener: "lentera", moment: "pengakuan", themeDay: "lebaran",
     fitDays: ["lebaran", "ramadan", "idul-adha", "tahun-baru-islam", "maulid-nabi", "hari-santri"],
   },
   {
@@ -120,8 +120,8 @@ export const GALLERY: readonly GalleryItem[] = [
     opener: "labirin", moment: "pengakuan", themeDay: "valentine", fitDays: ["valentine"],
   },
   {
-    id: "kenangan-pesta-sahabat", category: "kenangan", name: "Pesta Sahabat", blurb: "Pecahkan balon, susun ucapan untuk sahabat.",
-    opener: "balon", moment: "pengakuan", themeDay: "persahabatan", fitDays: ["persahabatan", "imlek", "halloween"],
+    id: "kenangan-pesta-sahabat", category: "kenangan", name: "Pesta Sahabat", blurb: "Tiru urutan tos para sahabat di pesta, tiap putaran membuka satu ucapan.",
+    opener: "pesta", moment: "pengakuan", themeDay: "persahabatan", fitDays: ["persahabatan", "imlek", "halloween"],
   },
 ];
 
