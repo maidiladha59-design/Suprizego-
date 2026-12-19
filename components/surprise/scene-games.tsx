@@ -4,7 +4,7 @@ import { sfx, startPour, startRoll } from "@/lib/scene-sound";
 import { bust, chibi } from "@/components/surprise/scene-chibi";
 import { SPRITES, type PixelTheme } from "@/lib/pixel-themes";
 import {
-  SceneCanvas, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
+  SceneCanvas, reportStep, W, H, bands, bits, burst, digit, disc, drawSparks, glow, label, loop, rect, rrect, stepSparks, vgrad,
   type Spark, type SceneSetup,
   cloudAt,
   starPath,
@@ -43,6 +43,7 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
   const sparks: Spark[] = [];
   let open = 0;
   let solved = false;
+  let bestMatch = 0;
   let hint = -1;
   let hintT = 0;
   let birdT = 0;
@@ -55,6 +56,9 @@ const setupKunci: SceneSetup = (c, canvas, to, opts) => {
     w.v += d;
     sfx("tick", mod10(w.v));
     if (hint === i) hint = -1;
+    const mc = wheels.filter((x, k) => mod10(x.v) === CODE[k]).length;
+    if (mc > bestMatch && mc < 3) reportStep(mc, 3);
+    bestMatch = Math.max(bestMatch, mc);
     if (wheels.every((x, k) => mod10(x.v) === CODE[k])) {
       solved = true;
       sfx("unlock");
@@ -306,6 +310,7 @@ const setupPinata: SceneSetup = (c, canvas, to, opts) => {
           burst(sparks, px, py, [...PINATA_COLORS, "#FFFFFF", "#FF8FB8"], 70, 120, 200);
           timer = window.setTimeout(() => opts.current.onWin(), 1500);
         } else {
+          reportStep(hits, NEED_HITS);
           window.setTimeout(() => sfx("candy"), 90);
           burst(sparks, px, py, PINATA_COLORS, 12, 55, 260);
         }
@@ -552,6 +557,7 @@ const setupKelereng: SceneSetup = (c, canvas, to, opts) => {
           sfx("applause", 2);
           timer = window.setTimeout(() => opts.current.onWin(), 900);
         } else {
+          reportStep(count, MARBLE_NEED);
           mode = "ready";
           m.x = START.x;
           m.y = START.y;
@@ -689,6 +695,7 @@ const setupSiram: SceneSetup = (c, canvas, to, opts) => {
       drain = true;
       burst(sparks, 80, 100, [opts.current.theme.color, SUN, "#FFFFFF", "#7CFFB2"], 36, 80, 90);
       if (stage >= 3) timer = window.setTimeout(() => opts.current.onWin(), 1700);
+      else reportStep(stage, 3);
     } else if (m < lo) {
       sfx("oops");
       say("Kurang sedikit lagi");

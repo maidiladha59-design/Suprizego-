@@ -1,0 +1,228 @@
+"use client";
+
+import { sfx } from "@/lib/scene-sound";
+import type { SceneKind } from "@/lib/scene-story";
+import { H, W, bands, burst, drawSparks, glow, label, loop, rect, sprite, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+
+/**
+ * Pembuka tiap game (pengganti "tarik amplop"): satu benda khas game yang bereaksi pada gestur
+ * (ketuk, tahan, geser, atau dorong tuas). Gambar piksel 12 x 12 yang diperbesar tanpa penghalusan.
+ */
+type Gesture = "tap" | "hold" | "slide" | "lever";
+type Fx = "shake" | "grow" | "lift" | "slide";
+type Cfg = { g: Gesture; fx: Fx; prompt: string; sky: [string, string, string]; floor: string; icon: readonly string[] };
+
+const PAL: Record<string, string> = {
+  k: "#1b1226", w: "#FFF4E0", y: "#FFD84D", r: "#FF5C7A", p: "#FF8FB8", b: "#5CC8FF", g: "#4CC27A",
+  o: "#FF9A3D", n: "#B9763A", s: "#9AA3B8", v: "#8E6BFF", d: "#3F55A8",
+};
+
+const ICONS: Record<string, readonly string[]> = {
+  petualangan: ["....kkkk....", "...kyyyyk...", "..kyyyyyyk..", "..kwwwwwwk..", "..kwkwwkwk..", "..kwwwwwwk..", "...kkrrkk...", "..krrrrrrk..", "..krrrrrrk..", "...kbkkbk...", "..kbbk.kbbk.", "..kkk...kkk."],
+  kunci: ["kkkkkkkkkkkk", "kssssssssssk", "ksbbbbbbbbsk", "ksbkkkkkkbsk", "ksbkyyyykbsk", "ksbkykkykbsk", "ksbkykkykbsk", "ksbkyyyykbsk", "ksbkkkkkkbsk", "ksbbbbbbbbsk", "kssssssssssk", ".kk......kk."],
+  pinata: ["....kkkk....", "..kkyyyykk..", ".kyyrrrryyk.", "kyrrbbbbrryk", "kyrbbggbbryk", "kyrbbggbbryk", "kyrrbbbbrryk", ".kyyrrrryyk.", "..kkyyyykk..", "....k..k....", "....k..k....", "...kk..kk..."],
+  kelereng: ["....kkkk....", "..kkbbbbkk..", ".kbbwwbbbbk.", ".kbwwbbbbbk.", "kbbbbbbbbbbk", "kbbbbbbbbvvk", "kbbbbbbbvvvk", "kbbbbbbvvvvk", ".kbbbbvvvvk.", ".kvvvvvvvvk.", "..kkvvvvkk..", "....kkkk...."],
+  siram: ["...kk..kk...", "..kppkkppk..", ".kppyyyyppk.", "..kpyyyypk..", "...kppppk...", "....kggk....", "....kgk.....", "....kgk.....", "..kkkkkkkk..", "..knnnnnnk..", "...knnnnk...", "...kkkkkk..."],
+  toga: ["............", "....kkkk....", "..kkddddkk..", "kkddddddddkk", "kddddddddddk", ".kkddddddkky", "..kdddddddky", "..kdddddddky", "...kddddkkyy", "....kkkk.yy.", "............", "............"],
+  labirin: ["............", "kkkkkkkkkkkk", "kwwwwwwwwwwk", "kkwwwwwwwwkk", "kwkkwwwwkkwk", "kwwwkkkkwwwk", "kwwwwppwwwwk", "kwwwwppwwwwk", "kwwwwwwwwwwk", "kkkkkkkkkkkk", "............", "............"],
+  tangkap: ["............", "..kkk..kkk..", ".kpppkkpppk.", "kpwppppppppk", "kppppppppppk", ".kppppppppk.", "..kppppppk..", "...kppppk...", "....kppk....", ".....kk.....", "............", "............"],
+  kembar: [".kkkkkkkkkk.", ".kvvvvvvvvk.", ".kvwvvvvwvk.", ".kvvwvvwvvk.", ".kvvvwwvvvk.", ".kvvvwwvvvk.", ".kvvwvvwvvk.", ".kvwvvvvwvk.", ".kvvvvvvvvk.", ".kkkkkkkkkk.", "............", "............"],
+  harta: ["............", "..kkkkkkkk..", ".knnnnnnnnk.", "knnnnnnnnnnk", "kkkkkyykkkkk", "knnnnyynnnnk", "knnnnkknnnnk", "knnnnnnnnnnk", "knnnnnnnnnnk", "kkkkkkkkkkkk", "............", "............"],
+  bintang: [".....kk.....", "....kyyk....", "....kyyk....", "kkkkkyykkkkk", "kyyyyyyyyyyk", ".kyyyyyyyyk.", "..kyyyyyyk..", "..kyyyyyyk..", ".kyyykkyyyk.", "kyyyk..kyyyk", "kkkk....kkkk", "............"],
+  balon: ["...kkkkkk...", "..krrrrrrk..", ".krrwrrrrrk.", ".krwrrrrrrk.", ".krrrrrrrrk.", ".krrrrrrrrk.", "..krrrrrrk..", "...krrrrk...", "....kkkk....", ".....kk.....", ".....k......", ".....k......"],
+};
+
+export type OpeningKind = SceneKind | "petualangan";
+
+const CFG: Record<OpeningKind, Cfg> = {
+  petualangan: { g: "slide", fx: "slide", prompt: "Geser untuk berlari menuju petualangan", sky: ["#4aa8e8", "#8fd0f4", "#d8f2ff"], floor: "#2f8f4e", icon: ICONS.petualangan! },
+  kunci: { g: "slide", fx: "slide", prompt: "Geser gagang untuk membuka brankas", sky: ["#1b2a4a", "#2c3f6e", "#3d5590"], floor: "#141c33", icon: ICONS.kunci! },
+  pinata: { g: "tap", fx: "shake", prompt: "Ketuk 3 kali untuk mengayun tongkat", sky: ["#3a1650", "#7A2E5A", "#c85a8a"], floor: "#2a1038", icon: ICONS.pinata! },
+  kelereng: { g: "slide", fx: "slide", prompt: "Geser untuk menarik kelereng", sky: ["#0e2a44", "#1b5a78", "#3f9ab8"], floor: "#0b1c2e", icon: ICONS.kelereng! },
+  siram: { g: "hold", fx: "grow", prompt: "Tahan layar untuk menyiram bunga", sky: ["#0d3b4f", "#1e6b7a", "#5cc8d4"], floor: "#0a2a38", icon: ICONS.siram! },
+  toga: { g: "hold", fx: "lift", prompt: "Tahan layar, lemparkan topi ke udara", sky: ["#3b1a52", "#8a3a78", "#e87aa6"], floor: "#2a1038", icon: ICONS.toga! },
+  labirin: { g: "slide", fx: "slide", prompt: "Geser untuk membuka surat", sky: ["#2a1a4a", "#4a2e7a", "#7a58b8"], floor: "#1d1236", icon: ICONS.labirin! },
+  tangkap: { g: "tap", fx: "grow", prompt: "Ketuk 3 kali untuk memanggil hati", sky: ["#3a0f2e", "#7a2a58", "#d45a8a"], floor: "#2a0a22", icon: ICONS.tangkap! },
+  kembar: { g: "tap", fx: "shake", prompt: "Ketuk 3 kali untuk membalik kartu", sky: ["#1f1a4a", "#3a2e82", "#6b58c8"], floor: "#150f33", icon: ICONS.kembar! },
+  harta: { g: "lever", fx: "lift", prompt: "Dorong tuas ke atas untuk membuka peti", sky: ["#3a2410", "#7a4a1e", "#c88a3a"], floor: "#24140a", icon: ICONS.harta! },
+  bintang: { g: "hold", fx: "grow", prompt: "Tahan layar untuk mengumpulkan cahaya", sky: ["#070a24", "#101444", "#2a2f8a"], floor: "#060820", icon: ICONS.bintang! },
+  balon: { g: "hold", fx: "grow", prompt: "Tahan layar untuk meniup balon", sky: ["#0e2a5a", "#2a58a8", "#7ab8e8"], floor: "#0a1c3c", icon: ICONS.balon! },
+  roket: { g: "lever", fx: "lift", prompt: "Dorong tuas ke atas", sky: ["#070a24", "#101444", "#2a2f8a"], floor: "#060820", icon: ICONS.bintang! },
+};
+
+const TRACK_L = 34;
+const TRACK_R = 126;
+const TRACK_Y = 150;
+const LEV_X = 138;
+const LEV_TOP = 70;
+const LEV_BOT = 136;
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+/** Prompt bawaan (Indonesia) tiap game; teks diterjemahkan oleh pemanggil. */
+export function openingPrompt(kind: OpeningKind): string {
+  return CFG[kind].prompt;
+}
+
+export function makeOpening(kind: OpeningKind, title: readonly [string, string], prompt: string): SceneSetup {
+  const cfg = CFG[kind];
+  return (c, canvas, to, opts) => {
+    const sparks: Spark[] = [];
+    let p = 0;
+    let taps = 0;
+    let shake = 0;
+    let down = false;
+    let done = false;
+    let fin = 0;
+    let knob = cfg.g === "lever" ? LEV_BOT : TRACK_L;
+    let grab = 0;
+    let notch = 0;
+    let timer = 0;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      p = 1;
+      sfx("ting");
+      burst(sparks, 80, 92, ["#FFD84D", "#FF8FB8", "#5CC8FF", "#FFFFFF"], 34, 80, 140);
+      timer = window.setTimeout(() => opts.current.onWin(), 650);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (done) return;
+      const pt = to(e);
+      if (cfg.g === "tap") {
+        taps += 1;
+        shake = 0.25;
+        p = taps / 3;
+        sfx("tick", taps * 3);
+        if (taps >= 3) finish();
+      } else if (cfg.g === "hold") {
+        down = true;
+        sfx("whoosh");
+      } else if (cfg.g === "slide") {
+        if (pt.y > TRACK_Y - 16) {
+          down = true;
+          grab = clamp(knob - pt.x, -14, 14);
+          knob = clamp(pt.x + grab, TRACK_L, TRACK_R);
+        }
+      } else if (pt.x > LEV_X - 20 && pt.y > LEV_TOP - 12) {
+        down = true;
+        grab = clamp(knob - pt.y, -14, 14);
+        knob = clamp(pt.y + grab, LEV_TOP, LEV_BOT);
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || done) return;
+      const pt = to(e);
+      if (cfg.g === "slide") knob = clamp(pt.x + grab, TRACK_L, TRACK_R);
+      else if (cfg.g === "lever") knob = clamp(pt.y + grab, LEV_TOP, LEV_BOT);
+    };
+    const onUp = () => {
+      down = false;
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointerleave", onUp);
+
+    const stop = loop((dt, t) => {
+      stepSparks(sparks, dt);
+      shake = Math.max(0, shake - dt);
+      if (!done) {
+        if (cfg.g === "hold") {
+          p = clamp(p + (down ? dt / 1.5 : -dt * 1.4), 0, 1);
+          const n = Math.floor(p * 6);
+          if (down && n > notch) sfx("tick", n);
+          notch = n;
+          if (p >= 1) finish();
+        } else if (cfg.g === "slide") {
+          if (!down) knob += (TRACK_L - knob) * Math.min(1, dt * 7);
+          p = (knob - TRACK_L) / (TRACK_R - TRACK_L);
+          const n = Math.floor(p * 6);
+          if (n > notch) sfx("tick", n);
+          notch = n;
+          if (p > 0.97) finish();
+        } else if (cfg.g === "lever") {
+          if (!down) knob += (LEV_BOT - knob) * Math.min(1, dt * 7);
+          p = (LEV_BOT - knob) / (LEV_BOT - LEV_TOP);
+          const n = Math.floor(p * 6);
+          if (n > notch) sfx("tick", n);
+          notch = n;
+          if (p > 0.97) finish();
+        }
+      }
+      if (done) fin = Math.min(1, fin + dt * 3);
+
+      // latar: langit berpita ber-dither, lantai, bintang berkedip
+      bands(c, cfg.sky, 0, 156);
+      rect(c, cfg.floor, 0, 156, W, H - 156);
+      rect(c, "#FFFFFF", 0, 156, W, 1);
+      for (let i = 0; i < 10; i += 1) {
+        if (Math.sin(t * 2 + i * 2.1) > 0.1) {
+          const x = (i * 53 + 17) % W;
+          const y = (i * 31 + 11) % 110;
+          rect(c, "#FFFFFF", x, y, 1, 1);
+        }
+      }
+      label(c, title[0], 80, 28, "#FFF4E0", 12);
+      label(c, title[1], 80, 48, "#FFC857", 12);
+
+      // benda khas game
+      const grow = cfg.fx === "grow" ? 1 + p * 0.6 : 1;
+      const s = Math.max(4, Math.round(5 * grow));
+      const sz = 12 * s;
+      let ox = 0;
+      let oy = 0;
+      if (cfg.fx === "shake" && shake > 0) ox = Math.round(Math.sin(t * 90) * 3);
+      if (cfg.fx === "slide") ox = Math.round((p - 0.5) * 22);
+      if (cfg.fx === "lift") oy = -Math.round(p * 22);
+      if (cfg.fx === "grow") oy = Math.round(Math.sin(t * 3) * 1.5);
+      const cx = 80 + ox - sz / 2;
+      const cy = 100 + oy - sz / 2 + Math.round(Math.sin(t * 2.4) * 1.5);
+      glow(c, "#FFD84D", 80, 100, 26 + p * 22, 0.18 + p * 0.3);
+      sprite(c, cfg.icon, cx, cy, s, PAL);
+
+      if (cfg.g === "tap") {
+        for (let i = 0; i < 3; i += 1) rect(c, i < taps ? "#FFD84D" : "#3B3050", 64 + i * 14, 140, 10, 6);
+      } else if (cfg.g === "hold") {
+        rect(c, "#1b1226", 44, 142, 72, 10);
+        rect(c, "#3B3050", 46, 144, 68, 6);
+        rect(c, "#7CFFB2", 46, 144, Math.round(68 * p), 6);
+      } else if (cfg.g === "slide") {
+        rect(c, "#1b1226", TRACK_L - 6, TRACK_Y - 6, TRACK_R - TRACK_L + 12, 12);
+        rect(c, "#3B3050", TRACK_L - 4, TRACK_Y - 4, TRACK_R - TRACK_L + 8, 8);
+        rect(c, "#7CFFB2", TRACK_L - 4, TRACK_Y - 4, knob - TRACK_L + 4, 8);
+        rect(c, "#1b1226", knob - 8, TRACK_Y - 9, 16, 18);
+        rect(c, "#FF5C7A", knob - 6, TRACK_Y - 7, 12, 14);
+        rect(c, "#FFFFFF", knob - 4, TRACK_Y - 5, 3, 3);
+        if (!down && !done && Math.floor(t * 3) % 2 === 0) label(c, ">>", TRACK_R + 18, TRACK_Y + 3, "#FFD84D", 7);
+      } else {
+        rect(c, "#1b1226", LEV_X - 6, LEV_TOP - 8, 12, LEV_BOT - LEV_TOP + 16);
+        rect(c, "#3B3050", LEV_X - 4, LEV_TOP - 6, 8, LEV_BOT - LEV_TOP + 12);
+        rect(c, "#7CFFB2", LEV_X - 4, knob, 8, LEV_BOT - knob + 6);
+        rect(c, "#1b1226", LEV_X - 9, knob - 9, 18, 18);
+        rect(c, "#FF5C7A", LEV_X - 7, knob - 7, 14, 14);
+        rect(c, "#FFFFFF", LEV_X - 5, knob - 5, 3, 3);
+        if (!down && !done && Math.floor(t * 3) % 2 === 0) label(c, "^", LEV_X, LEV_TOP - 12, "#FFD84D", 8);
+      }
+      label(c, prompt, 80, 178, "#FFD84D", 7);
+      drawSparks(c, sparks);
+      if (fin > 0) {
+        c.globalAlpha = fin * 0.9;
+        rect(c, "#1B1226", 0, 0, W, H);
+        c.globalAlpha = 1;
+      }
+    });
+
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onUp);
+    };
+  };
+}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { beep, isMuted, setMuted, startMusic, stopMusic } from "@/lib/pixel-sound";
 import { SpeakerIcon } from "@/components/ui/speaker-icon";
 import { Petualangan } from "@/components/surprise/pixel-adventure";
 import { Kelereng, Kunci, Pinata, Siram, Toga } from "@/components/surprise/scene-games";
 import { SceneStage } from "@/components/surprise/scene-stage";
+import { SceneCanvas } from "@/components/surprise/scene-kit";
+import { makeOpening, openingPrompt } from "@/components/surprise/scene-opening";
 import { isSceneKind } from "@/lib/scene-story";
 import { PixelSprite } from "@/components/landing/pixel-sprite";
 import { pixelTheme, type PixelTheme, type Sprite } from "@/lib/pixel-themes";
@@ -202,6 +204,8 @@ function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
   const theme = pixelTheme(moment, specialDay, kind);
   const music = !SCENE_KINDS.includes(kind);
   const [muted, setMutedState] = useState(false);
+  const openText = t(openingPrompt("petualangan"));
+  const opening = useMemo(() => makeOpening("petualangan", ["PETUALANGAN", "8-BIT"], openText), [openText]);
   useEffect(() => {
     setMutedState(isMuted());
     return () => stopMusic();
@@ -226,13 +230,22 @@ function ClassicPixelGame({ moment, specialDay, kind, recipient, t, onTap, onDon
       <span className="mt-2 text-[11px] font-bold uppercase">{t(theme.label)}</span>
       {phase === "title" ? (
         <>
-          <p className="mt-4 text-xs font-bold uppercase">{t("Ada titipan buat…")}</p>
-          <h1 data-no-translate className="max-w-full break-words font-display text-4xl uppercase">{recipient}</h1>
-          <div className="my-5 size-28 animate-float-soft"><Pixel name={theme.goal} color={theme.color} /></div>
-          <p className="mb-4 max-w-[240px] text-sm font-bold">{t(hint)}</p>
-          <button type="button" onClick={() => { beep("mulai"); if (music) startMusic(theme.mood); onTap(); setPhase("play"); }} className="border-4 border-ink bg-sun px-6 py-3 font-bold uppercase text-ink shadow-[4px_4px_0_#111]">
-            ▶ {t("Mulai")}
-          </button>
+          <p className="mt-3 text-xs font-bold uppercase">{t("Ada titipan buat…")}</p>
+          <h1 data-no-translate className="max-w-full break-words font-display text-3xl uppercase">{recipient}</h1>
+          <div className="mt-3 w-full max-w-[300px]">
+            <SceneCanvas
+              aria={openText}
+              caption=""
+              setup={opening}
+              theme={theme}
+              onWin={() => {
+                beep("mulai");
+                if (music) startMusic(theme.mood);
+                onTap();
+                setPhase("play");
+              }}
+            />
+          </div>
         </>
       ) : phase === "play" ? (
         <>

@@ -20,6 +20,15 @@ export type Pt = { x: number; y: number };
 export type SceneOpts = { current: { onWin: () => void; theme: PixelTheme; code: readonly number[] } };
 export type SceneSetup = (c: Ctx, canvas: HTMLCanvasElement, to: (e: PointerEvent) => Pt, opts: SceneOpts) => () => void;
 
+/**
+ * Kait pencapaian: game memanggil reportStep(n, total) tiap kali satu tahap selesai (bukan tahap terakhir).
+ * SceneStage memasang handler yang membuka catatan. Hasil true = catatan tampil dan game harus menunggu resume.
+ */
+export const stepBus: { handler: ((n: number, total: number, resume?: () => void, back?: string) => boolean) | null } = { handler: null };
+export function reportStep(n: number, total: number, resume?: () => void, back?: string): boolean {
+  return stepBus.handler ? stepBus.handler(n, total, resume, back) : false;
+}
+
 /** Menyiapkan kanvas piksel: ukuran internal = ukuran logis, diperbesar tanpa penghalusan. */
 export function prepareHd(canvas: HTMLCanvasElement, c: Ctx, w: number, h: number, q = Q) {
   canvas.width = w * q;

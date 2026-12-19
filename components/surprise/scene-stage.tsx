@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { beep, isMuted, setMuted } from "@/lib/pixel-sound";
 import { sfx } from "@/lib/scene-sound";
+import { SceneCanvas, stepBus } from "@/components/surprise/scene-kit";
+import { makeOpening, openingPrompt } from "@/components/surprise/scene-opening";
 import { getSceneStory, sceneSecret, storyNotesFor, type SceneKind } from "@/lib/scene-story";
 import { vaultDigits } from "@/lib/vault-code";
 import { pixelTheme } from "@/lib/pixel-themes";
@@ -14,13 +16,12 @@ import { Roket } from "@/components/surprise/scene-games-4";
 import { gridPathD } from "@/lib/smooth-grid";
 
 /**
- * Bingkai penuh untuk game adegan. Alur: tarik amplop -> main game -> baca catatan satu per satu
+ * Bingkai penuh untuk game adegan. Alur: pembuka khas game -> main game (catatan muncul tiap tahap selesai) -> baca sisa catatan
  * -> gunting amplop rahasia -> lanjut ke surat. Adegan memenuhi lebar bingkai, dialog bisa digulir.
  */
 const GAMES = { kunci: Kunci, pinata: Pinata, kelereng: Kelereng, siram: Siram, toga: Toga, labirin: Labirin, tangkap: Tangkap, kembar: Kembar, harta: Harta, bintang: Bintang, balon: Balon, roket: Roket };
 const PLUM = "#2A1B3D";
 const NOTE_COLORS = ["#F6D55C", "#F28BA8", "#6FD3C4", "#F2A65A"];
-const SHADOW_TITLE = "3px 3px 0 #111, -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 0 4px 0 #111";
 
 type Phase = "intro" | "play" | "notes" | "secret";
 
@@ -55,57 +56,6 @@ function Scissors() {
       <circle cx="6" cy="19.5" r="2.6" />
       <circle cx="18" cy="19.5" r="2.6" />
     </svg>
-  );
-}
-
-function EnvelopePull({ onPulled, label }: { onPulled: () => void; label: string }) {
-  const [dy, setDy] = useState(0);
-  const start = useRef<number | null>(null);
-  const cur = useRef(0);
-  return (
-    <div className="absolute left-1/2 top-[55%] w-[58%] -translate-x-1/2 select-none text-center">
-      <div className="mx-auto h-3 w-full border-4 border-[#111] bg-[#1d1226]" />
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onPulled();
-        }}
-        onPointerDown={(e) => {
-          start.current = e.clientY;
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch {
-            // abaikan
-          }
-        }}
-        onPointerMove={(e) => {
-          if (start.current === null) return;
-          cur.current = Math.max(0, Math.min(150, e.clientY - start.current));
-          setDy(cur.current);
-        }}
-        onPointerUp={() => {
-          const pulled = cur.current > 60 || (start.current !== null && cur.current < 4);
-          start.current = null;
-          cur.current = 0;
-          setDy(0);
-          if (pulled) onPulled();
-        }}
-        onPointerCancel={() => {
-          start.current = null;
-          cur.current = 0;
-          setDy(0);
-        }}
-        style={{ transform: `translateY(${dy}px)`, touchAction: "none" }}
-        className="relative -mt-1 cursor-grab"
-      >
-        <div className="mx-auto w-[86%] border-4 border-[#111] bg-[#FF9DB8] pb-7 pt-5 shadow-[4px_4px_0_#111]">
-          <div className="mx-auto h-1.5 w-1/2 bg-[#EC4D78]" />
-        </div>
-      </div>
-      <p className="mt-6 animate-pulse text-sm font-bold text-[#FFD36B]">{label}</p>
-    </div>
   );
 }
 
@@ -179,38 +129,60 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   const theme = pixelTheme(moment, specialDay ?? null, kind);
   const code = useMemo(() => vaultDigits(vaultCode), [vaultCode]);
   const list = useMemo(() => storyNotesFor(story, recipient, notes), [story, recipient, notes]);
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [phase, setPhase] = useState<Phase>(kind === "roket" ? "play" : "intro");
   const [open, setOpen] = useState<number | null>(null);
   const [read, setRead] = useState<number[]>([]);
   const [muted, setMutedState] = useState(false);
   const [drops, setDrops] = useState(0);
-  const [toast, setToast] = useState<number | null>(null);
-  const taps = useRef(0);
+  const [backLabel, setBackLabel] = useState<string | null>(null);
   const readCount = useRef(0);
-  const toastTimer = useRef<number | null>(null);
+  const dropsRef = useRef(0);
+  const phaseRef = useRef<Phase>(phase);
+  const resumeRef = useRef<(() => void) | null>(null);
+  const gameBox = useRef<HTMLDivElement>(null);
+  const openingTitle0 = t(story.title[0]);
+  const openingTitle1 = t(story.title[1]);
+  const openingText = t(openingPrompt(kind));
+  const opening = useMemo(() => makeOpening(kind, [openingTitle0, openingTitle1], openingText), [kind, openingTitle0, openingTitle1, openingText]);
   const Game = GAMES[kind];
   /** Amplop yang bisa didapat saat bermain: satu catatan terakhir sengaja disimpan untuk setelah menang. */
   const maxDrops = Math.max(0, list.length - 1);
-  const STEP_TAPS = 5;
 
-  function onGameTap() {
-    if (phase !== "play" || drops >= maxDrops) return;
-    taps.current += 1;
-    if (taps.current % STEP_TAPS !== 0) return;
-    const idx = drops;
+  phaseRef.current = phase;
+
+  /** Dipanggil game tiap satu tahap selesai: tampilkan catatan berikutnya. true = game menunggu resume. */
+  function onStep(n: number, total: number, resume?: () => void, back?: string): boolean {
+    if (phaseRef.current !== "play" || dropsRef.current >= maxDrops) return false;
+    const marks = new Set<number>();
+    for (let k = 1; k <= maxDrops; k += 1) {
+      const th = Math.floor((total * k) / (maxDrops + 1));
+      if (th >= 1 && th < total) marks.add(th);
+    }
+    const order = [...marks].sort((a, b) => a - b);
+    if (!order.includes(n)) return false;
+    const idx = dropsRef.current;
+    dropsRef.current = idx + 1;
     setDrops(idx + 1);
-    setToast(idx);
-    sfx("note");
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 4200);
+    // lepas sentuhan yang masih tertahan di kanvas game supaya tidak "menempel" saat catatan terbuka
+    const cv = gameBox.current?.querySelector("canvas");
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) cv?.dispatchEvent(new Event(type));
+    resumeRef.current = resume ?? null;
+    setBackLabel(back ? t(back) : null);
+    window.setTimeout(() => {
+      sfx("note");
+      setOpen(idx);
+    }, 450);
+    return resume !== undefined;
   }
+  const onStepRef = useRef(onStep);
+  onStepRef.current = onStep;
 
-  useEffect(
-    () => () => {
-      if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    stepBus.handler = (n, total, resume, back) => onStepRef.current(n, total, resume, back);
+    return () => {
+      stepBus.handler = null;
+    };
+  }, []);
 
   useEffect(() => {
     setMutedState(isMuted());
@@ -219,13 +191,11 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
   function onWin() {
     beep("menang");
     sfx("ting");
-    setToast(null);
     setPhase((p) => (p === "play" ? (readCount.current >= list.length ? "secret" : "notes") : p));
   }
 
   function openNote(i: number) {
     sfx("note");
-    setToast(null);
     setOpen(i);
   }
 
@@ -236,12 +206,17 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
     setRead(next);
     readCount.current = next.length;
     setOpen(null);
+    if (resumeRef.current) {
+      const go = resumeRef.current;
+      resumeRef.current = null;
+      go();
+    }
     if (phase === "notes" && next.length >= list.length) window.setTimeout(() => setPhase("secret"), 500);
   }
 
   const caption =
     phase === "intro"
-      ? `${t("Untuk")} ${recipient}\n${t(secret.pullHint)} ↓`
+      ? `${t("Untuk")} ${recipient}\n${openingText}`
       : phase === "play"
         ? drops > 0 ? `${t(story.hint)}\n✉ ${drops}/${maxDrops}` : t(story.hint)
         : phase === "notes"
@@ -265,7 +240,7 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
                   className="mt-5 border-4 px-4 py-3 font-bold shadow-[0_4px_0_#b8566e]"
                   style={{ borderColor: PLUM, backgroundColor: "#FFC857", color: PLUM }}
                 >
-                  {t(story.back)}
+                  {backLabel ?? t(story.back)}
                 </button>
               </div>
             </div>
@@ -282,44 +257,26 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
           </span>
         </div>
       ) : null}
-      {toast !== null && open === null ? (
-        <button
-          type="button"
-          onClick={() => openNote(toast)}
-          className="pointer-events-auto absolute inset-x-[6%] bottom-[9%] z-20 flex items-center gap-3 rounded-2xl border-[3px] border-[#2A1B3D] bg-[#FFEFD0] px-3 py-3 text-left shadow-[0_6px_0_rgba(0,0,0,0.35)] animate-bounce"
-          style={{ animationIterationCount: 2, animationDuration: "0.7s" }}
-        >
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-[#2A1B3D] text-xl" style={{ backgroundColor: NOTE_COLORS[toast % NOTE_COLORS.length] }}>
-            ✉
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-bold" style={{ color: "#7a3f5c" }}>{t("Amplop didapat!")} · {t("Ketuk untuk membuka")}</span>
-            <span data-no-translate className="mt-0.5 block truncate text-sm font-bold" style={{ color: PLUM }}>{(list[toast] ?? "").slice(0, 38)}…</span>
-          </span>
-        </button>
-      ) : null}
       {open !== null ? <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/60">{noteCard}</div> : null}
     </div>
   );
 
   const overlay: ReactNode =
     phase === "intro" ? (
-      <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/45">
-        <h2
-          className="sg-scene-title absolute inset-x-0 top-[30%] px-3 font-display uppercase leading-[0.92]"
-          style={{ textShadow: SHADOW_TITLE }}
-        >
-          <span className="block text-[#FFF4E0]">{t(story.title[0])}</span>
-          <span className="block text-[#FFC857]">{t(story.title[1])}</span>
-        </h2>
-        <EnvelopePull
-          label={t(secret.pull)}
-          onPulled={() => {
-            sfx("page");
-            onTap();
-            setPhase("play");
-          }}
-        />
+      <div className="pointer-events-auto absolute inset-0">
+        <div className="absolute inset-0">
+          <SceneCanvas
+            aria={openingText}
+            caption=""
+            setup={opening}
+            theme={theme}
+            onWin={() => {
+              sfx("page");
+              onTap();
+              setPhase("play");
+            }}
+          />
+        </div>
       </div>
     ) : phase === "notes" ? (
       <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/60">
@@ -349,8 +306,8 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
       {/* Adegan selalu muat utuh di ruang yang tersedia (tanpa digulir): lebarnya mengikuti tinggi kotak. */}
       <div className="sg-fit-box relative min-h-0 flex-1">
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="sg-fit relative shrink-0" onPointerDownCapture={onGameTap}>
-            <Game onWin={onWin} t={t} theme={theme} code={code} />
+          <div className="sg-fit relative shrink-0"  ref={gameBox}>
+            <Game key={phase === "intro" ? "intro" : "run"} onWin={onWin} t={t} theme={theme} code={code} />
             <div className="pointer-events-none absolute left-0 top-0 aspect-[160/192] w-full">
               {overlay}
             </div>

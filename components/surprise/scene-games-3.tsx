@@ -4,7 +4,7 @@ import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
 import { sceneMode } from "@/lib/scene-skins";
 import { sceneBack, sceneFront } from "@/components/surprise/scene-scenery";
-import { SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, shadow, starPath, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, W, H, INK, bands, burst, disc, drawSparks, glow, label, loop, rrect, shadow, starPath, stepSparks, type Ctx, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 
 /** Dua game adegan HD: Rasi Bintang (sambung bintang, kata muncul tiap langkah) dan Balon Rahasia (pecahkan balon, kata terkumpul di pita). */
 type P = { onWin: () => void; t: (text: string) => string; theme: PixelTheme; code?: readonly number[] };
@@ -86,7 +86,10 @@ const setupBintang: SceneSetup = (c, canvas, to, opts) => {
       sfx("cheer");
       burst(sparks, 80, 84, [SUN, "#FF8FB8", "#FFFFFF"], 40, 60, 160);
       timer = window.setTimeout(() => opts.current.onWin(), 1600);
-    } else sfx("ting");
+    } else {
+      sfx("ting");
+      reportStep(next, HEART.length);
+    }
   };
   canvas.addEventListener("pointerdown", down);
 
@@ -294,7 +297,7 @@ const setupBalon: SceneSetup = (c, canvas, to, opts) => {
         burst(sparks, 80, 120, [SUN, "#FF8FB8", "#5CC8FF", "#FFFFFF"], 50, 60, 170);
       }, 900);
       timer = window.setTimeout(() => opts.current.onWin(), 2400);
-    }
+    } else reportStep(next, BALON_WORDS.length);
   };
   canvas.addEventListener("pointerdown", down);
 

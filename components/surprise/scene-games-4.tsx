@@ -2,7 +2,7 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { SceneCanvas, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { SceneCanvas, reportStep, W, burst, drawSparks, glow, label, loop, rect, rrect, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { INTRO_GY, LEVER_BOT, LEVER_TOP, LEVER_X, PAD_X, backdrop, drawArrow, drawIntro, drawPad, drawRocketPx } from "@/components/surprise/scene-rocket-art";
 
 /**
@@ -33,7 +33,7 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
   const r = { x: 36, y: 22, vx: 0, vy: 0, fuel: 1 };
   let stage = 0;
   let fails = 0;
-  let mode: "fly" | "landed" | "crash" = "fly";
+  let mode: "fly" | "landed" | "crash" | "lift" = "fly";
   let holding = false;
   let started = false;
   let tx = r.x;
@@ -126,10 +126,15 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
         }, 700);
         leftover = window.setTimeout(() => opts.current.onWin(), 2300);
       } else {
+        // catatan muncul setelah mendarat; "Terbang ke planet lain" membuat roket lepas landas sendiri
         timer = window.setTimeout(() => {
-          stage += 1;
-          reset();
-        }, 1500);
+          const resume = () => {
+            mode = "lift";
+            r.vy = 0;
+            sfx("whoosh");
+          };
+          if (!reportStep(stage + 1, STAGES.length, resume, "Terbang ke planet lain")) resume();
+        }, 1100);
       }
     } else {
       mode = "crash";
@@ -203,6 +208,17 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
       }
       flame = thrust ? 1 : Math.max(0, flame - dt * 6);
       if (r.y + BOT >= GROUND_Y) land();
+    } else if (mode === "lift") {
+      // lepas landas otomatis: roket naik makin cepat keluar layar, lalu muncul di planet berikutnya
+      r.vy -= 170 * dt;
+      r.y += r.vy * dt;
+      flame = 1;
+      if (Math.random() < 0.9) sparks.push({ x: r.x + (Math.random() - 0.5) * 4, y: r.y + 15, vx: (Math.random() - 0.5) * 18, vy: 40 + Math.random() * 30, life: 0.4, max: 0.4, color: Math.random() < 0.5 ? "#FFD84D" : "#FF8A2B", size: 2, grav: 0 });
+      if (r.y < -30) {
+        stage += 1;
+        reset();
+        fade = 1;
+      }
     }
 
     // latar diam (langit ber-dither, planet, bukit, kawah) disalin dari cache
@@ -223,7 +239,7 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
     if (mode === "fly") drawArrow(c, st.pad, GROUND_Y - 34 + Math.round(Math.sin(t * 4) * 2));
     label(c, "LANDASAN", st.pad, GROUND_Y + 12, "#FFFFFF", 5.5);
 
-    if (mode !== "crash") drawRocketPx(c, r.x, r.y + BOT, clamp(r.vx / 60, -0.35, 0.35), mode === "fly" ? flame : 0, t);
+    if (mode !== "crash") drawRocketPx(c, r.x, r.y + BOT, clamp(r.vx / 60, -0.35, 0.35), mode === "fly" || mode === "lift" ? flame : 0, t);
     drawSparks(c, sparks);
 
     // papan bahan bakar (kiri) dan laju (kanan)
@@ -249,7 +265,7 @@ export const setupRoket: SceneSetup = (c, canvas, to, opts) => {
       label(c, "Geser: arahkan roket", 82, 74, "#FFFFFF", 7);
       label(c, "Mendarat di landasan!", 82, 86, "#FFD84D", 7);
     }
-    if (mode !== "fly" && msg) label(c, msg, 80, 112, mode === "landed" ? "#7CFFB2" : "#FF8F8F", 8);
+    if ((mode === "landed" || mode === "crash") && msg) label(c, msg, 80, 112, mode === "landed" ? "#7CFFB2" : "#FF8F8F", 8);
     if (fade > 0) {
       c.globalAlpha = fade;
       rect(c, "#1B1226", 0, 0, W, 192);

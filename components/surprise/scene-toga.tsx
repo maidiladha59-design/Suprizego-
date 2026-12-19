@@ -2,7 +2,7 @@
 
 import { sfx } from "@/lib/scene-sound";
 import type { PixelTheme } from "@/lib/pixel-themes";
-import { SceneCanvas, W, burst, drawSparks, label, loop, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
+import { reportStep, SceneCanvas, W, burst, drawSparks, label, loop, stepSparks, type Spark, type SceneSetup } from "@/components/surprise/scene-kit";
 import { chibi } from "@/components/surprise/scene-chibi";
 import { FEET_Y, drawBalloon, drawCap, drawTally, togaBeam, togaStage } from "@/components/surprise/scene-toga-art";
 
@@ -118,6 +118,7 @@ export const setupToga: SceneSetup = (c, canvas, to, opts) => {
             timer = window.setTimeout(() => opts.current.onWin(), 1800);
             break;
           }
+          reportStep(hits, NEED);
         }
       }
       if (cap.vy > 0 && cap.y >= HAND_Y) {
