@@ -178,14 +178,6 @@ export function SceneStage({ kind, moment, specialDay, recipient, notes, vaultCo
 
   const playOverlay: ReactNode = (
     <div className="pointer-events-none absolute inset-0">
-      {drops > 0 ? (
-        <div className="absolute left-2 top-2 z-20 flex items-center gap-1.5 rounded-full border-[3px] border-[#FFC857] bg-[#1d1226]/90 px-3 py-1.5 text-xs font-bold text-[#FFC857]">
-          <span aria-hidden="true">✉</span>
-          <span>
-            {drops}/{totalRef.current}
-          </span>
-        </div>
-      ) : null}
       {open !== null ? <div className="pointer-events-auto absolute inset-0 bg-[#140d1c]/60">{noteCard}</div> : null}
     </div>
   );
